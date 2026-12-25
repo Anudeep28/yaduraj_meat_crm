@@ -1,0 +1,17 @@
+<?php
+
+namespace App\Filament\Resources\LotResource\Pages;
+
+use App\Filament\Resources\LotResource;
+use App\Support\Audit;
+use Filament\Resources\Pages\CreateRecord;
+
+class CreateLot extends CreateRecord
+{
+    protected static string $resource = LotResource::class;
+
+    protected function afterCreate(): void
+    {
+        Audit::log('created', $this->record, "Lot {$this->record->code} received from {$this->record->supplier?->name}.");
+    }
+}

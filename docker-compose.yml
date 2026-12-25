@@ -1,0 +1,101 @@
+name: english-meat-shop
+
+x-app-environment: &app-environment
+  APP_NAME: "${APP_NAME:-English Meat Shop}"
+  APP_ENV: ${APP_ENV:-production}
+  APP_DEBUG: ${APP_DEBUG:-false}
+  APP_URL: ${APP_URL:-http://localhost}
+  APP_TIMEZONE: ${APP_TIMEZONE:-Asia/Kolkata}
+  APP_LOCALE: ${APP_LOCALE:-en}
+  APP_CURRENCY: ${APP_CURRENCY:-INR}
+  APP_CURRENCY_SYMBOL: ${APP_CURRENCY_SYMBOL:-₹}
+  APP_KEY: "${APP_KEY:?APP_KEY is required - run ./deploy.sh first}"
+  TZ: ${APP_TIMEZONE:-Asia/Kolkata}
+  DB_CONNECTION: pgsql
+  DB_HOST: db
+  DB_PORT: "5432"
+  DB_DATABASE: ${DB_DATABASE:-english_meat_shop}
+  DB_USERNAME: ${DB_USERNAME:-english_meat_shop}
+  DB_PASSWORD: ${DB_PASSWORD:-change-me}
+  CACHE_STORE: database
+  SESSION_DRIVER: database
+  # Sync queue: in-panel notifications are written immediately (no worker needed).
+  QUEUE_CONNECTION: sync
+  LOG_CHANNEL: stderr
+  # Email alerts: default is the log mailer; set MAIL_MAILER=smtp + credentials for real mail.
+  MAIL_MAILER: ${MAIL_MAILER:-log}
+  MAIL_HOST: ${MAIL_HOST:-}
+  MAIL_PORT: ${MAIL_PORT:-587}
+  MAIL_ENCRYPTION: ${MAIL_ENCRYPTION:-tls}
+  MAIL_USERNAME: ${MAIL_USERNAME:-}
+  MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+  MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-noreply@englishmeatshop.local}
+  MAIL_FROM_NAME: "${MAIL_FROM_NAME:-English Meat Shop}"
+  SEED_DEMO: ${SEED_DEMO:-false}
+  ADMIN_NAME: "${ADMIN_NAME:-English Meat Shop Admin}"
+  ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@example.com}
+  ADMIN_PASSWORD: ${ADMIN_PASSWORD:-ChangeMeNow!}
+
+services:
+  app:
+    build:
+      context: .
+      target: php
+    restart: unless-stopped
+    environment:
+      <<: *app-environment
+      RUN_MIGRATIONS: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "pidof", "php-fpm"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  scheduler:
+    build:
+      context: .
+      target: php
+    restart: unless-stopped
+    environment:
+      <<: *app-environment
+      RUN_MIGRATIONS: "false"
+    command: ["php", "artisan", "schedule:work"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      target: web
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:80"
+    depends_on:
+      - app
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/up"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-english_meat_shop}
+      POSTGRES_USER: ${DB_USERNAME:-english_meat_shop}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-change-me}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-english_meat_shop} -d ${DB_DATABASE:-english_meat_shop}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  db_data:

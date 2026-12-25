@@ -1,0 +1,64 @@
+<?php
+
+namespace App\Filament\Widgets;
+
+use App\Filament\Pages\StockPage;
+use App\Models\DailySale;
+use App\Models\Lot;
+use App\Models\Product;
+use App\Models\Recall;
+use App\Models\SalesTarget;
+use App\Models\Store;
+use App\Services\InventoryService;
+use App\Support\StoreScope;
+use Filament\Widgets\StatsOverviewWidget as BaseWidget;
+use Filament\Widgets\StatsOverviewWidget\Stat;
+
+class StatsOverview extends BaseWidget
+{
+    protected static ?int $sort = 1;
+
+    public static function canView(): bool
+    {
+        return ! StoreScope::isLocked();
+    }
+
+    protected function getStats(): array
+    {
+        $restockAlerts = count(array_filter(
+            InventoryService::stockRows('all', false),
+            fn ($row) => in_array($row['status'], ['low', 'out'], true)
+        ));
+
+        $monthStart = now()->startOfMonth();
+        $monthTarget = (float) SalesTarget::query()->whereDate('month', $monthStart->toDateString())->sum('target_amount');
+        $monthSales = (float) DailySale::query()
+            ->whereDate('sale_date', '>=', $monthStart->toDateString())
+            ->whereDate('sale_date', '<=', $monthStart->copy()->endOfMonth()->toDateString())
+            ->sum('amount');
+        $targetAchievement = $monthTarget > 0 ? ($monthSales / $monthTarget) * 100 : 0.0;
+
+        return [
+            Stat::make('Month target', $monthTarget > 0 ? '₹'.number_format($monthSales, 0).' / ₹'.number_format($monthTarget, 0) : 'No target set')
+                ->description($monthTarget > 0 ? number_format($targetAchievement, 1).'% achieved' : 'Set targets in Sales → Sales Targets')
+                ->color($monthTarget > 0 ? ($targetAchievement >= 100 ? 'success' : ($targetAchievement >= 80 ? 'warning' : 'danger')) : 'gray')
+                ->icon('heroicon-m-flag'),
+            Stat::make('Active lots', Lot::whereIn('status', ['received', 'in_cutting', 'cut', 'in_manufacturing'])->count())
+                ->description('Incoming & in-process')
+                ->icon('heroicon-m-archive-box'),
+            Stat::make('Products', Product::where('is_active', true)->count())
+                ->icon('heroicon-m-tag'),
+            Stat::make('Stores', Store::where('is_active', true)->count())
+                ->icon('heroicon-m-building-storefront'),
+            Stat::make('Open recalls', Recall::whereIn('status', ['open', 'investigating'])->count())
+                ->description('Requires attention')
+                ->color('danger')
+                ->icon('heroicon-m-exclamation-triangle'),
+            Stat::make('Restock alerts', (string) $restockAlerts)
+                ->description($restockAlerts > 0 ? 'Low / out at shops' : 'All shops stocked')
+                ->color($restockAlerts > 0 ? 'warning' : 'success')
+                ->icon('heroicon-m-exclamation-triangle')
+                ->url(StockPage::getUrl(['shop' => 'all', 'only_low' => 1])),
+        ];
+    }
+}

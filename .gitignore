@@ -1,0 +1,46 @@
+# ---------------------------------------------------------------------------
+# Environment / secrets — never commit real credentials
+# ---------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+auth.json
+
+# ---------------------------------------------------------------------------
+# PHP / Composer / Laravel runtime & generated files
+# ---------------------------------------------------------------------------
+/vendor
+/bootstrap/cache/*.php
+/storage/*.key
+/storage/app/*
+/storage/logs/*
+/storage/framework/cache/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+/storage/framework/testing/*
+/storage/framework/cache/data/*
+/public/storage
+/public/hot
+/public/build
+/node_modules
+/coverage
+.phpunit.result.cache
+.phpunit.cache
+*.log
+*.sqlite
+*.sqlite3
+
+# ---------------------------------------------------------------------------
+# OS / editors
+# ---------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+/.idea
+/.vscode
+/.fleet
+*.swp
+
+# ---------------------------------------------------------------------------
+# Local verification / scratch scripts (root-level _*.php)
+# ---------------------------------------------------------------------------
+/_*.php
