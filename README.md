@@ -100,7 +100,7 @@ database/
   seeders/                Roles/permissions, demo data
 resources/views/filament/ Custom Blade UI (theme, pages, widgets, forms, emails)
 docker/                   PHP-FPM entrypoint, nginx config
-docs/                     Research and reference notes
+docs/                     Research notes + user manuals (docs/manuals/)
 deploy.sh                 One-command Ubuntu/Docker setup
 ```
 
@@ -187,6 +187,17 @@ docker compose logs -f app   # watch first-boot migration/seed output
 | **plant-manager** | Manage suppliers, products, lots, cutting, manufacturing, distributions, recalls. |
 | **shop-manager** | Manage customers, orders, **daily sales** and temperature logs — scoped to their assigned shop only. |
 | **staff** | Create orders, daily sales and temperature logs (scoped to their assigned shop if set). |
+
+---
+
+## User manuals
+
+Role-based guides live in [`docs/manuals/`](docs/manuals/README.md):
+
+- **[Administrator Manual](docs/manuals/admin-manual.md)** — signing in, dashboard, users & roles, master data, the full meat lifecycle, inventory control, sales & orders, reports/exports, expiry management, notifications/emails/schedules, traceability, routine checklists and troubleshooting.
+- **[Store Manager Manual](docs/manuals/store-manager-manual.md)** — your dashboard, recording daily sales (FEFO hint + expiry discount prompt), daily register & printing, stock levels, restock requests, stock count, adjustments, expiry tracker & alerts, reorder levels, targets, shop performance, orders & customers, checklists and FAQ.
+
+> **Maintenance rule:** these manuals are updated in the **same commit** as any change that affects how the app is used (menus, fields, buttons, workflows, permissions, schedules, alerts, exports). See the [manuals index](docs/manuals/README.md) for the checklist and change log.
 
 ---
 

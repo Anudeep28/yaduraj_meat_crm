@@ -1,0 +1,67 @@
+# English Meat Shop — User Manuals
+
+Role-based guides for using the **English Meat Shop — Meat Lifecycle & Traceability
+Platform**. Last updated: **26 December 2026**.
+
+| Manual | Audience | What it covers |
+| --- | --- | --- |
+| **[Administrator Manual](admin-manual.md)** | Administrator (full access: all shops + plant + administration) | Signing in, interface tour, dashboard, users & roles, master data, the complete meat lifecycle, inventory control, sales & orders, reports/exports, expiry management, notifications/emails/schedules, traceability, administration, routine checklists, troubleshooting |
+| **[Store Manager Manual](store-manager-manual.md)** | Store / shop manager (one assigned shop) | Dashboard, recording daily sales (FEFO hint + expiry discount prompt), daily register & printing, stock levels, restock requests, stock count, stock adjustments, expiry tracker & alerts, reorder levels, sales targets, shop performance, orders & customers, trace & temperature logs, notifications, troubleshooting |
+
+## How to read the manuals
+
+- Start with the manual for your role. The administrator manual is the reference for setup
+  and oversight; share the store manager manual with your shop teams.
+- Menu paths are written as **Sales → Daily Sales → New daily sale** (sidebar group →
+  item → button).
+- Screens are role-scoped: managers only see their assigned shop; admin/plant see all shops
+  and the Plant/Warehouse.
+- For installation, server configuration, backups and security see the
+  [project README](../../README.md).
+- Third-party open-source components and their licences are in
+  [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md); the app licence is
+  [LICENSE.md](../../LICENSE.md).
+
+## Documentation map
+
+| File | Purpose |
+| --- | --- |
+| [`README.md`](../../README.md) | Project overview, features, quick start, configuration, production notes |
+| [`admin-manual.md`](admin-manual.md) | Administrator guide |
+| [`store-manager-manual.md`](store-manager-manual.md) | Store manager guide |
+| [`../research-and-references.md`](../research-and-references.md) | Research / reference notes from the original build |
+| [`../../LICENSE.md`](../../LICENSE.md) | Proprietary software licence (English Meat Shop) |
+| [`../../THIRD_PARTY_NOTICES.md`](../../THIRD_PARTY_NOTICES.md) | Third-party open-source notices |
+
+## Keeping the manuals up to date
+
+These manuals are **part of the product and are versioned with the app**. They must be
+updated **in the same commit** as any change that affects how the app is used — including
+any change to:
+
+- menus/navigation, page names, fields, buttons or row actions;
+- workflows (sales, stock, expiry, restock, orders, targets, counts);
+- permissions/roles or shop scoping;
+- statuses, labels, calculations or report/export values;
+- scheduled jobs, notifications, emails or their recipients;
+- setup/configuration that users need to know about.
+
+### Checklist for every app change
+
+- [ ] Update the affected section(s) in `admin-manual.md` and/or `store-manager-manual.md`.
+- [ ] Update the **Quick reference** / statuses tables if a status, type, tier or window changed.
+- [ ] Add a row to the **Change log** below (date, short description, manuals updated).
+- [ ] Update the feature table / usage walkthrough in the root `README.md` if the change is user-visible.
+- [ ] Update `THIRD_PARTY_NOTICES.md` if dependencies or licences changed.
+- [ ] Keep the **Last updated** date at the top and bottom of each manual current.
+
+### Change log
+
+| Date | Change | Manuals updated |
+| --- | --- | --- |
+| 2026-12-26 | **Initial manuals created.** Admin manual: full setup, roles, lifecycle, inventory, sales/orders, reports & exports, expiry management, alerts/schedules, traceability, checklists, troubleshooting, status reference. Store manager manual: dashboard, daily sales with FEFO hint & expiry discount prompt, register, stock, restock requests, stock count, adjustments, expiry tracker, reorder levels, targets, performance, orders & customers, quality logs, checklists, troubleshooting. | Admin, Store Manager |
+
+---
+
+*When you change how the app is used, update these manuals too — future users and the
+client rely on them being accurate.*
