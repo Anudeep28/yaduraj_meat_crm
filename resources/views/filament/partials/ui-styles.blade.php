@@ -19,6 +19,10 @@
     .emsp-field label{display:block;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#8a6a4f;margin-bottom:.3rem}
     .emsp-input{height:2.4rem;border:1px solid #ddc9b2;border-radius:.5rem;padding:0 .75rem;font-size:.875rem;background:#fff;color:#2a1a1b}
     .emsp-input:focus{outline:none;border-color:#c9963c;box-shadow:0 0 0 2px rgba(201,150,60,.28)}
+    /* Filament adds a chevron background-image to non-Choices selects; the `background`
+       shorthand above resets repeat/position, which tiles that chevron across the field.
+       Restore a single chevron on the right for custom-page selects. */
+    select.emsp-input{-webkit-appearance:none;appearance:none;background-color:#fff;background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .65rem center;background-size:1.15rem 1.15rem;padding-right:2.2rem}
     .emsp-check{display:flex;align-items:center;gap:.45rem;height:2.4rem;font-size:.85rem;color:#4a3f36}
 
     .emsp-kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:1.25rem}
