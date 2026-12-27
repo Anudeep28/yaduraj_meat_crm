@@ -306,13 +306,23 @@
     var active = null;
 
     function ensurePopup() {
-        if (!popup) {
+        // SPA navigation (wire:navigate) swaps <body>, which removes the old
+        // tooltip node. Recreate it whenever it is no longer in the document.
+        if (!popup || !popup.isConnected) {
             popup = document.createElement('div');
             popup.className = 'emsp-tip-pop';
             popup.setAttribute('role', 'tooltip');
             document.body.appendChild(popup);
         }
         return popup;
+    }
+
+    function resetPopup() {
+        hide();
+        if (popup) {
+            popup.remove();
+            popup = null;
+        }
     }
 
     function show(target) {
@@ -419,5 +429,15 @@
 
     window.addEventListener('scroll', hide, true);
     window.addEventListener('resize', hide);
+
+    // Livewire SPA navigation: the page body is replaced, so close the tooltip
+    // before the swap and drop the detached popup afterwards. Event listeners
+    // stay on document/window, so the help keeps working on every following page.
+    ['document', 'window'].forEach(function (scopeName) {
+        var scope = scopeName === 'document' ? document : window;
+
+        scope.addEventListener('livewire:navigate', hide);
+        scope.addEventListener('livewire:navigated', resetPopup);
+    });
 })();
 </script>

@@ -65,6 +65,7 @@ any change to:
 | --- | --- | --- |
 | 2026-12-26 | **Initial manuals created.** Admin manual: full setup, roles, lifecycle, inventory, sales/orders, reports & exports, expiry management, alerts/schedules, traceability, checklists, troubleshooting, status reference. Store manager manual: dashboard, daily sales with FEFO hint & expiry discount prompt, register, stock, restock requests, stock count, adjustments, expiry tracker, reorder levels, targets, performance, orders & customers, quality logs, checklists, troubleshooting. | Admin, Store Manager |
 | 2026-12-27 | **Inline help added.** An "i" icon with a hover/tap tooltip now sits beside buttons, filters, column headings and form fields; workflow action buttons also show a tooltip on hover. Manuals now explain inline help, and the Trace page button is documented as **Search**. | Admin, Store Manager |
+| 2026-12-27 | **Fix:** inline-help tooltips now keep working after changing pages (SPA navigation). The tooltip popup is recreated after the page body is replaced, and closes cleanly on navigation. No workflow change. | Admin, Store Manager (change log) |
 
 ---
 
