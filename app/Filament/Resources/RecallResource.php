@@ -78,6 +78,7 @@ class RecallResource extends Resource
             ->actions([
                 Tables\Actions\Action::make('complete')
                     ->label('Complete')
+                    ->tooltip('Mark this recall as Completed (sets the completed date). It no longer counts as an open recall.')
                     ->icon('heroicon-m-check-circle')
                     ->visible(fn (Recall $record) => ! in_array($record->status, ['completed', 'cancelled']))
                     ->requiresConfirmation()

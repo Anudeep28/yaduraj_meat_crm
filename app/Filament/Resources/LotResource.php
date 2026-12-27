@@ -99,10 +99,12 @@ class LotResource extends Resource
                 Tables\Actions\Action::make('trace')
                     ->label('Trace')
                     ->icon('heroicon-m-magnifying-glass')
+                    ->tooltip('Open the full trace for this lot: supplier, cutting, manufacturing, distribution and sales.')
                     ->url(fn (Lot $record) => TracePage::getUrl(['q' => $record->code])),
                 Tables\Actions\Action::make('label')
                     ->label('Label')
                     ->icon('heroicon-m-qr-code')
+                    ->tooltip('Open and print this lot\'s QR label (code, item and expiry date).')
                     ->url(fn (Lot $record) => LabelPage::getUrl(['code' => $record->code, 'type' => 'lot'])),
                 Tables\Actions\EditAction::make(),
             ])

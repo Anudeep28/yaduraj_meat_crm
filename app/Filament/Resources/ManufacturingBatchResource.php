@@ -81,10 +81,12 @@ class ManufacturingBatchResource extends Resource
                 Tables\Actions\Action::make('trace')
                     ->label('Trace')
                     ->icon('heroicon-m-magnifying-glass')
+                    ->tooltip('Open the full trace for this manufacturing batch: source cuts, lot, distribution and sales.')
                     ->url(fn (ManufacturingBatch $record) => TracePage::getUrl(['q' => $record->code])),
                 Tables\Actions\Action::make('label')
                     ->label('Label')
                     ->icon('heroicon-m-qr-code')
+                    ->tooltip('Open and print this batch\'s QR label (code, product and expiry date).')
                     ->url(fn (ManufacturingBatch $record) => LabelPage::getUrl(['code' => $record->code, 'type' => 'mfg'])),
                 Tables\Actions\EditAction::make(),
             ])

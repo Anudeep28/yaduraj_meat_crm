@@ -80,10 +80,12 @@ class CutBatchResource extends Resource
                 Tables\Actions\Action::make('trace')
                     ->label('Trace')
                     ->icon('heroicon-m-magnifying-glass')
+                    ->tooltip('Open the full trace for this cut batch: source lot, manufacturing, distribution and sales.')
                     ->url(fn (CutBatch $record) => TracePage::getUrl(['q' => $record->code])),
                 Tables\Actions\Action::make('label')
                     ->label('Label')
                     ->icon('heroicon-m-qr-code')
+                    ->tooltip('Open and print this cut batch\'s QR label (code, item and expiry date).')
                     ->url(fn (CutBatch $record) => LabelPage::getUrl(['code' => $record->code, 'type' => 'cut'])),
                 Tables\Actions\EditAction::make(),
             ])

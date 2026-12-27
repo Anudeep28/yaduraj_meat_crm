@@ -1,7 +1,7 @@
 # English Meat Shop — Store Manager Manual
 
 **Meat Lifecycle & Traceability Platform**
-Audience: **Shop / Store Manager** (assigned to one shop) · Last updated: **26 December 2026**
+Audience: **Shop / Store Manager** (assigned to one shop) · Last updated: **27 December 2026**
 
 > Administrator guide: [Administrator Manual](admin-manual.md) · [Manuals index & maintenance rules](README.md) · [Project README](../../README.md)
 
@@ -67,6 +67,11 @@ products, or another shop's records.
 - Change the demo password (`Manager@123`) before real use.
 - Sign out from the account menu at the top-right.
 - Navigation is **SPA** (page changes are fast, no full reload).
+- **Inline help (i)** — a small circular **i** icon beside a button, filter, column heading or
+  form field explains what it does and what to enter. **Hover or tap it** (or focus it with
+  the keyboard) to show the tooltip; press **Esc** or move away to close it. Form fields also
+  show the i icon next to their label. Table row-action buttons (Confirm, Invoice, Mark paid,
+  Deliver, Trace, Label, Complete, …) show a tooltip when you hover over the button itself.
 
 **Your menu** (what managers see):
 
@@ -393,8 +398,8 @@ delivery **Delivered**; your restock request then becomes **Received**.
 ## 15. Trace, temperature logs, recalls, deliveries, store details
 
 - **Traceability → Trace**: enter a code (lot, cut batch, manufacturing batch, order number
-  or SKU — e.g. `LOT-DEMO-01`, `PORK-MINCE`) → **Trace**; the app shows the up/downstream
-  journey. Useful when a customer asks where meat came from.
+  or SKU — e.g. `LOT-DEMO-01`, `PORK-MINCE`) then press **Search**; the app shows the
+  up/downstream journey. Useful when a customer asks where meat came from.
 - **Quality & Safety → Temperature Logs**: record **Location** (Cold Room, Plant Chiller,
   Vehicle / Transport, Store Chiller), **Temperature (°C)**, **Logged at**, notes. Edit or
   delete your entries from the list. Record chiller temperatures at least at opening and
@@ -502,4 +507,4 @@ As a manager you receive:
 ---
 
 *Maintained with the app — see [Manuals index & maintenance rules](README.md). Last updated:
-26 December 2026.*
+27 December 2026.*

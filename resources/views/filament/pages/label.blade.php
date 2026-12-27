@@ -25,7 +25,7 @@
             @endif
 
             <div style="margin-top:1.25rem">
-                <button type="button" class="emsp-btn" onclick="window.print()">Print label</button>
+                <button type="button" class="emsp-btn" onclick="window.print()">Print label<x-emsp-info tip="Print this QR label with the code, item name and expiry date. Scanning the QR or entering the code in Trace shows the full journey." /></button>
             </div>
 
             <div class="emsp-muted" style="font-size:.75rem;margin-top:.9rem">Scan to trace this batch in the app.</div>

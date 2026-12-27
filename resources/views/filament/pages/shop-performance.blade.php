@@ -4,16 +4,16 @@
     <div class="emsp-card" style="margin-bottom:1.25rem">
         <form method="GET" action="{{ url()->current() }}" class="emsp-filter-bar">
             <div class="emsp-field">
-                <label>From</label>
+                <label>From<x-emsp-info tip="Start date of the report period (inclusive). Defaults to the first day of this month." /></label>
                 <input type="date" name="from" value="{{ $periodFrom }}" class="emsp-input" />
             </div>
             <div class="emsp-field">
-                <label>To</label>
+                <label>To<x-emsp-info tip="End date of the report period (inclusive). Defaults to today. The month of this date decides which Monthly sales target is shown." /></label>
                 <input type="date" name="to" value="{{ $periodTo }}" class="emsp-input" />
             </div>
             @if (! $locked)
                 <div class="emsp-field">
-                    <label>Shop</label>
+                    <label>Shop<x-emsp-info tip="Choose one shop or all shops. Managers only see their own shop." /></label>
                     <select name="store_id" class="emsp-input">
                         <option value="">All shops</option>
                         @foreach ($storeOptions as $id => $name)
@@ -22,9 +22,9 @@
                     </select>
                 </div>
             @endif
-            <button type="submit" class="emsp-btn">Apply</button>
-            <a href="{{ route('exports.sales', array_filter(['from' => $periodFrom, 'to' => $periodTo, 'store_id' => $locked ? null : $selectedStoreId])) }}" class="emsp-btn emsp-btn-light">Export CSV</a>
-            <a href="{{ route('exports.workbook', array_filter(['from' => $periodFrom, 'to' => $periodTo, 'store_id' => $locked ? null : $selectedStoreId])) }}" class="emsp-btn emsp-btn-light">Excel report</a>
+            <button type="submit" class="emsp-btn">Apply<x-emsp-info tip="Recalculate the report for the selected period and shop." /></button>
+            <a href="{{ route('exports.sales', array_filter(['from' => $periodFrom, 'to' => $periodTo, 'store_id' => $locked ? null : $selectedStoreId])) }}" class="emsp-btn emsp-btn-light">Export CSV<x-emsp-info tip="Download the daily sales rows for this period and shop as a CSV file (includes Batch (FEFO) and Expiry)." /></a>
+            <a href="{{ route('exports.workbook', array_filter(['from' => $periodFrom, 'to' => $periodTo, 'store_id' => $locked ? null : $selectedStoreId])) }}" class="emsp-btn emsp-btn-light">Excel report<x-emsp-info tip="Download one Excel workbook with 8 sheets: Summary, Daily Sales, Shop Performance, Stock Levels, Wastage, Customers, Sales Targets, Expiring Stock." /></a>
         </form>
     </div>
 
@@ -40,7 +40,7 @@
         <div class="emsp-kpi">
             <span class="emsp-dot" style="background:#7a1e2b"></span>
             <div>
-                <div class="emsp-kpi-label">Total sold</div>
+                <div class="emsp-kpi-label">Total sold<x-emsp-info tip="Total kilograms sold in the selected period and shop(s), from Daily Sales." /></div>
                 <div class="emsp-kpi-value">{{ number_format($totals['kg'], 3) }} kg</div>
                 <div class="emsp-kpi-sub">{{ $periodFrom }} → {{ $periodTo }}</div>
             </div>
@@ -48,7 +48,7 @@
         <div class="emsp-kpi">
             <span class="emsp-dot" style="background:#c9963c"></span>
             <div>
-                <div class="emsp-kpi-label">Total sales</div>
+                <div class="emsp-kpi-label">Total sales<x-emsp-info tip="Total sales value (₹) in the selected period and shop(s). Each sale amount = quantity × rate." /></div>
                 <div class="emsp-kpi-value">₹{{ number_format($totals['amount'], 2) }}</div>
                 <div class="emsp-kpi-sub">All selected shops</div>
             </div>
@@ -56,7 +56,7 @@
         <div class="emsp-kpi">
             <span class="emsp-dot" style="background:#2f7d5b"></span>
             <div>
-                <div class="emsp-kpi-label">Average rate</div>
+                <div class="emsp-kpi-label">Average rate<x-emsp-info tip="Weighted average price: total sales ÷ total kg sold. Not a simple average of rates." /></div>
                 <div class="emsp-kpi-value">₹{{ number_format($totals['avg_rate'], 2) }}/kg</div>
                 <div class="emsp-kpi-sub">Weighted by kg sold</div>
             </div>
@@ -64,7 +64,7 @@
         <div class="emsp-kpi">
             <span class="emsp-dot" style="background:#5e1620"></span>
             <div>
-                <div class="emsp-kpi-label">Top shop</div>
+                <div class="emsp-kpi-label">Top shop<x-emsp-info tip="The shop with the highest sales value in this period. Managers always see their own shop here." /></div>
                 <div class="emsp-kpi-value" style="font-size:.95rem">{{ $topShop }}</div>
                 <div class="emsp-kpi-sub">by sales value</div>
             </div>
@@ -72,7 +72,7 @@
         <div class="emsp-kpi">
             <span class="emsp-dot" style="background:#c0392b"></span>
             <div>
-                <div class="emsp-kpi-label">Wastage (kg)</div>
+                <div class="emsp-kpi-label">Wastage (kg)<x-emsp-info tip="Kilograms lost through wastage, spoilage, damage and count-decrease stock adjustments in this period (from Stock Adjustments)." /></div>
                 <div class="emsp-kpi-value">{{ number_format($wastage['kg'], 3) }} kg</div>
                 <div class="emsp-kpi-sub">wastage · spoilage · damage</div>
             </div>
@@ -80,7 +80,7 @@
         <div class="emsp-kpi">
             <span class="emsp-dot" style="background:#8f241d"></span>
             <div>
-                <div class="emsp-kpi-label">Wastage value</div>
+                <div class="emsp-kpi-label">Wastage value<x-emsp-info tip="Wastage kg × each product's list price — the value of lost stock at selling price." /></div>
                 <div class="emsp-kpi-value">₹{{ number_format($wastage['value'], 2) }}</div>
                 <div class="emsp-kpi-sub">at list price</div>
             </div>
@@ -88,7 +88,7 @@
         <div class="emsp-kpi">
             <span class="emsp-dot" style="background:#2f7d5b"></span>
             <div>
-                <div class="emsp-kpi-label">Net after wastage</div>
+                <div class="emsp-kpi-label">Net after wastage<x-emsp-info tip="Sales value minus wastage value for the period (sales − wastage at list price). Never shown below zero." /></div>
                 <div class="emsp-kpi-value">₹{{ number_format($netAfterWastage, 2) }}</div>
                 <div class="emsp-kpi-sub">sales − wastage value</div>
             </div>
@@ -96,7 +96,7 @@
         <div class="emsp-kpi">
             <span class="emsp-dot" style="background:#c9963c"></span>
             <div>
-                <div class="emsp-kpi-label">Wastage % of sales</div>
+                <div class="emsp-kpi-label">Wastage % of sales<x-emsp-info tip="Wastage value ÷ total sales value × 100 — the shrinkage ratio for this period." /></div>
                 <div class="emsp-kpi-value">{{ number_format($wastagePct, 2) }}%</div>
                 <div class="emsp-kpi-sub">shrinkage ratio</div>
             </div>
@@ -110,13 +110,13 @@
                     <thead>
                         <tr>
                             <th>Shop</th>
-                            <th class="num">Sales (₹)</th>
-                            <th class="num">Wastage (kg)</th>
-                            <th class="num">Wastage (₹)</th>
-                            <th class="num">Net after wastage (₹)</th>
-                            <th class="num">Wastage %</th>
-                            <th class="num">Stock value (₹)</th>
-                            <th class="num">Low items</th>
+                            <th class="num">Sales (₹)<x-emsp-info tip="Sales value per shop for the selected period." /></th>
+                            <th class="num">Wastage (kg)<x-emsp-info tip="Kilograms lost to wastage, spoilage, damage and count decreases in the period." /></th>
+                            <th class="num">Wastage (₹)<x-emsp-info tip="Wastage kilograms × the product list price." /></th>
+                            <th class="num">Net after wastage (₹)<x-emsp-info tip="Sales value minus wastage value for the period." /></th>
+                            <th class="num">Wastage %<x-emsp-info tip="Wastage value ÷ sales value × 100." /></th>
+                            <th class="num">Stock value (₹)<x-emsp-info tip="Current stock × list price — as of now, not at period end." /></th>
+                            <th class="num">Low items<x-emsp-info tip="Number of products currently below their reorder level at this shop (uses any shop-specific reorder override)." /></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -153,10 +153,10 @@
                                 <th>Month</th>
                                 <th class="num">Target (₹)</th>
                                 <th class="num">Actual (₹)</th>
-                                <th>Achievement</th>
-                                <th class="num">Projected month-end (₹)</th>
-                                <th class="num">Needed/day (₹)</th>
-                                <th>Status</th>
+                                <th>Achievement<x-emsp-info tip="Actual month sales ÷ target × 100, with a progress bar. Badge: Achieved ≥100%, Near target ≥80%, Below target &lt;80%." /></th>
+                                <th class="num">Projected month-end (₹)<x-emsp-info tip="Run-rate projection: actual month-to-date ÷ days elapsed × days in the month." /></th>
+                                <th class="num">Needed/day (₹)<x-emsp-info tip="Sales needed per remaining day to reach the target. Shows — when the target is already met." /></th>
+                                <th>Status<x-emsp-info tip="Achieved (≥100% of target), Near target (≥80%), or Below target." /></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -201,10 +201,10 @@
                     <thead>
                         <tr>
                             <th>Shop</th>
-                            <th class="num">Kg sold</th>
-                            <th>Sales (₹)</th>
-                            <th class="num">Avg rate (₹/kg)</th>
-                            <th class="num">Entries</th>
+                            <th class="num">Kg sold<x-emsp-info tip="Kilograms sold at this shop in the selected period." /></th>
+                            <th>Sales (₹)<x-emsp-info tip="Sales value at this shop in the selected period." /></th>
+                            <th class="num">Avg rate (₹/kg)<x-emsp-info tip="Weighted average: sales value ÷ kg sold." /></th>
+                            <th class="num">Entries<x-emsp-info tip="Number of daily-sale entries recorded for this shop in the period." /></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -240,9 +240,9 @@
                 <thead>
                     <tr>
                         <th>Product</th>
-                        <th class="num">Kg sold</th>
-                        <th>Sales (₹)</th>
-                        <th class="num">Avg rate (₹/kg)</th>
+                        <th class="num">Kg sold<x-emsp-info tip="Kilograms of this product sold in the selected period." /></th>
+                        <th>Sales (₹)<x-emsp-info tip="Sales value of this product in the selected period." /></th>
+                        <th class="num">Avg rate (₹/kg)<x-emsp-info tip="Weighted average: sales value ÷ kg sold for this product." /></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -272,11 +272,11 @@
                     <thead>
                         <tr>
                             <th>Customer</th>
-                            <th class="num">Entries</th>
-                            <th class="num">Kg sold</th>
-                            <th class="num">Sales (₹)</th>
-                            <th class="num">Avg rate (₹/kg)</th>
-                            <th class="num">Share of sales</th>
+                            <th class="num">Entries<x-emsp-info tip="Number of daily-sale entries recorded under this customer name in the period." /></th>
+                            <th class="num">Kg sold<x-emsp-info tip="Kilograms sold to this customer in the period." /></th>
+                            <th class="num">Sales (₹)<x-emsp-info tip="Sales value for this customer in the period." /></th>
+                            <th class="num">Avg rate (₹/kg)<x-emsp-info tip="Weighted average: sales value ÷ kg sold for this customer." /></th>
+                            <th class="num">Share of sales<x-emsp-info tip="This customer's sales ÷ all sales in the period (including sales without a customer name)." /></th>
                         </tr>
                     </thead>
                     <tbody>

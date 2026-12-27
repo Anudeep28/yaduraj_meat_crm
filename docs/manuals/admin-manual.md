@@ -1,7 +1,7 @@
 # English Meat Shop — Administrator Manual
 
 **Meat Lifecycle & Traceability Platform**
-Audience: **Administrator** (full access) · Last updated: **26 December 2026**
+Audience: **Administrator** (full access) · Last updated: **27 December 2026**
 
 > Companion guide: [Store Manager Manual](store-manager-manual.md) · [Manuals index & maintenance rules](README.md) · [Project README](../../README.md)
 
@@ -70,6 +70,12 @@ Notes:
 
 - **Left sidebar** — grouped navigation (see map below). Groups and items you cannot access
   are not shown.
+- **Inline help (i)** — a small circular **i** icon beside a button, filter, column heading or
+  form field explains what it does and what to enter. **Hover or tap it** (or focus it with
+  the keyboard) to show the tooltip; press **Esc** or move away to close it. Form fields also
+  show the i icon next to their label. Table row-action buttons (Confirm, Invoice, Mark paid,
+  Deliver, Create distribution, Trace, Label, Complete, …) show a tooltip when you hover over
+  the button itself.
 - **Top bar** — **global search** (magnifying-glass icon), **notification bell** with an
   unread count (refreshes every 30 s), and the account menu.
 - **Tables** — every list supports column search/sort where applicable, filters, row actions
@@ -534,7 +540,7 @@ Check the scheduler is running: `docker compose ps` → `scheduler` should be **
 
 - **Trace** (*Traceability → Trace*): enter a lot code, cut-batch code, manufacturing-batch
   code, order number or SKU (e.g. `LOT-DEMO-01`, `MFG-DEMO-01`, `ORD-DEMO-01`, `PORK-MINCE`)
-  and press **Trace**. Shows the upstream (supplier → lot → cut → batch → distribution) and
+  and press **Search**. Shows the upstream (supplier → lot → cut → batch → distribution) and
   downstream (orders/shop stock) journey.
 - **Labels**: on a **Lots / Cut Batches / Manufacturing Batches** list, press **Label** on
   the row. The label page shows the QR code, type, code, item name and **expiry date**;
@@ -633,4 +639,4 @@ Check the scheduler is running: `docker compose ps` → `scheduler` should be **
 ---
 
 *Maintained with the app — see [Manuals index & maintenance rules](README.md). Last updated:
-26 December 2026.*
+27 December 2026.*

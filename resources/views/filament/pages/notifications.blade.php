@@ -8,8 +8,8 @@
         </div>
     @else
         <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1rem">
-            <div class="emsp-muted" style="font-size:.82rem">{{ count($notifications) }} notification(s) · updates every 30s</div>
-            <button type="button" wire:click="markAllRead" class="emsp-btn emsp-btn-light">Mark all as read</button>
+            <div class="emsp-muted" style="font-size:.82rem">{{ count($notifications) }} notification(s) · updates every 30s <x-emsp-info tip="This page refreshes automatically every 30 seconds. Unread notifications are highlighted with a burgundy bar." /></div>
+            <button type="button" wire:click="markAllRead" class="emsp-btn emsp-btn-light">Mark all as read<x-emsp-info tip="Mark every notification in this list as read. The unread count on the bell resets." /></button>
         </div>
 
         <div wire:poll.30s="load" style="display:flex;flex-direction:column;gap:.65rem">
@@ -35,9 +35,9 @@
                         @endif
                         <div style="display:flex;gap:.5rem;margin-top:.55rem;flex-wrap:wrap">
                             @if (! $note['read'])
-                                <button type="button" wire:click="markRead('{{ $note['id'] }}')" class="emsp-btn" style="height:1.9rem;padding:0 .65rem;font-size:.72rem">Mark as read</button>
+                                <button type="button" wire:click="markRead('{{ $note['id'] }}')" class="emsp-btn" style="height:1.9rem;padding:0 .65rem;font-size:.72rem">Mark as read<x-emsp-info tip="Mark this notification as read. It stays in your list but is no longer highlighted or counted on the bell." /></button>
                             @endif
-                            <button type="button" wire:click="deleteNotification('{{ $note['id'] }}')" class="emsp-btn emsp-btn-light" style="height:1.9rem;padding:0 .65rem;font-size:.72rem">Dismiss</button>
+                            <button type="button" wire:click="deleteNotification('{{ $note['id'] }}')" class="emsp-btn emsp-btn-light" style="height:1.9rem;padding:0 .65rem;font-size:.72rem">Dismiss<x-emsp-info tip="Remove this notification from your list permanently. It cannot be restored." /></button>
                         </div>
                     </div>
                 </div>

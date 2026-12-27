@@ -13,6 +13,7 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        //
+        // Adds an "i" help icon + tooltip to Filament form fields (see App\Support\FieldHelp).
+        \App\Support\FieldHelp::register();
     }
 }

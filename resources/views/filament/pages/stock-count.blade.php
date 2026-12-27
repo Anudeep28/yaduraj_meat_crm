@@ -5,7 +5,7 @@
         <div class="emsp-filter-bar">
             @if (! $locked)
                 <div class="emsp-field">
-                    <label>Shop</label>
+                    <label>Shop<x-emsp-info tip="Shop being counted. Admins can also choose Plant / Warehouse; managers are fixed to their own shop." /></label>
                     <select wire:model.live="selectedShop" class="emsp-input">
                         @foreach ($shopOptions as $id => $name)
                             <option value="{{ $id }}" @selected($selectedShop === (string) $id)>{{ $name }}</option>
@@ -14,11 +14,11 @@
                 </div>
             @else
                 <div class="emsp-field">
-                    <label>Shop</label>
+                    <label>Shop<x-emsp-info tip="Shop being counted. Admins can also choose Plant / Warehouse; managers are fixed to their own shop." /></label>
                     <div class="emsp-input" style="display:flex;align-items:center">{{ $scopeLabel }}</div>
                 </div>
             @endif
-            <button type="button" class="emsp-btn emsp-btn-light" onclick="window.print()">Print count sheet</button>
+            <button type="button" class="emsp-btn emsp-btn-light" onclick="window.print()">Print count sheet<x-emsp-info tip="Print the product list with system stock and blank count boxes (plus Counted by / Verified by lines) to take to the floor." /></button>
             <div class="emsp-muted" style="font-size:.78rem;max-width:560px;line-height:1.5">
                 Enter the physical count (kg) for the products you counted. Only rows with a count entered are adjusted; the difference posts as a stock-count adjustment. Print this sheet to count on the floor.
             </div>
@@ -33,9 +33,9 @@
                     <tr>
                         <th>Product</th>
                         <th>SKU</th>
-                        <th class="num">System stock</th>
-                        <th class="num">Physical count (kg)</th>
-                        <th class="num">Difference</th>
+                        <th class="num">System stock<x-emsp-info tip="Current stock in the app before this count (from the stock ledger). Used as the starting point." /></th>
+                        <th class="num">Physical count (kg)<x-emsp-info tip="Enter the quantity you actually counted, in kilograms. Leave a row blank to skip it — only rows with a count entered are adjusted." /></th>
+                        <th class="num">Difference<x-emsp-info tip="Physical count minus system stock. Green (+) = extra stock found; red (−) = shortage. This is a preview until you press Post count adjustments." /></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -76,7 +76,7 @@
         </div>
 
         <div class="emsp-no-print" style="display:flex;justify-content:flex-end;gap:.6rem;margin-top:1rem">
-            <button type="button" wire:click="save" class="emsp-btn">Post count adjustments</button>
+            <button type="button" wire:click="save" class="emsp-btn">Post count adjustments<x-emsp-info tip="Post the differences as stock-count adjustments (count increase / count decrease). Rows left blank are ignored. The system stock then updates to your physical count." /></button>
         </div>
     </x-filament::section>
 
@@ -88,7 +88,7 @@
                         <tr>
                             <th>Posted</th>
                             <th>Product</th>
-                            <th>Adjustment</th>
+                            <th>Adjustment<x-emsp-info tip="The difference that was posted: (+) count increase adds stock; (−) count decrease reduces stock. These also appear in Stock Adjustments." /></th>
                             <th>By</th>
                         </tr>
                     </thead>

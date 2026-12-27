@@ -1,7 +1,7 @@
 # English Meat Shop — User Manuals
 
 Role-based guides for using the **English Meat Shop — Meat Lifecycle & Traceability
-Platform**. Last updated: **26 December 2026**.
+Platform**. Last updated: **27 December 2026**.
 
 | Manual | Audience | What it covers |
 | --- | --- | --- |
@@ -14,6 +14,10 @@ Platform**. Last updated: **26 December 2026**.
   and oversight; share the store manager manual with your shop teams.
 - Menu paths are written as **Sales → Daily Sales → New daily sale** (sidebar group →
   item → button).
+- **Inline help:** throughout the app, hover or tap the small circular **i** icon beside a
+  button, filter, column heading or form field (or focus it with the keyboard) to see a
+  tooltip explaining what it does or what to enter. Workflow action buttons also show a
+  tooltip on hover.
 - Screens are role-scoped: managers only see their assigned shop; admin/plant see all shops
   and the Plant/Warehouse.
 - For installation, server configuration, backups and security see the
@@ -60,6 +64,7 @@ any change to:
 | Date | Change | Manuals updated |
 | --- | --- | --- |
 | 2026-12-26 | **Initial manuals created.** Admin manual: full setup, roles, lifecycle, inventory, sales/orders, reports & exports, expiry management, alerts/schedules, traceability, checklists, troubleshooting, status reference. Store manager manual: dashboard, daily sales with FEFO hint & expiry discount prompt, register, stock, restock requests, stock count, adjustments, expiry tracker, reorder levels, targets, performance, orders & customers, quality logs, checklists, troubleshooting. | Admin, Store Manager |
+| 2026-12-27 | **Inline help added.** An "i" icon with a hover/tap tooltip now sits beside buttons, filters, column headings and form fields; workflow action buttons also show a tooltip on hover. Manuals now explain inline help, and the Trace page button is documented as **Search**. | Admin, Store Manager |
 
 ---
 

@@ -4,7 +4,7 @@
     <div class="emsp-card" style="margin-bottom:1.25rem">
         <form wire:submit="search" class="emsp-filter-bar">
             <div style="flex:1;min-width:260px">{{ $this->form }}</div>
-            <button type="submit" class="emsp-btn">Search</button>
+            <button type="submit" class="emsp-btn">Search<x-emsp-info tip="Search the full chain for this code: supplier → lot → cut → manufacturing → distribution → orders/sales. Try LOT-DEMO-01, CUT-DEMO-01, MFG-DEMO-01, ORD-DEMO-01 or PORK-MINCE." /></button>
         </form>
         <div class="emsp-muted" style="font-size:.78rem;margin-top:.5rem">
             Enter a lot, cut batch, manufacturing batch, order number or SKU — e.g. <code>LOT-DEMO-01</code> or <code>ORD-DEMO-01</code>.

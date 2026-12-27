@@ -176,5 +176,248 @@
         body.fi-body {
             background: #fff !important;
         }
+
+        .emsp-i,
+        .emsp-tip-pop {
+            display: none !important;
+        }
+    }
+
+    /* ============================================================
+       Inline help: "i" icon + hover / focus tooltip
+       ============================================================ */
+    .emsp-i {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1rem;
+        height: 1rem;
+        margin-left: .3rem;
+        border-radius: 9999px;
+        background: #eadfd2;
+        color: #7a5a3f;
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: .66rem;
+        font-style: normal;
+        font-weight: 800;
+        line-height: 1;
+        cursor: help;
+        vertical-align: text-top;
+        flex: 0 0 auto;
+        user-select: none;
+        transition: background-color .15s ease, color .15s ease, transform .15s ease;
+    }
+
+    .emsp-i:hover,
+    .emsp-i:focus-visible {
+        background: #7a1e2b;
+        color: #ffffff;
+        outline: none;
+        transform: scale(1.12);
+    }
+
+    /* Info icons inside buttons and table headers */
+    .emsp-btn .emsp-i {
+        margin-left: 0;
+        width: .95rem;
+        height: .95rem;
+        font-size: .62rem;
+        background: rgba(255, 255, 255, .28);
+        color: #fff;
+    }
+
+    .emsp-btn:hover .emsp-i {
+        background: rgba(255, 255, 255, .42);
+    }
+
+    .emsp-btn-light .emsp-i {
+        background: #eadfd2;
+        color: #7a5a3f;
+    }
+
+    .emsp-btn-light:hover .emsp-i {
+        background: #7a1e2b;
+        color: #fff;
+    }
+
+    .emsp-table th .emsp-i {
+        width: .9rem;
+        height: .9rem;
+        margin-left: .22rem;
+        font-size: .6rem;
+        vertical-align: middle;
+        text-transform: none;
+        letter-spacing: 0;
+    }
+
+    .emsp-tip-pop {
+        position: fixed;
+        z-index: 10000;
+        max-width: 320px;
+        padding: .55rem .72rem;
+        border-radius: .5rem;
+        background: #2a1a1b;
+        color: #fff8f0;
+        font-size: .76rem;
+        line-height: 1.45;
+        font-weight: 400;
+        letter-spacing: 0;
+        text-transform: none;
+        text-align: left;
+        white-space: pre-line;
+        box-shadow: 0 12px 30px -10px rgba(0, 0, 0, .55);
+        pointer-events: none;
+        opacity: 0;
+        transform: translateY(3px);
+        transition: opacity .12s ease, transform .12s ease;
+    }
+
+    .emsp-tip-pop.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .emsp-tip-pop::after {
+        content: '';
+        position: absolute;
+        left: var(--tip-arrow, 50%);
+        margin-left: -5px;
+        border: 5px solid transparent;
+    }
+
+    .emsp-tip-pop[data-placement="top"]::after {
+        top: 100%;
+        border-top-color: #2a1a1b;
+    }
+
+    .emsp-tip-pop[data-placement="bottom"]::after {
+        bottom: 100%;
+        border-bottom-color: #2a1a1b;
     }
 </style>
+<script>
+(function () {
+    if (window.__emspTipEngine) {
+        return;
+    }
+    window.__emspTipEngine = true;
+
+    var popup = null;
+    var active = null;
+
+    function ensurePopup() {
+        if (!popup) {
+            popup = document.createElement('div');
+            popup.className = 'emsp-tip-pop';
+            popup.setAttribute('role', 'tooltip');
+            document.body.appendChild(popup);
+        }
+        return popup;
+    }
+
+    function show(target) {
+        var text = target.getAttribute('data-emsp-tip');
+        if (!text) {
+            return;
+        }
+        active = target;
+        var el = ensurePopup();
+        el.textContent = text;
+        el.style.left = '0px';
+        el.style.top = '0px';
+        el.classList.add('is-visible');
+
+        var rect = target.getBoundingClientRect();
+        var tw = el.offsetWidth;
+        var th = el.offsetHeight;
+        var margin = 9;
+
+        var top = rect.top - th - margin;
+        var placement = 'top';
+        if (top < 6) {
+            top = rect.bottom + margin;
+            placement = 'bottom';
+            if (top + th > window.innerHeight - 6) {
+                top = Math.max(6, window.innerHeight - th - 6);
+            }
+        }
+
+        var left = rect.left + rect.width / 2 - tw / 2;
+        left = Math.max(8, Math.min(left, window.innerWidth - tw - 8));
+
+        el.style.left = Math.round(left) + 'px';
+        el.style.top = Math.round(top) + 'px';
+        el.setAttribute('data-placement', placement);
+
+        var arrow = Math.round(rect.left + rect.width / 2 - left);
+        arrow = Math.max(14, Math.min(arrow, Math.max(14, tw - 14)));
+        el.style.setProperty('--tip-arrow', arrow + 'px');
+    }
+
+    function hide() {
+        active = null;
+        if (popup) {
+            popup.classList.remove('is-visible');
+        }
+    }
+
+    function targetOf(event) {
+        var node = event.target;
+        if (node && node.closest) {
+            return node.closest('[data-emsp-tip]');
+        }
+        return null;
+    }
+
+    document.addEventListener('mouseover', function (event) {
+        var target = targetOf(event);
+        if (target && target !== active) {
+            show(target);
+        }
+    });
+
+    document.addEventListener('mouseout', function (event) {
+        var target = targetOf(event);
+        if (!target || target !== active) {
+            return;
+        }
+        if (event.relatedTarget && target.contains(event.relatedTarget)) {
+            return;
+        }
+        hide();
+    });
+
+    document.addEventListener('focusin', function (event) {
+        var target = targetOf(event);
+        if (target) {
+            show(target);
+        }
+    });
+
+    document.addEventListener('focusout', function (event) {
+        var target = targetOf(event);
+        if (target && target === active) {
+            hide();
+        }
+    });
+
+    document.addEventListener('click', function (event) {
+        var target = targetOf(event);
+        if (target) {
+            // Show the help also on tap; let the underlying button/link do its job.
+            show(target);
+        } else {
+            hide();
+        }
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            hide();
+        }
+    });
+
+    window.addEventListener('scroll', hide, true);
+    window.addEventListener('resize', hide);
+})();
+</script>

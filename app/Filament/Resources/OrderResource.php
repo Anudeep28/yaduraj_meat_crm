@@ -143,12 +143,14 @@ class OrderResource extends Resource
                 Tables\Actions\Action::make('confirm')
                     ->label('Confirm')
                     ->icon('heroicon-m-check')
+                    ->tooltip('Confirm this order: deducts the ordered quantities from the shop\'s stock and sets the status to Confirmed.')
                     ->visible(fn (Order $record) => $record->status === 'draft')
                     ->requiresConfirmation()
                     ->action(fn (Order $record) => $record->confirm()),
                 Tables\Actions\Action::make('invoice')
                     ->label('Invoice')
                     ->icon('heroicon-m-document-text')
+                    ->tooltip('Generate the invoice number/date and set the order status to Invoiced. No stock change.')
                     ->visible(fn (Order $record) => in_array($record->status, ['confirmed', 'invoiced']))
                     ->action(function (Order $record) {
                         $record->update([
@@ -160,6 +162,7 @@ class OrderResource extends Resource
                 Tables\Actions\Action::make('paid')
                     ->label('Mark paid')
                     ->icon('heroicon-m-banknotes')
+                    ->tooltip('Record that the invoice has been paid (sets status to Paid and the paid date). No stock change.')
                     ->visible(fn (Order $record) => $record->status === 'invoiced')
                     ->action(fn (Order $record) => $record->update(['status' => 'paid', 'paid_at' => now()])),
                 Tables\Actions\EditAction::make(),

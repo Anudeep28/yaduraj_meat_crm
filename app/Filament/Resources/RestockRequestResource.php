@@ -97,6 +97,7 @@ class RestockRequestResource extends Resource
             ->actions([
                 Tables\Actions\Action::make('createDistribution')
                     ->label('Create distribution')
+                    ->tooltip('Creates a draft Plant → shop Distribution for this request and links it. Then press Deliver on that distribution — the request becomes Received and stock moves into the shop.')
                     ->icon('heroicon-m-truck')
                     ->visible(fn (RestockRequest $record) => $record->status === 'requested'
                         && (auth()->user()?->hasAnyRole(['admin', 'plant-manager']) ?? false))
@@ -133,6 +134,7 @@ class RestockRequestResource extends Resource
                     }),
                 Tables\Actions\Action::make('cancel')
                     ->label('Cancel')
+                    ->tooltip('Cancel this restock request. It will not be delivered. No stock is changed.')
                     ->icon('heroicon-m-x-mark')
                     ->color('danger')
                     ->visible(fn (RestockRequest $record) => in_array($record->status, ['requested', 'in_progress'], true))

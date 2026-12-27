@@ -146,6 +146,7 @@ class DistributionResource extends Resource
                 Tables\Actions\Action::make('deliver')
                     ->label('Deliver')
                     ->icon('heroicon-m-check-circle')
+                    ->tooltip('Mark as delivered: moves the quantities out of the source and into the shop (with batch expiry), and closes any linked restock request as Received.')
                     ->visible(fn (Distribution $record) => ! in_array($record->status, ['delivered', 'cancelled']))
                     ->requiresConfirmation()
                     ->action(fn (Distribution $record) => $record->deliver()),
