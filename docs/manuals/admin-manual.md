@@ -259,10 +259,15 @@ Own livestock at the company plant
    - Each row has **Butchering type / cut** (leg piece, head, shoulder, loin / rack,
      belly / ribs, neck, trotters, offal / organs, mince / trim, mixed cuts, other),
      **Pieces / qty** and **Weight (kg)**.
-   - **Pieces / qty cannot exceed Animals cut** — e.g. with Animals cut 2 the maximum per
-     row is 2 (the helper says “max 2”). The field is capped live and the server rejects a
-     higher value with a validation message. Pieces is optional per row (leave blank for
-     loose cuts such as mince / trim).
+   - **Pieces / qty** is required on every row. The **total pieces of the same cut type
+     across all rows cannot exceed Animals cut** — e.g. with Animals cut 2, Head can be 2 in
+     one row (or 1 + 1 in two rows). Type above the remaining limit and it is clamped back
+     immediately with a warning toast; the field helper shows the remaining max and the
+     server rejects higher values.
+   - **Fully-used cut types are hidden**: once the rows add up to the full 2 Head pieces,
+     **Head** no longer appears in the Butchering type / cut dropdown of the other rows (and
+     any new row). If you reduce the earlier rows (e.g. Head 2 → 1) it becomes selectable
+     again. Changing Animals cut warns if the recorded pieces now exceed the new count.
    - **Calculated from the butchering rows** shows **Rows**, **Total produced (kg)** (the sum
      of the row weights) and **Pieces**. At least one butchering row is required.
    - Set **Cut date / time** (the cutting/slaughter date for traceability) and **Expiry date**
@@ -714,7 +719,7 @@ Check the scheduler is running: `docker compose ps` → `scheduler` should be **
 | **What does Purpose do?** | *For cutting* animals count as animals to cut; *For breeding / rearing / other* lots stay live and are not counted as to-cut. Choose the purpose on the Animal Lot form. |
 | **What is "To cut" now?** | Live animals on lots whose purpose is *For cutting*. Breeding / rearing lots are not counted. There is no separate "animals to be cut" field — "Still to cut" on Animal Stock is the total of these live animals. |
 | **Why is there no Status field on Animal Lot?** | You don't need to set one. The lot's **State** is automatic from the records: **Live at Plant → Partly Cut → Fully Cut** as Cut Batches are recorded; **Recalled** is set automatically when a Recall is raised for the lot. “In Manufacturing” and “Completed” were removed — they had no effect and manufacturing belongs to Cut Batches / Manufacturing Batches. |
-| **Why is my Pieces / qty not accepted?** | Pieces per row cannot be greater than **Animals cut** for that batch (e.g. 2 animals cut → max 2 per row). Lower the pieces, or increase Animals cut if more animals are actually being cut. The limit is shown in the helper text and enforced by validation. |
+| **Why is my Pieces / qty not accepted / why is a cut type missing?** | Pieces / qty is required per row, and the total pieces of one cut type across all rows cannot exceed **Animals cut** (e.g. 2 animals cut = 2 Head in total). Typing above the remaining limit clamps with a warning; a cut type that is fully used is hidden in the other rows' dropdowns until you reduce the earlier rows or raise Animals cut. |
 | **Stock didn't reduce after a sale** | Confirm the sale was saved; opening *Stock Movements*, sale out rows carry the batch. Editing a sale re-splits the ledger; deleting restores stock. |
 | **Stock count didn't change stock** | Only rows with an entered count differing from system stock are posted. Check **Recent stock counts** and *Stock Adjustments*. |
 | **Forgot my password** | An admin resets it in *Administration → Users → Edit*. If the only admin is locked out, contact the developer to reset it on the server. |
@@ -738,11 +743,11 @@ Check the scheduler is running: `docker compose ps` → `scheduler` should be **
 - **Animal lot purposes**: For cutting (meat) — animals count as to-cut; For breeding;
   For rearing / fattening; Other. Non-cutting lots stay live and are not counted as to-cut.
 - **Cutting rows (in a Cut Batch)**: one row per butchering type — **Butchering type / cut**
-  · **Pieces / qty** · **Weight (kg)**. Click **Add cut row** for each additional type (one
-  row is shown by default). **Pieces / qty** is optional; when entered it **cannot exceed
-  Animals cut** (e.g. 2 animals cut → max 2 per row) — enforced live with a validation message.
-  **Total produced (kg)** = sum of the row weights; the cut type is the single part, or
-  *Mixed cuts* when rows differ.
+  · **Pieces / qty** (required) · **Weight (kg)**. Click **Add cut row** for each additional type
+  (one row is shown by default). The **total pieces of each cut type across rows cannot exceed
+  Animals cut** (e.g. 2 animals cut → 2 Head total); over-limit typing is clamped with a warning,
+  a fully-used cut type disappears from the other rows' dropdowns. **Total produced (kg)** = sum
+  of the row weights; the cut type is the single part, or *Mixed cuts* when rows differ.
 - **Cut / part types** (Cut Batches): Whole animal / carcass, Leg piece, Shoulder,
   Loin / rack, Belly / ribs, Head, Neck, Trotters, Offal / organs, Mince / trim, Mixed cuts, Other.
 - **Deadstock reasons**: Illness / disease, Accident / injury, Natural death, Heat stress,

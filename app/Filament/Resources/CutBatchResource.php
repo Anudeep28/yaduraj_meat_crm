@@ -11,6 +11,7 @@ use App\Models\Lot;
 use App\Support\CodeGenerator;
 use Filament\Forms;
 use Filament\Forms\Form;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -61,6 +62,134 @@ class CutBatchResource extends Resource
         return $lot->remainingAnimals() + $extra;
     }
 
+    public static function animalsCutValue(Forms\Get $get): int
+    {
+        return max(1, (int) $get('../../animals_cut'));
+    }
+
+    /**
+     * Pieces already recorded for a cut type in the OTHER butchering rows.
+     */
+    public static function usedPiecesElsewhere(Forms\Get $get, ?string $part): int
+    {
+        if (! $part) {
+            return 0;
+        }
+
+        $row = $get('..');
+        $ownPieces = is_array($row) ? (int) ($row['pieces'] ?? 0) : 0;
+        $total = 0;
+
+        foreach ((array) ($get('../../cut_rows') ?? []) as $other) {
+            if (is_array($other) && ($other['part'] ?? null) === $part) {
+                $total += (int) ($other['pieces'] ?? 0);
+            }
+        }
+
+        return max(0, $total - $ownPieces);
+    }
+
+    /**
+     * Max pieces allowed in this row for its chosen cut type:
+     * Animals cut − pieces already used by other rows of the same type.
+     */
+    public static function maxPiecesForRow(Forms\Get $get): int
+    {
+        $animals = self::animalsCutValue($get);
+        $row = $get('..');
+        $part = is_array($row) ? ($row['part'] ?? null) : null;
+
+        if (! $part) {
+            return $animals;
+        }
+
+        return max(0, $animals - self::usedPiecesElsewhere($get, $part));
+    }
+
+    /**
+     * Options for a row's Butchering type / cut dropdown. A cut type whose
+     * pieces already total Animals cut in other rows is hidden (unless it is
+     * this row's current choice).
+     *
+     * @return array<string, string>
+     */
+    public static function partOptions(Forms\Get $get, ?string $currentPart = null): array
+    {
+        $animals = self::animalsCutValue($get);
+        $used = [];
+
+        foreach ((array) ($get('../../cut_rows') ?? []) as $row) {
+            if (is_array($row) && ! empty($row['part'])) {
+                $used[$row['part']] = ($used[$row['part']] ?? 0) + (int) ($row['pieces'] ?? 0);
+            }
+        }
+
+        $options = [];
+
+        foreach (CutBatch::CUT_TYPES as $value => $label) {
+            if ($value !== $currentPart && ($used[$value] ?? 0) >= $animals) {
+                continue;
+            }
+
+            $options[$value] = $label;
+        }
+
+        return $options;
+    }
+
+    public static function piecesHelperText(Forms\Get $get): string
+    {
+        $row = $get('..');
+        $part = is_array($row) ? ($row['part'] ?? null) : null;
+        $animals = self::animalsCutValue($get);
+        $max = self::maxPiecesForRow($get);
+
+        if (! $part) {
+            return 'Select a Butchering type first — max '.$animals.' per cut type (animals cut).';
+        }
+
+        $label = CutBatch::CUT_TYPES[$part] ?? $part;
+
+        if ($max < 1) {
+            return 'No pieces left for '.$label.' — already fully used in the other rows.';
+        }
+
+        return 'Required — max '.$max.' for '.$label.' (animals cut: '.$animals.'; other rows already use '.self::usedPiecesElsewhere($get, $part).').';
+    }
+
+    /**
+     * Warn (and let the user fix) when pieces across rows exceed Animals cut.
+     */
+    public static function warnIfPiecesExceedAnimals(Forms\Get $get, int $animals): void
+    {
+        $animals = max(1, $animals);
+        $used = [];
+
+        foreach ((array) ($get('cut_rows') ?? []) as $row) {
+            if (is_array($row) && ! empty($row['part'])) {
+                $used[$row['part']] = ($used[$row['part']] ?? 0) + (int) ($row['pieces'] ?? 0);
+            }
+        }
+
+        $over = [];
+
+        foreach ($used as $part => $qty) {
+            if ($qty > $animals) {
+                $over[] = (CutBatch::CUT_TYPES[$part] ?? $part).' '.$qty.' pcs';
+            }
+        }
+
+        if ($over === []) {
+            return;
+        }
+
+        Notification::make()
+            ->title('Pieces exceed the new Animals cut')
+            ->body('Animals cut is '.$animals.', but '.implode(', ', $over).' recorded. Lower Pieces / qty or raise Animals cut.')
+            ->danger()
+            ->send();
+    }
+
     public static function form(Form $form): Form
     {
         return $form->schema([
@@ -85,7 +214,10 @@ class CutBatchResource extends Resource
                 ->rule('integer')
                 ->required()
                 ->default(1)
-                ->live(onBlur: true)
+                ->live(debounce: 500)
+                ->afterStateUpdated(function (Forms\Get $get, $state): void {
+                    self::warnIfPiecesExceedAnimals($get, (int) $state);
+                })
                 ->maxValue(fn (Forms\Get $get, ?CutBatch $record) => self::availableAnimals($get('lot_id'), $record))
                 ->helperText(function (Forms\Get $get, ?CutBatch $record): string {
                     $available = self::availableAnimals($get('lot_id'), $record);
@@ -98,20 +230,74 @@ class CutBatchResource extends Resource
                 }),
             Forms\Components\Repeater::make('cut_rows')
                 ->label('Cuts / butchering rows')
-                ->helperText('Add one row for each type of butchering — e.g. Animals cut 2 → Leg piece: 2 pcs, 12 kg; then Head: 2 pcs, 3 kg. Pieces in a row cannot exceed the Animals cut. The total kg produced is the sum of the row weights. Use “Add cut row” for more parts.')
+                ->helperText('Add one row for each type of butchering — e.g. Animals cut 2 → Leg piece: 2 pcs, 12 kg; then Head: 2 pcs, 3 kg. The total Pieces of a cut type across rows cannot exceed Animals cut — once a type is fully used it disappears from the other rows. The total kg produced is the sum of the row weights. Use “Add cut row” for more parts.')
                 ->schema([
                     Forms\Components\Select::make('part')
                         ->label('Butchering type / cut')
-                        ->options(CutBatch::CUT_TYPES)
-                        ->required(),
+                        ->options(fn (Forms\Get $get, $state): array => self::partOptions($get, $state))
+                        ->live()
+                        ->required()
+                        ->afterStateUpdated(function (Forms\Set $set, Forms\Get $get, $state): void {
+                            $row = $get('..');
+                            $pieces = is_array($row) ? (int) ($row['pieces'] ?? 0) : 0;
+
+                            if ($pieces <= 0) {
+                                return;
+                            }
+
+                            $max = self::maxPiecesForRow($get);
+
+                            if ($pieces > $max) {
+                                $label = CutBatch::CUT_TYPES[$state] ?? (string) $state;
+
+                                if ($max >= 1) {
+                                    $set('pieces', $max);
+                                }
+
+                                Notification::make()
+                                    ->title('Pieces / qty over the limit')
+                                    ->body($max >= 1
+                                        ? 'Only '.$max.' × '.$label.' can be cut (animals cut: '.self::animalsCutValue($get).'). Pieces / qty adjusted to '.$max.'.'
+                                        : $label.' is already fully used in the other rows — reduce those or raise Animals cut.')
+                                    ->danger()
+                                    ->send();
+                            }
+                        }),
                     Forms\Components\TextInput::make('pieces')
                         ->label('Pieces / qty')
                         ->numeric()
                         ->step(1)
                         ->minValue(1)
                         ->rule('integer')
-                        ->maxValue(fn (Forms\Get $get): int => max(1, (int) $get('../../animals_cut')))
-                        ->helperText(fn (Forms\Get $get): string => 'Optional — max '.(max(1, (int) $get('../../animals_cut'))).' (the number of Animals cut).'),
+                        ->required()
+                        ->live(debounce: 500)
+                        ->maxValue(fn (Forms\Get $get): int => self::maxPiecesForRow($get))
+                        ->helperText(fn (Forms\Get $get): string => self::piecesHelperText($get))
+                        ->afterStateUpdated(function (Forms\Set $set, Forms\Get $get, $state): void {
+                            if ($state === null || $state === '') {
+                                return;
+                            }
+
+                            $max = self::maxPiecesForRow($get);
+
+                            if ((int) $state > $max) {
+                                $row = $get('..');
+                                $part = is_array($row) ? ($row['part'] ?? null) : null;
+                                $label = $part ? (CutBatch::CUT_TYPES[$part] ?? $part) : 'this cut';
+
+                                if ($max >= 1) {
+                                    $set('pieces', $max);
+                                }
+
+                                Notification::make()
+                                    ->title('Pieces / qty over the limit')
+                                    ->body($max >= 1
+                                        ? 'Only '.$max.' × '.$label.' can be cut (animals cut: '.self::animalsCutValue($get).'). Pieces / qty set to '.$max.'.'
+                                        : $label.' is already fully used in the other rows — reduce those or raise Animals cut.')
+                                    ->danger()
+                                    ->send();
+                            }
+                        }),
                     Forms\Components\TextInput::make('weight_kg')
                         ->label('Weight (kg)')
                         ->numeric()

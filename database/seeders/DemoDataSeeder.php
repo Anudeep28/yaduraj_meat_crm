@@ -117,7 +117,7 @@ class DemoDataSeeder extends Seeder
                     ['part' => 'head', 'pieces' => 5, 'weight_kg' => 25],
                     ['part' => 'loin', 'pieces' => 5, 'weight_kg' => 110],
                     ['part' => 'belly_ribs', 'pieces' => 5, 'weight_kg' => 95],
-                    ['part' => 'mince_trim', 'pieces' => null, 'weight_kg' => 130],
+                    ['part' => 'mince_trim', 'pieces' => 5, 'weight_kg' => 130],
                 ],
                 'cut_at' => now()->subDays(2),
                 'expiry_date' => now()->addDays(4),
