@@ -88,8 +88,8 @@ class AnimalStockPage extends Page
                 'live' => $live,
                 'produced' => $produced,
                 'yield' => $yield,
-                'status' => Lot::STATUSES[$lot->status] ?? ucfirst((string) $lot->status),
-                'status_key' => $lot->status,
+                'status' => $lot->stateLabel(),
+                'status_key' => $lot->stateKey(),
             ];
 
             $species[$speciesKey] ??= [

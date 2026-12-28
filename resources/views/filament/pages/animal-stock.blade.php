@@ -147,9 +147,9 @@
                             <td data-label="Status">
                                 <span class="emsp-badge {{ match ($row['status_key']) {
                                     'live' => 'emsp-badge-success',
-                                    'cut' => 'emsp-badge-neutral',
-                                    'in_manufacturing' => 'emsp-badge-warning',
-                                    'completed' => 'emsp-badge-success',
+                                    'partly_cut' => 'emsp-badge-info',
+                                    'fully_cut' => 'emsp-badge-neutral',
+                                    'deadstock' => 'emsp-badge-danger',
                                     'recalled' => 'emsp-badge-danger',
                                     default => 'emsp-badge-neutral',
                                 } }}">{{ $row['status'] }}</span>

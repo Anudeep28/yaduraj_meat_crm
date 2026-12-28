@@ -47,7 +47,7 @@ class LotResource extends Resource
         return $form->schema([
             Forms\Components\Placeholder::make('intake_note')
                 ->hiddenLabel()
-                ->content('An Animal Lot adds live animals to the plant\'s livestock stock. When animals are cut, record the butchering rows, weight and expiry on a Cut Batch â€” use â€œRecord cuttingâ€ on the Animal Lots list.')
+                ->content('An Animal Lot adds live animals to the plant\'s livestock stock. When animals are cut, record the butchering rows, weight and expiry on a Cut Batch — use "Record cutting" on the Animal Lots list. Its state is automatic: Live at Plant → Partly Cut → Fully Cut as Cut Batches are recorded (a recall marks it Recalled).')
                 ->columnSpanFull(),
             Forms\Components\TextInput::make('code')
                 ->default(fn () => CodeGenerator::make('LOT', Lot::class))
@@ -92,11 +92,6 @@ class LotResource extends Resource
                 ->inputMode('decimal')
                 ->step('0.001')
                 ->helperText('Optional total live weight of this lot. Used to calculate yield % for the animals actually cut.'),
-            Forms\Components\Select::make('status')
-                ->options(Lot::STATUSES)
-                ->default('live')
-                ->required()
-                ->helperText('A new lot starts "Live at Plant"; recording a Cut Batch moves the lot to "Cut".'),
             Forms\Components\Textarea::make('notes')->columnSpanFull(),
         ]);
     }
@@ -154,31 +149,28 @@ class LotResource extends Resource
                     ->wrap()
                     ->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('live_weight_kg')->label('Live wt (kg)')->numeric(3)->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('status')
-                    ->formatStateUsing(fn (?string $state): string => Lot::STATUSES[$state] ?? ucfirst((string) $state))
+                Tables\Columns\TextColumn::make('state')
+                    ->label('State')
+                    ->getStateUsing(fn (Lot $record): string => $record->stateLabel())
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
-                        'live' => 'success',
-                        'cut' => 'info',
-                        'in_manufacturing' => 'warning',
-                        'completed' => 'success',
-                        'recalled' => 'danger',
-                        default => 'gray',
+                        'Live at Plant' => 'success',
+                        'Partly Cut' => 'info',
+                        'Fully Cut' => 'gray',
+                        'Recalled' => 'danger',
+                        default => 'warning',
                     }),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('purpose')
                     ->label('Purpose')
                     ->options(Lot::PURPOSES),
-                Tables\Filters\SelectFilter::make('status')
-                    ->label('Status')
-                    ->options(Lot::STATUSES),
             ])
             ->actions([
                 Tables\Actions\Action::make('cut')
                     ->label('Record cutting')
                     ->icon('heroicon-m-scissors')
-                    ->tooltip('Open a new Cut Batch for this animal lot â€” enter animals cut, butchering rows (type, pieces, weight) and expiry.')
+                    ->tooltip('Open a new Cut Batch for this animal lot — enter animals cut, butchering rows (type, pieces, weight) and expiry.')
                     ->visible(fn (Lot $record): bool => $record->remainingAnimals() > 0)
                     ->url(fn (Lot $record) => CutBatchResource::getUrl('create', ['lot_id' => $record->id])),
                 Tables\Actions\Action::make('trace')
@@ -227,7 +219,7 @@ class LotResource extends Resource
         return [
             'Species' => $record->speciesLabel(),
             'Purpose' => $record->purposeLabel(),
-            'Animals' => $record->animal_count.' Â· '.$record->remainingAnimals().' live',
+            'Animals' => $record->animal_count.' · '.$record->remainingAnimals().' live',
         ];
     }
 

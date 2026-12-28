@@ -12,11 +12,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Lot extends Model
 {
+    /**
+     * Stored status is automatic only: live → cut (first Cut Batch), or recalled
+     * (a Recall was raised for this lot). Users never pick a status.
+     * The read-only "State" shown in the UI is derived by stateLabel().
+     */
     public const STATUSES = [
         'live' => 'Live at Plant',
         'cut' => 'Cut',
-        'in_manufacturing' => 'In Manufacturing',
-        'completed' => 'Completed',
         'recalled' => 'Recalled',
     ];
 
@@ -131,6 +134,38 @@ class Lot extends Model
     public function toCut(): int
     {
         return $this->purpose === 'cutting' ? $this->remainingAnimals() : 0;
+    }
+
+    /**
+     * Read-only display state derived from actual records:
+     * recalled (a recall was raised), deadstock (no live animals, no cuts),
+     * live (no cuts yet), partly_cut (some cut, some live), fully_cut (none live).
+     */
+    public function stateKey(): string
+    {
+        if ($this->status === 'recalled') {
+            return 'recalled';
+        }
+
+        $cut = $this->animalsCut();
+        $live = $this->remainingAnimals();
+
+        if ($cut === 0) {
+            return ($live === 0 && $this->deadAnimals() > 0) ? 'deadstock' : 'live';
+        }
+
+        return $live > 0 ? 'partly_cut' : 'fully_cut';
+    }
+
+    public function stateLabel(): string
+    {
+        return match ($this->stateKey()) {
+            'recalled' => 'Recalled',
+            'deadstock' => 'No live animals (deadstock)',
+            'partly_cut' => 'Partly Cut',
+            'fully_cut' => 'Fully Cut',
+            default => 'Live at Plant',
+        };
     }
 
     /**
