@@ -173,24 +173,31 @@ class LotResource extends Resource
                     ->tooltip('Open a new Cut Batch for this animal lot — enter animals cut, butchering rows (type, pieces, weight) and expiry.')
                     ->visible(fn (Lot $record): bool => $record->remainingAnimals() > 0)
                     ->url(fn (Lot $record) => CutBatchResource::getUrl('create', ['lot_id' => $record->id])),
-                Tables\Actions\Action::make('trace')
-                    ->label('Trace')
-                    ->icon('heroicon-m-magnifying-glass')
-                    ->tooltip('Open the full trace for this animal lot: cutting, manufacturing, distribution and sales.')
-                    ->url(fn (Lot $record) => TracePage::getUrl(['q' => $record->code])),
-                Tables\Actions\Action::make('label')
-                    ->label('Label')
-                    ->icon('heroicon-m-qr-code')
-                    ->tooltip('Open and print this animal lot\'s QR label (code and species).')
-                    ->url(fn (Lot $record) => LabelPage::getUrl(['code' => $record->code, 'type' => 'lot'])),
-                Tables\Actions\Action::make('deadstock')
-                    ->label('Record deadstock')
-                    ->icon('heroicon-m-exclamation-triangle')
-                    ->color('danger')
-                    ->tooltip('Record animals from this lot that died before cutting. Dead animals are removed from the plant\'s live animal stock.')
-                    ->visible(fn (Lot $record): bool => $record->remainingAnimals() > 0)
-                    ->url(fn (Lot $record) => DeadstockResource::getUrl('create', ['lot_id' => $record->id])),
-                Tables\Actions\EditAction::make(),
+                Tables\Actions\ActionGroup::make([
+                    Tables\Actions\Action::make('trace')
+                        ->label('Trace')
+                        ->icon('heroicon-m-magnifying-glass')
+                        ->tooltip('Open the full trace for this animal lot: cutting, manufacturing, distribution and sales.')
+                        ->url(fn (Lot $record) => TracePage::getUrl(['q' => $record->code])),
+                    Tables\Actions\Action::make('label')
+                        ->label('Label')
+                        ->icon('heroicon-m-qr-code')
+                        ->tooltip('Open and print this animal lot\'s QR label (code and species).')
+                        ->url(fn (Lot $record) => LabelPage::getUrl(['code' => $record->code, 'type' => 'lot'])),
+                    Tables\Actions\Action::make('deadstock')
+                        ->label('Record deadstock')
+                        ->icon('heroicon-m-exclamation-triangle')
+                        ->color('danger')
+                        ->tooltip('Record animals from this lot that died before cutting. Dead animals are removed from the plant\'s live animal stock.')
+                        ->visible(fn (Lot $record): bool => $record->remainingAnimals() > 0)
+                        ->url(fn (Lot $record) => DeadstockResource::getUrl('create', ['lot_id' => $record->id])),
+                    Tables\Actions\EditAction::make(),
+                ])
+                    ->label('More')
+                    ->icon('heroicon-m-ellipsis-horizontal')
+                    ->tooltip('More actions — trace, label, record deadstock, edit')
+                    ->button()
+                    ->color('gray'),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([

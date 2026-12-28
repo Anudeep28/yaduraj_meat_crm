@@ -294,6 +294,626 @@
         bottom: 100%;
         border-bottom-color: #2a1a1b;
     }
+
+    /* ============================================================
+       Premium refinement — Fraunces display serif + Manrope sans
+       Deep burgundy, warm brass, paper-cream. Layered on the base.
+       ============================================================ */
+
+    @font-face {
+        font-family: 'Fraunces';
+        font-style: normal;
+        font-weight: 500 700;
+        font-display: swap;
+        src: url('/fonts/fraunces-latin.woff2') format('woff2');
+    }
+
+    @font-face {
+        font-family: 'Manrope';
+        font-style: normal;
+        font-weight: 400 800;
+        font-display: swap;
+        src: url('/fonts/manrope-latin.woff2') format('woff2');
+    }
+
+    :root {
+        --emsp-wine-900: #3c0d16;
+        --emsp-wine-800: #52111d;
+        --emsp-wine-700: #6d1726;
+        --emsp-wine-600: #882335;
+        --emsp-brass-600: #b08642;
+        --emsp-brass-500: #c99b52;
+        --emsp-brass-300: #e7ca92;
+        --emsp-paper: #fffdf8;
+        --emsp-line: rgba(166, 134, 94, .30);
+        --emsp-ink: #2c1b1d;
+        --emsp-ink-soft: #8b7566;
+        --emsp-font-display: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+        --emsp-font-sans: 'Manrope', 'Inter', ui-sans-serif, system-ui, sans-serif;
+    }
+
+    body.fi-body {
+        font-family: var(--emsp-font-sans) !important;
+        color: var(--emsp-ink);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeLegibility;
+        letter-spacing: -.002em;
+    }
+
+    body.fi-body button,
+    body.fi-body input,
+    body.fi-body select,
+    body.fi-body textarea {
+        font-family: inherit !important;
+    }
+
+    body.fi-body {
+        background-color: #f8f1e5 !important;
+        background-image:
+            radial-gradient(1200px 640px at 108% -12%, rgba(199, 154, 82, .24), transparent 62%),
+            radial-gradient(900px 560px at -12% 108%, rgba(108, 23, 38, .13), transparent 62%),
+            repeating-linear-gradient(115deg, rgba(90, 60, 40, .016) 0 1px, transparent 1px 9px) !important;
+        background-attachment: fixed !important;
+    }
+
+    /* Sidebar */
+    .fi-sidebar,
+    .fi-main-sidebar {
+        background: linear-gradient(180deg, #fcf8f1 0%, #f7efe3 100%) !important;
+        border-right: 1px solid rgba(136, 102, 66, .18) !important;
+        box-shadow: 12px 0 36px -34px rgba(61, 13, 22, .55);
+    }
+
+    .fi-sidebar-header {
+        background: transparent !important;
+        border-bottom: 1px solid rgba(136, 102, 66, .15) !important;
+    }
+
+    .fi-sidebar-header .fi-logo {
+        filter: drop-shadow(0 8px 12px rgba(61, 13, 22, .16));
+    }
+
+    .fi-sidebar-group-label {
+        color: #9c7f60 !important;
+        font-size: .62rem !important;
+        font-weight: 800 !important;
+        letter-spacing: .16em !important;
+        text-transform: uppercase;
+        opacity: 1 !important;
+    }
+
+    .fi-sidebar-item-button {
+        border-radius: .72rem !important;
+        transition: background-color .18s ease, box-shadow .18s ease, transform .18s ease;
+    }
+
+    .fi-sidebar-item-button:hover {
+        background: rgba(108, 23, 38, .06) !important;
+        transform: translateX(2px);
+    }
+
+    .fi-sidebar-item-label {
+        color: #4c382e;
+        font-weight: 600;
+    }
+
+    .fi-sidebar-item-button svg {
+        color: #9c7a63;
+        transition: color .18s ease;
+    }
+
+    .fi-sidebar-item-button:hover svg {
+        color: var(--emsp-wine-700);
+    }
+
+    .fi-sidebar-item-active .fi-sidebar-item-button {
+        background: linear-gradient(90deg, rgba(108, 23, 38, .15), rgba(199, 154, 82, .07)) !important;
+        box-shadow: inset 3px 0 0 var(--emsp-brass-500), 0 6px 16px -14px rgba(61, 13, 22, .6) !important;
+    }
+
+    .fi-sidebar-item-active .fi-sidebar-item-label {
+        color: var(--emsp-wine-700) !important;
+        font-weight: 800 !important;
+    }
+
+    .fi-sidebar-item-active .fi-sidebar-item-button svg {
+        color: var(--emsp-wine-700) !important;
+    }
+
+    /* Topbar + global search */
+    .fi-topbar nav {
+        background: rgba(254, 250, 243, .84) !important;
+        -webkit-backdrop-filter: blur(18px) saturate(1.25);
+        backdrop-filter: blur(18px) saturate(1.25);
+        border-bottom: 1px solid rgba(136, 102, 66, .16) !important;
+        box-shadow: 0 10px 30px -28px rgba(61, 13, 22, .5) !important;
+    }
+
+    .fi-global-search-field .fi-input-wrp {
+        border-radius: 9999px !important;
+        background: rgba(255, 253, 248, .8) !important;
+        box-shadow: inset 0 0 0 1px rgba(136, 102, 66, .17) !important;
+    }
+
+    .fi-global-search-field .fi-input-wrp:focus-within {
+        box-shadow: inset 0 0 0 1px var(--emsp-brass-500), 0 0 0 3px rgba(199, 154, 82, .2) !important;
+    }
+
+    .fi-icon-btn {
+        border-radius: .65rem;
+        transition: background-color .16s ease, color .16s ease;
+    }
+
+    .fi-icon-btn:hover {
+        background: rgba(108, 23, 38, .07) !important;
+    }
+
+    .fi-user-avatar {
+        box-shadow: 0 0 0 2px #fffdf8, 0 0 0 3.5px var(--emsp-brass-500);
+    }
+
+    /* Page headers & breadcrumbs */
+    .fi-header-heading {
+        font-family: var(--emsp-font-display) !important;
+        font-weight: 600 !important;
+        font-size: clamp(1.95rem, 2.3vw, 2.5rem) !important;
+        letter-spacing: -.025em !important;
+        line-height: 1.06 !important;
+        color: var(--emsp-ink) !important;
+    }
+
+    .fi-header-heading::after {
+        content: '';
+        display: block;
+        width: 2.75rem;
+        height: 2px;
+        margin-top: .55rem;
+        border-radius: 9999px;
+        background: linear-gradient(90deg, var(--emsp-brass-500), rgba(199, 154, 82, 0));
+    }
+
+    .fi-breadcrumbs {
+        font-size: .66rem !important;
+        font-weight: 700;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+    }
+
+    .fi-breadcrumbs-item-label {
+        font-size: .66rem !important;
+        font-weight: 700 !important;
+        color: #9b816d !important;
+    }
+
+    .fi-breadcrumbs-item-label:hover {
+        color: var(--emsp-wine-700) !important;
+    }
+
+    /* Cards, widgets, table containers */
+    .fi-section,
+    .fi-wi-chart,
+    .fi-wi-table,
+    .fi-wi-stats-overview-stat,
+    .fi-ta-ctn {
+        border: 1px solid var(--emsp-line) !important;
+        border-radius: 1rem !important;
+        background-color: rgba(255, 253, 248, .93) !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 20px 48px -36px rgba(61, 13, 22, .5) !important;
+    }
+
+    .fi-section .fi-ta-ctn {
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+
+    .fi-section-header-heading,
+    .fi-modal-heading {
+        font-family: var(--emsp-font-display) !important;
+        font-weight: 600 !important;
+        letter-spacing: -.015em;
+        font-size: 1.22rem !important;
+        color: var(--emsp-ink) !important;
+    }
+
+    .fi-section-header-description {
+        color: #8d7a6b !important;
+        font-size: .8rem;
+    }
+
+    .fi-modal-window {
+        border-radius: 1.25rem !important;
+        border: 1px solid var(--emsp-line);
+        box-shadow: 0 40px 70px -36px rgba(61, 13, 22, .55) !important;
+    }
+
+    .fi-dropdown-panel {
+        border-radius: .85rem !important;
+        border: 1px solid var(--emsp-line);
+        background: #fffdf8 !important;
+        box-shadow: 0 24px 48px -28px rgba(61, 13, 22, .45) !important;
+    }
+
+    /* Stat cards */
+    .fi-wi-stats-overview-stat {
+        position: relative;
+        overflow: hidden;
+        padding: 1.15rem 1.25rem !important;
+        background: linear-gradient(180deg, #fffdf8 0%, #fbf6ec 100%) !important;
+        transition: transform .22s ease, box-shadow .22s ease !important;
+    }
+
+    .fi-wi-stats-overview-stat::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--emsp-wine-700), var(--emsp-brass-500));
+        opacity: .95;
+    }
+
+    .fi-wi-stats-overview-stat:hover {
+        transform: translateY(-3px);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 26px 42px -26px rgba(61, 13, 22, .42) !important;
+    }
+
+    .fi-wi-stats-overview-stat-label {
+        text-transform: uppercase;
+        letter-spacing: .09em;
+        font-size: .65rem !important;
+        font-weight: 800 !important;
+        color: #8f7258 !important;
+    }
+
+    .fi-wi-stats-overview-stat-value {
+        font-family: var(--emsp-font-sans) !important;
+        font-size: 2.05rem !important;
+        font-weight: 800 !important;
+        letter-spacing: -.03em;
+        line-height: 1.12 !important;
+        color: var(--emsp-ink) !important;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .fi-wi-stats-overview-stat-description {
+        color: #8b7666 !important;
+        font-size: .75rem !important;
+    }
+
+    /* Buttons */
+    .fi-btn {
+        border-radius: .7rem !important;
+        font-weight: 700 !important;
+        letter-spacing: .01em;
+        transition: transform .15s ease, box-shadow .18s ease, filter .15s ease, background-color .15s ease;
+    }
+
+    .fi-btn-color-primary {
+        background: linear-gradient(180deg, #8c2435 0%, #711a29 55%, #591320 100%) !important;
+        color: #fff8ee !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 12px 22px -16px rgba(61, 13, 22, .7) !important;
+    }
+
+    .fi-btn-color-primary:hover {
+        filter: brightness(1.08);
+        transform: translateY(-1px);
+    }
+
+    .fi-btn-color-gray {
+        background: #fffaf3 !important;
+        color: #5d4034 !important;
+        box-shadow: inset 0 0 0 1px rgba(136, 102, 66, .24) !important;
+    }
+
+    .fi-btn-color-gray:hover {
+        background: #fffdf9 !important;
+    }
+
+    /* Inputs, selects, labels */
+    .fi-input-wrp {
+        border-radius: .7rem !important;
+        background: #fffdf8 !important;
+        box-shadow: inset 0 0 0 1px rgba(136, 102, 66, .19), 0 1px 2px rgba(61, 13, 22, .05) !important;
+        transition: box-shadow .18s ease, background-color .18s ease;
+    }
+
+    .fi-input-wrp:focus-within {
+        background: #fff !important;
+        box-shadow: inset 0 0 0 1px var(--emsp-brass-500), 0 0 0 3px rgba(199, 154, 82, .22) !important;
+    }
+
+    .fi-input-wrp .fi-input {
+        background: transparent !important;
+    }
+
+    .fi-fo-field-wrp-label {
+        font-weight: 700 !important;
+        color: #5b4437;
+        letter-spacing: .005em;
+    }
+
+    .fi-fo-field-wrp-hint {
+        color: #958072 !important;
+    }
+
+    /* Tables */
+    .fi-ta-header-cell {
+        background: #fbf5e9 !important;
+        color: #7f654e !important;
+        font-size: .65rem !important;
+        font-weight: 800 !important;
+        letter-spacing: .09em;
+        text-transform: uppercase;
+        padding-top: .78rem !important;
+        padding-bottom: .78rem !important;
+        border-bottom: 1px solid rgba(166, 134, 94, .25) !important;
+    }
+
+    .fi-ta-cell {
+        padding-top: .8rem !important;
+        padding-bottom: .8rem !important;
+    }
+
+    .fi-ta-row {
+        transition: background-color .16s ease;
+    }
+
+    .fi-ta-row:hover {
+        background-color: #fdf8f0 !important;
+    }
+
+    .fi-badge {
+        border-radius: 9999px !important;
+        font-weight: 700 !important;
+        letter-spacing: .01em;
+    }
+
+    .fi-ta-content {
+        scrollbar-width: thin;
+        scrollbar-color: #cbb69b transparent;
+    }
+
+    @media (min-width: 1024px) {
+        /* A touch more room for content; labels still fit comfortably. */
+        .fi-layout {
+            --sidebar-width: 18rem !important;
+        }
+
+        /* Keep the primary row action (Record cutting) and the More menu
+           reachable while the wide table scrolls sideways. */
+        .fi-ta-actions-cell,
+        .fi-ta-actions-header-cell {
+            position: sticky !important;
+            right: 0;
+            z-index: 2;
+            background-color: #fffdf8 !important;
+            box-shadow: -14px 0 18px -18px rgba(61, 13, 22, .4);
+        }
+
+        .fi-ta-actions-header-cell {
+            background-color: #fbf5e9 !important;
+        }
+
+        .fi-ta-row:hover .fi-ta-actions-cell {
+            background-color: #fdf8f0 !important;
+        }
+    }
+
+    /* ============================================================
+       Sign-in — split screen brand panel (desktop)
+       ============================================================ */
+    .emsp-auth-showcase {
+        display: none;
+    }
+
+    .emsp-auth-intro {
+        margin: -.5rem 0 1.5rem;
+        text-align: center;
+        font-size: .86rem;
+        line-height: 1.65;
+        color: #8e7663;
+    }
+
+    @media (min-width: 1024px) {
+        body:has(.emsp-auth-showcase) {
+            background: #f8f1e5 !important;
+        }
+
+        body:has(.emsp-auth-showcase) .fi-simple-layout {
+            padding-left: 44vw;
+            min-height: 100vh;
+            justify-content: center;
+        }
+
+        body:has(.emsp-auth-showcase) .fi-simple-main-ctn {
+            width: 100%;
+            padding: 2.5rem;
+        }
+
+        body:has(.emsp-auth-showcase) .fi-simple-main {
+            max-width: 29rem !important;
+            margin: 0 !important;
+            padding: 2.6rem 2.75rem !important;
+            border: 1px solid var(--emsp-line);
+            border-radius: 1.5rem !important;
+            background: rgba(255, 252, 246, .96) !important;
+            box-shadow: 0 40px 70px -44px rgba(61, 13, 22, .5), inset 0 1px 0 #fff !important;
+            -webkit-backdrop-filter: blur(14px);
+            backdrop-filter: blur(14px);
+        }
+
+        body:has(.emsp-auth-showcase) .fi-simple-header .fi-logo {
+            display: none;
+        }
+
+        body:has(.emsp-auth-showcase) .fi-simple-header-heading {
+            font-family: var(--emsp-font-display);
+            font-size: 2.35rem;
+            font-weight: 600;
+            letter-spacing: -.03em;
+            color: var(--emsp-ink);
+        }
+
+        .emsp-auth-showcase {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: fixed;
+            inset: 0 auto 0 0;
+            width: 44vw;
+            z-index: 30;
+            padding: 2.6rem 3.2rem;
+            overflow: hidden;
+            color: #fff7ea;
+            background:
+                radial-gradient(820px 520px at 100% 0%, rgba(201, 150, 60, .30), transparent 60%),
+                radial-gradient(700px 500px at 0% 100%, rgba(201, 150, 60, .15), transparent 55%),
+                linear-gradient(145deg, #3d0e18 0%, #5c1321 42%, #2e0a12 100%);
+            box-shadow: inset -1px 0 0 rgba(255, 255, 255, .08);
+        }
+
+        .emsp-auth-showcase::before {
+            content: '';
+            position: absolute;
+            width: 38rem;
+            height: 38rem;
+            right: -17rem;
+            top: -14rem;
+            border-radius: 9999px;
+            border: 1px solid rgba(230, 196, 132, .25);
+            box-shadow: 0 0 0 2.5rem rgba(230, 196, 132, .03), 0 0 0 6rem rgba(230, 196, 132, .025);
+            pointer-events: none;
+        }
+
+        .emsp-auth-showcase::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: .35rem;
+            background: linear-gradient(90deg, var(--emsp-brass-500), rgba(199, 154, 82, 0));
+        }
+
+        .emsp-auth-showcase__top {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .emsp-auth-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: .5rem .55rem;
+            border-radius: 1rem;
+            background: #fbf5e9;
+            box-shadow: 0 16px 30px -18px rgba(0, 0, 0, .7);
+        }
+
+        .emsp-auth-logo img {
+            height: 4.1rem;
+            width: auto;
+        }
+
+        .emsp-auth-word {
+            font-family: var(--emsp-font-display);
+            font-size: 1.35rem;
+            font-weight: 600;
+            letter-spacing: -.01em;
+            color: #fff7ea;
+        }
+
+        .emsp-auth-smallcaps {
+            margin-top: .15rem;
+            font-size: .62rem;
+            font-weight: 800;
+            letter-spacing: .19em;
+            text-transform: uppercase;
+            color: #d7ac64;
+        }
+
+        .emsp-auth-showcase__body {
+            position: relative;
+            z-index: 1;
+            max-width: 31rem;
+        }
+
+        .emsp-auth-kicker {
+            margin-bottom: 1rem;
+            font-size: .65rem;
+            font-weight: 800;
+            letter-spacing: .22em;
+            text-transform: uppercase;
+            color: #d7ac64;
+        }
+
+        .emsp-auth-title {
+            margin: 0;
+            font-family: var(--emsp-font-display);
+            font-size: clamp(2.5rem, 3.5vw, 3.3rem);
+            font-weight: 600;
+            line-height: 1.03;
+            letter-spacing: -.03em;
+            color: #fff6e8;
+        }
+
+        .emsp-auth-title em {
+            font-style: italic;
+            color: #e8c98c;
+        }
+
+        .emsp-auth-lede {
+            margin-top: 1.25rem;
+            max-width: 29rem;
+            font-size: .93rem;
+            line-height: 1.8;
+            color: rgba(255, 243, 226, .76);
+        }
+
+        .emsp-auth-points {
+            display: grid;
+            gap: .7rem;
+            margin: 1.8rem 0 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .emsp-auth-points li {
+            display: flex;
+            align-items: center;
+            gap: .7rem;
+            font-size: .82rem;
+            letter-spacing: .01em;
+            color: #f4e4cf;
+        }
+
+        .emsp-auth-points li::before {
+            content: '';
+            flex: 0 0 auto;
+            width: .42rem;
+            height: .42rem;
+            border-radius: 9999px;
+            background: #d9af6b;
+            box-shadow: 0 0 0 3px rgba(217, 175, 107, .14);
+        }
+
+        .emsp-auth-foot {
+            position: relative;
+            z-index: 1;
+            font-size: .64rem;
+            font-weight: 700;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            color: rgba(255, 244, 226, .5);
+        }
+    }
 </style>
 <script>
 (function () {

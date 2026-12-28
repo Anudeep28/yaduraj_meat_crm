@@ -101,4 +101,69 @@
         .emsp-count-input { border: 1px solid #555 !important; height: 1.7rem !important; width: 8rem !important; }
         .emsp-print-only { display: flex !important; margin-top: 2.5rem; }
     }
+
+    /* ============================================================
+       Premium page-surface refinements (Animal Stock, reports, etc.)
+       Matches the Filament panel theme: Fraunces / Manrope, wine & brass.
+       ============================================================ */
+    .emsp-hero {
+        border-radius: 1.15rem;
+        background:
+            radial-gradient(700px 420px at 100% 0%, rgba(201, 150, 60, .26), transparent 60%),
+            linear-gradient(120deg, #3d0e18 0%, #6c1726 52%, #2b0910 100%);
+        border: 1px solid rgba(230, 196, 132, .18);
+        box-shadow: 0 26px 46px -28px rgba(61, 13, 22, .65);
+    }
+    .emsp-hero-title { font-family: var(--emsp-font-display); font-size: 1.65rem; font-weight: 600; letter-spacing: -.02em; }
+    .emsp-hero-eyebrow { letter-spacing: .16em; color: #e2bd7d; }
+    .emsp-card {
+        border-radius: 1rem;
+        border: 1px solid rgba(166, 134, 94, .28);
+        background: rgba(255, 253, 248, .93);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 20px 48px -36px rgba(61, 13, 22, .5);
+    }
+    .emsp-card div[style*="font-weight:700"] { font-family: var(--emsp-font-display); font-size: 1.15rem; }
+    .emsp-kpi {
+        border-radius: 1rem;
+        padding: 1rem 1.1rem 1rem 1.2rem;
+        background: linear-gradient(180deg, #fffdf8 0%, #fbf6ec 100%);
+        border: 1px solid rgba(166, 134, 94, .26);
+        box-shadow: inset 0 1px 0 #fff, 0 20px 38px -32px rgba(61, 13, 22, .5);
+        position: relative;
+        overflow: hidden;
+    }
+    .emsp-kpi::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 3px;
+        background: linear-gradient(180deg, var(--emsp-wine-700), var(--emsp-brass-500));
+        opacity: .85;
+    }
+    .emsp-kpi-label { font-size: .63rem; letter-spacing: .09em; font-weight: 800; color: #8f7258; }
+    .emsp-kpi-value { font-family: var(--emsp-font-display); font-size: 1.55rem; font-weight: 600; letter-spacing: -.02em; color: var(--emsp-ink); }
+    .emsp-kpi-sub { color: #8b7666; }
+    .emsp-dot { box-shadow: 0 0 0 3px rgba(166, 134, 94, .12); }
+    .emsp-section-title { font-family: var(--emsp-font-display); font-size: 1.08rem; font-weight: 600; letter-spacing: -.01em; }
+    .emsp-table th { background: #fbf5e9; color: #7f654e; font-size: .65rem; letter-spacing: .09em; font-weight: 800; }
+    .emsp-table td { padding-top: .8rem; padding-bottom: .8rem; }
+    .emsp-table tbody tr:hover { background-color: #fdf8f0; }
+    .emsp-btn {
+        border-radius: .7rem;
+        font-weight: 700;
+        letter-spacing: .01em;
+        background: linear-gradient(180deg, #8c2435, #6d1726);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 12px 22px -16px rgba(61, 13, 22, .7);
+    }
+    .emsp-btn:hover { filter: brightness(1.08); }
+    .emsp-btn-light {
+        background: #fffaf3;
+        color: var(--emsp-wine-700);
+        border: 1px solid rgba(136, 102, 66, .28);
+        box-shadow: inset 0 0 0 1px rgba(136, 102, 66, .06);
+    }
+    .emsp-btn-light:hover { background: #fffdf9; color: var(--emsp-wine-800); }
+    .emsp-input { border-radius: .7rem; background: #fffdf8; }
 </style>

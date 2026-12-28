@@ -75,7 +75,7 @@
                             <th>Species</th>
                             <th class="num">Animal lots</th>
                             <th class="num">Received</th>
-                            <th class="num">To cut (plan)</th>
+                            <th class="num">To cut</th>
                             <th class="num">Cut</th>
                             <th class="num">Dead</th>
                             <th class="num">Live</th>

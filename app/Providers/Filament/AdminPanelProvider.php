@@ -45,6 +45,14 @@ class AdminPanelProvider extends PanelProvider
                 PanelsRenderHook::HEAD_END,
                 fn () => view('filament.partials.app-theme'),
             )
+            ->renderHook(
+                PanelsRenderHook::BODY_START,
+                fn () => request()->routeIs('filament.admin.auth.login') ? view('filament.partials.login-showcase') : '',
+            )
+            ->renderHook(
+                PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE,
+                fn () => request()->routeIs('filament.admin.auth.login') ? view('filament.partials.login-intro') : '',
+            )
             ->navigationGroups([
                 'Sales',
                 'Inventory',
