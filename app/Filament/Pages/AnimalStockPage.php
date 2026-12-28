@@ -67,7 +67,11 @@ class AnimalStockPage extends Page
             $yield = $lot->yieldPercent();
             $speciesKey = $lot->species ?: 'other';
             $speciesLabel = $lot->speciesLabel();
-            $leftToCut = max(0, min($live, (int) $lot->animals_to_cut - $cut));
+            $toCut = $lot->toCut();
+            // Live weight of the animals actually cut (apportioned by animals cut).
+            $liveUsed = ($liveWeight > 0 && (int) $lot->animal_count > 0)
+                ? $liveWeight * min(1, $cut / max(1, (int) $lot->animal_count))
+                : 0.0;
 
             $rows[] = [
                 'id' => $lot->id,
@@ -75,19 +79,17 @@ class AnimalStockPage extends Page
                 'species' => $speciesLabel,
                 'purpose' => $lot->purposeLabel(),
                 'purpose_key' => $lot->purpose,
-                'parts' => $lot->cutPlanSummary(false),
+                'parts' => implode(', ', $lot->cutPartLabels()) ?: '—',
                 'animals' => (int) $lot->animal_count,
-                'to_cut' => (int) $lot->animals_to_cut,
-                'left_to_cut' => $leftToCut,
+                'to_cut' => $toCut,
+                'left_to_cut' => $toCut,
                 'cut' => $cut,
                 'dead' => $dead,
                 'live' => $live,
-                'planned' => $lot->plannedKg(),
                 'produced' => $produced,
                 'yield' => $yield,
                 'status' => Lot::STATUSES[$lot->status] ?? ucfirst((string) $lot->status),
                 'status_key' => $lot->status,
-                'expiry' => $lot->expiry_date?->toDateString(),
             ];
 
             $species[$speciesKey] ??= [
@@ -106,8 +108,8 @@ class AnimalStockPage extends Page
 
             $species[$speciesKey]['lots']++;
             $species[$speciesKey]['animals'] += (int) $lot->animal_count;
-            $species[$speciesKey]['to_cut'] += (int) $lot->animals_to_cut;
-            $species[$speciesKey]['left_to_cut'] += $leftToCut;
+            $species[$speciesKey]['to_cut'] += $toCut;
+            $species[$speciesKey]['left_to_cut'] += $toCut;
             $species[$speciesKey]['cut'] += $cut;
             $species[$speciesKey]['dead'] += $dead;
             $species[$speciesKey]['live'] += $live;
@@ -116,18 +118,18 @@ class AnimalStockPage extends Page
 
             $totals['lots']++;
             $totals['animals'] += (int) $lot->animal_count;
-            $totals['to_cut'] += (int) $lot->animals_to_cut;
-            $totals['left_to_cut'] += $leftToCut;
+            $totals['to_cut'] += $toCut;
+            $totals['left_to_cut'] += $toCut;
             $totals['cut'] += $cut;
             $totals['dead'] += $dead;
             $totals['live'] += $live;
             $totals['produced'] += $produced;
             $totals['live_weight'] += $liveWeight;
 
-            // Yield only compares live weight of lots that actually produced meat.
-            if ($produced > 0 && $liveWeight > 0) {
-                $species[$speciesKey]['yield_weight'] += $liveWeight;
-                $totals['yield_weight'] += $liveWeight;
+            // Yield compares produced kg with the live weight of the animals actually cut.
+            if ($produced > 0 && $liveUsed > 0) {
+                $species[$speciesKey]['yield_weight'] += $liveUsed;
+                $totals['yield_weight'] += $liveUsed;
             }
         }
 

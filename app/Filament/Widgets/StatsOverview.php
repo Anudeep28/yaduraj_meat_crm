@@ -41,7 +41,7 @@ class StatsOverview extends BaseWidget
 
         $animalLots = Lot::query()->withAnimalStock()->get();
         $liveAnimals = (int) $animalLots->sum(fn (Lot $lot) => $lot->remainingAnimals());
-        $animalsToCut = (int) $animalLots->sum('animals_to_cut');
+        $animalsToCut = (int) $animalLots->sum(fn (Lot $lot) => $lot->toCut());
         $activeAnimalLots = $animalLots->whereIn('status', ['live', 'cut', 'in_manufacturing'])->count();
 
         return [

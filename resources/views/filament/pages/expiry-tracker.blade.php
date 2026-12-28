@@ -76,14 +76,14 @@
 
     @if (! $locked)
         <div>
-            <x-filament::section heading="Animal lots & batches nearing expiry" description="Animal lots, cut batches and manufacturing batches expiring within 14 days." icon="heroicon-m-cube">
+            <x-filament::section heading="Cut batches & manufacturing batches nearing expiry" description="Cut batches and manufacturing batches expiring within 14 days." icon="heroicon-m-cube">
                 <div style="overflow-x:auto">
                     <table class="emsp-table emsp-table-responsive">
                         <thead>
                             <tr>
-                                <th>Type<x-emsp-info tip="Kind of record: an Animal lot, a Cut batch, or a Manufacturing batch." /></th>
+                                <th>Type<x-emsp-info tip="Kind of record: a Cut batch or a Manufacturing batch." /></th>
                                 <th>Code<x-emsp-info tip="Click the code to open that record." /></th>
-                                <th>Details<x-emsp-info tip="Species and animal count for an animal lot, animal-lot code and cut/part for a cut batch, product for a manufacturing batch." /></th>
+                                <th>Details<x-emsp-info tip="Animal-lot code and butchering cut for a cut batch; product for a manufacturing batch." /></th>
                                 <th>Expiry</th>
                                 <th>Days left</th>
                             </tr>

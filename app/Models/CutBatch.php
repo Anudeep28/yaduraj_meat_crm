@@ -28,13 +28,15 @@ class CutBatch extends Model
     ];
 
     protected $fillable = [
-        'code', 'lot_id', 'animals_cut', 'cut_type', 'quantity_kg', 'cut_at', 'expiry_date', 'notes', 'created_by',
+        'code', 'lot_id', 'animals_cut', 'cut_type', 'cut_rows', 'quantity_kg',
+        'cut_at', 'expiry_date', 'notes', 'created_by',
     ];
 
     protected function casts(): array
     {
         return [
             'animals_cut' => 'integer',
+            'cut_rows' => 'array',
             'quantity_kg' => 'decimal:3',
             'cut_at' => 'datetime',
             'expiry_date' => 'date',
@@ -43,6 +45,11 @@ class CutBatch extends Model
 
     protected static function booted(): void
     {
+        // Derive the total kg produced and cut type from the butchering rows.
+        static::saving(function (CutBatch $batch) {
+            $batch->normalizeCutRows();
+        });
+
         // A recorded cutting moves a "Live at Plant" lot to "Cut".
         static::saved(function (CutBatch $batch) {
             $lot = $batch->lot;
@@ -51,6 +58,95 @@ class CutBatch extends Model
                 $lot->update(['status' => 'cut']);
             }
         });
+    }
+
+    /**
+     * Normalise cut_rows and derive cut_type + quantity_kg from them.
+     * Each row: butchering part, pieces (optional), weight_kg (required).
+     */
+    public function normalizeCutRows(): void
+    {
+        $rows = [];
+
+        foreach (($this->cut_rows ?? []) as $row) {
+            if (! is_array($row) || empty($row['part'])) {
+                continue;
+            }
+
+            $rows[] = [
+                'part' => (string) $row['part'],
+                'pieces' => isset($row['pieces']) && $row['pieces'] !== '' && $row['pieces'] !== null ? max(0, (int) $row['pieces']) : null,
+                'weight_kg' => isset($row['weight_kg']) && $row['weight_kg'] !== '' && $row['weight_kg'] !== null ? round((float) $row['weight_kg'], 3) : 0.0,
+            ];
+        }
+
+        // Backward compatibility: a single legacy cut_type + quantity_kg with no rows.
+        if ($rows === [] && (float) $this->quantity_kg > 0) {
+            $rows[] = [
+                'part' => $this->cut_type ?: 'other',
+                'pieces' => null,
+                'weight_kg' => round((float) $this->quantity_kg, 3),
+            ];
+        }
+
+        $this->cut_rows = $rows !== [] ? $rows : null;
+
+        if ($rows !== []) {
+            $this->quantity_kg = round((float) array_sum(array_column($rows, 'weight_kg')), 3);
+            $parts = array_values(array_unique(array_column($rows, 'part')));
+            $this->cut_type = count($parts) === 1 ? $parts[0] : 'mixed';
+        }
+    }
+
+    /**
+     * Normalised butchering rows.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function cutRows(): array
+    {
+        $rows = [];
+
+        foreach (($this->cut_rows ?? []) as $row) {
+            if (! is_array($row) || empty($row['part'])) {
+                continue;
+            }
+
+            $rows[] = [
+                'part' => (string) $row['part'],
+                'label' => self::CUT_TYPES[$row['part']] ?? ucfirst(str_replace('_', ' ', (string) $row['part'])),
+                'pieces' => isset($row['pieces']) && $row['pieces'] !== null ? (int) $row['pieces'] : null,
+                'weight_kg' => isset($row['weight_kg']) && $row['weight_kg'] !== null ? (float) $row['weight_kg'] : 0.0,
+            ];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Compact butchering summary, e.g. "Leg piece ×4 pcs · 12 kg; Head ×2 pcs · 3 kg".
+     */
+    public function cutSummary(bool $withWeights = true): string
+    {
+        $rows = $this->cutRows();
+
+        if ($rows === []) {
+            return $this->cut_type ? (self::CUT_TYPES[$this->cut_type] ?? ucfirst((string) $this->cut_type)) : '—';
+        }
+
+        return implode('; ', array_map(function (array $row) use ($withWeights): string {
+            $text = $row['label'];
+
+            if ($row['pieces'] !== null) {
+                $text .= ' ×'.number_format($row['pieces']).' pcs';
+            }
+
+            if ($withWeights) {
+                $text .= ' · '.number_format($row['weight_kg'], 3).' kg';
+            }
+
+            return $text;
+        }, $rows));
     }
 
     public function lot(): BelongsTo

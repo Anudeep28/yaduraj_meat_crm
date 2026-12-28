@@ -27,9 +27,9 @@
         <div class="emsp-kpi">
             <span class="emsp-dot" style="background:#c9963c"></span>
             <div>
-                <div class="emsp-kpi-label">Still to cut<x-emsp-info tip="Animals still to be cut: the lot's 'Animals to be cut' plan minus animals already cut (never more than the animals still live)." /></div>
+                <div class="emsp-kpi-label">Still to cut<x-emsp-info tip="Live animals in animal lots whose purpose is 'For cutting'. Breeding / rearing lots are not counted." /></div>
                 <div class="emsp-kpi-value">{{ number_format($totals['left_to_cut']) }}</div>
-                <div class="emsp-kpi-sub">left in the cutting plan</div>
+                <div class="emsp-kpi-sub">live animals for cutting</div>
             </div>
         </div>
         <div class="emsp-kpi">
@@ -115,13 +115,12 @@
                         <th>Animal Lot</th>
                         <th>Species</th>
                         <th>Purpose</th>
-                        <th>Cuts / parts (cutting plan)</th>
+                        <th>Cuts / parts produced</th>
                         <th class="num">Animals</th>
-                        <th class="num">To cut (plan)</th>
+                        <th class="num">To cut</th>
                         <th class="num">Cut</th>
                         <th class="num">Dead</th>
                         <th class="num">Live</th>
-                        <th class="num">Planned (kg)</th>
                         <th class="num">Produced (kg)</th>
                         <th class="num">Yield %<x-emsp-info tip="Meat produced ÷ live weight × 100. Shown only when the lot has produced meat." /></th>
                         <th>Status</th>
@@ -143,7 +142,6 @@
                             <td class="num" data-label="Live">
                                 <span class="emsp-badge {{ $row['live'] > 0 ? 'emsp-badge-success' : 'emsp-badge-neutral' }}">{{ number_format($row['live']) }}</span>
                             </td>
-                            <td class="num" data-label="Planned (kg)">{{ number_format($row['planned'], 3) }}</td>
                             <td class="num" data-label="Produced (kg)">{{ number_format($row['produced'], 3) }}</td>
                             <td class="num" data-label="Yield %">{{ $row['yield'] !== null ? number_format($row['yield'], 1).'%' : '—' }}</td>
                             <td data-label="Status">
@@ -159,7 +157,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="13" class="emsp-empty">No animal lots yet — create an Animal Lot to add live animals to the plant.</td>
+                            <td colspan="12" class="emsp-empty">No animal lots yet — create an Animal Lot to add live animals to the plant.</td>
                         </tr>
                     @endforelse
                 </tbody>

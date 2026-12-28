@@ -93,35 +93,32 @@ class DemoDataSeeder extends Seeder
         $belly->update(['shelf_life_days' => 7]);
         $burger->update(['shelf_life_days' => 30]);
 
-        // Animal lot: 10 pigs at the plant; 5 cut, 1 died before cutting, 4 live.
+        // Animal lot: 10 live pigs at the plant; 5 cut, 1 died before cutting, 4 live.
         $lot = Lot::firstOrCreate(
             ['code' => 'LOT-DEMO-01'],
             [
                 'species' => 'pork',
                 'purpose' => 'cutting',
                 'animal_count' => 10,
-                'cut_plan' => [
-                    ['part' => 'leg_piece', 'animals' => 5, 'pieces' => 10, 'weight_kg' => 240],
-                    ['part' => 'head', 'animals' => 5, 'pieces' => 5, 'weight_kg' => 25],
-                    ['part' => 'loin', 'animals' => 5, 'pieces' => 5, 'weight_kg' => 110],
-                    ['part' => 'belly_ribs', 'animals' => 5, 'pieces' => 5, 'weight_kg' => 95],
-                    ['part' => 'mince_trim', 'animals' => 5, 'pieces' => null, 'weight_kg' => 130],
-                ],
-                'live_weight_kg' => 900,
-                'slaughter_date' => now()->subDays(4)->toDateString(),
-                'expiry_date' => now()->addDays(4),
+                'live_weight_kg' => 1760,
                 'status' => 'cut',
             ]
         );
 
-        // Cutting record: 5 animals cut, 600 kg of meat produced from them.
+        // Cutting record: 5 animals cut → butchering rows (leg pieces, head, loin,
+        // belly/ribs, mince/trim) = 600 kg of meat produced.
         $cut = CutBatch::firstOrCreate(
             ['code' => 'CUT-DEMO-01'],
             [
                 'lot_id' => $lot->id,
                 'animals_cut' => 5,
-                'cut_type' => 'mince_trim',
-                'quantity_kg' => 600,
+                'cut_rows' => [
+                    ['part' => 'leg_piece', 'pieces' => 10, 'weight_kg' => 240],
+                    ['part' => 'head', 'pieces' => 5, 'weight_kg' => 25],
+                    ['part' => 'loin', 'pieces' => 5, 'weight_kg' => 110],
+                    ['part' => 'belly_ribs', 'pieces' => 5, 'weight_kg' => 95],
+                    ['part' => 'mince_trim', 'pieces' => null, 'weight_kg' => 130],
+                ],
                 'cut_at' => now()->subDays(2),
                 'expiry_date' => now()->addDays(4),
             ]
@@ -147,12 +144,6 @@ class DemoDataSeeder extends Seeder
                 'species' => 'goat',
                 'purpose' => 'cutting',
                 'animal_count' => 6,
-                'cut_plan' => [
-                    ['part' => 'leg_piece', 'animals' => 6, 'pieces' => 12, 'weight_kg' => 60],
-                    ['part' => 'head', 'animals' => 6, 'pieces' => 6, 'weight_kg' => 18],
-                    ['part' => 'shoulder', 'animals' => 6, 'pieces' => 12, 'weight_kg' => 36],
-                    ['part' => 'loin', 'animals' => 6, 'pieces' => 6, 'weight_kg' => 42],
-                ],
                 'live_weight_kg' => 210,
                 'status' => 'live',
                 'notes' => 'Demo — live goats awaiting cutting',

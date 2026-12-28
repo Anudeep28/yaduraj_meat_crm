@@ -14,6 +14,6 @@ class CreateCutBatch extends CreateRecord
     {
         $lot = $this->record->lot;
 
-        Audit::log('created', $this->record, "Cut batch {$this->record->code}: {$this->record->animals_cut} animal(s) cut, {$this->record->quantity_kg} kg produced for animal lot {$lot?->code}.");
+        Audit::log('created', $this->record, "Cut batch {$this->record->code}: {$this->record->animals_cut} animal(s) cut, {$this->record->quantity_kg} kg produced ({$this->record->cutSummary(false)}) for animal lot {$lot?->code}.");
     }
 }

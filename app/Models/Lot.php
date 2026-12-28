@@ -6,6 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * An Animal Lot is a group of live animals added to the plant's livestock stock.
+ * Cutting details (butchering rows, kg produced, expiry) live on Cut Batches.
+ */
 class Lot extends Model
 {
     public const STATUSES = [
@@ -36,61 +40,16 @@ class Lot extends Model
     ];
 
     protected $fillable = [
-        'code', 'species', 'purpose', 'animal_count', 'animals_to_cut', 'cut_plan', 'live_weight_kg',
-        'slaughter_date', 'expiry_date', 'status', 'notes', 'created_by',
+        'code', 'species', 'purpose', 'animal_count', 'live_weight_kg',
+        'status', 'notes', 'created_by',
     ];
 
     protected function casts(): array
     {
         return [
             'animal_count' => 'integer',
-            'animals_to_cut' => 'integer',
-            'cut_plan' => 'array',
             'live_weight_kg' => 'decimal:3',
-            'slaughter_date' => 'date',
-            'expiry_date' => 'date',
         ];
-    }
-
-    protected static function booted(): void
-    {
-        // Keep the cutting plan and the auto-calculated "animals to be cut" in sync.
-        static::saving(function (Lot $lot) {
-            $lot->normalizeCutPlan();
-        });
-    }
-
-    /**
-     * Normalise cut_plan rows and derive animals_to_cut from the plan
-     * (the highest "animals" value across rows — the number of animals cut).
-     */
-    public function normalizeCutPlan(): void
-    {
-        if ($this->purpose !== null && $this->purpose !== 'cutting') {
-            $this->cut_plan = null;
-            $this->animals_to_cut = 0;
-
-            return;
-        }
-
-        $plan = [];
-
-        foreach (($this->cut_plan ?? []) as $row) {
-            if (! is_array($row) || empty($row['part'])) {
-                continue;
-            }
-
-            $plan[] = [
-                'part' => (string) $row['part'],
-                'animals' => max(0, (int) ($row['animals'] ?? 0)),
-                'pieces' => isset($row['pieces']) && $row['pieces'] !== '' && $row['pieces'] !== null ? max(0, (int) $row['pieces']) : null,
-                'weight_kg' => isset($row['weight_kg']) && $row['weight_kg'] !== '' && $row['weight_kg'] !== null ? round((float) $row['weight_kg'], 3) : null,
-            ];
-        }
-
-        $this->cut_plan = $plan !== [] ? $plan : null;
-        $maxAnimals = $plan !== [] ? max(array_column($plan, 'animals')) : 0;
-        $this->animals_to_cut = min((int) $this->animal_count, $maxAnimals);
     }
 
     public function creator(): BelongsTo
@@ -134,6 +93,7 @@ class Lot extends Model
     public function scopeWithAnimalStock($query)
     {
         return $query
+            ->with('cutBatches')
             ->withSum('cutBatches as animals_cut_sum', 'animals_cut')
             ->withSum('cutBatches as produced_kg_sum', 'quantity_kg')
             ->withSum('deadstocks as dead_animals_sum', 'animal_count');
@@ -165,6 +125,15 @@ class Lot extends Model
     }
 
     /**
+     * Animals still to be cut = live animals on lots whose purpose is "For cutting".
+     * Breeding / rearing / other lots are not counted as to-cut.
+     */
+    public function toCut(): int
+    {
+        return $this->purpose === 'cutting' ? $this->remainingAnimals() : 0;
+    }
+
+    /**
      * Meat produced (kg) from the animals in this lot = sum of cut batch quantities.
      */
     public function producedKg(): float
@@ -173,100 +142,45 @@ class Lot extends Model
     }
 
     /**
-     * Dressing yield: meat produced kg / live weight kg, as a percentage.
+     * Dressing yield: meat produced kg / live weight of the animals actually cut.
+     * The live weight is apportioned by animals cut (live weight × animals cut ÷ animals in lot).
      */
     public function yieldPercent(): ?float
     {
         $live = (float) $this->live_weight_kg;
+        $count = (int) $this->animal_count;
+        $cut = $this->animalsCut();
 
-        if ($live <= 0) {
+        if ($live <= 0 || $count <= 0 || $cut <= 0) {
             return null;
         }
 
-        return round(($this->producedKg() / $live) * 100, 1);
-    }
+        $liveUsed = $live * min(1, $cut / $count);
 
-    /**
-     * Normalised cutting-plan rows (part, animals used, pieces, weight kg).
-     *
-     * @return array<int, array<string, mixed>>
-     */
-    public function cutPlanRows(): array
-    {
-        $rows = [];
-
-        foreach (($this->cut_plan ?? []) as $row) {
-            if (! is_array($row) || empty($row['part'])) {
-                continue;
-            }
-
-            $rows[] = [
-                'part' => (string) $row['part'],
-                'label' => CutBatch::CUT_TYPES[$row['part']] ?? ucfirst(str_replace('_', ' ', (string) $row['part'])),
-                'animals' => (int) ($row['animals'] ?? 0),
-                'pieces' => isset($row['pieces']) && $row['pieces'] !== null ? (int) $row['pieces'] : null,
-                'weight_kg' => isset($row['weight_kg']) && $row['weight_kg'] !== null ? (float) $row['weight_kg'] : null,
-            ];
+        if ($liveUsed <= 0) {
+            return null;
         }
 
-        return $rows;
+        return round(($this->producedKg() / $liveUsed) * 100, 1);
     }
 
     /**
-     * Planned meat (kg) from the cutting plan = sum of row weights.
-     */
-    public function plannedKg(): float
-    {
-        return round((float) array_sum(array_map(fn ($row) => (float) ($row['weight_kg'] ?? 0), $this->cutPlanRows())), 3);
-    }
-
-    /**
-     * Compact cutting-plan text, e.g. "Leg piece ×4 pcs · 12 kg; Head ×2 pcs · 3 kg".
-     */
-    public function cutPlanSummary(bool $withWeights = true): string
-    {
-        $rows = $this->cutPlanRows();
-
-        if ($rows === []) {
-            return '—';
-        }
-
-        return implode('; ', array_map(function (array $row) use ($withWeights): string {
-            $text = $row['label'];
-
-            if ($row['pieces'] !== null) {
-                $text .= ' ×'.number_format($row['pieces']).' pcs';
-            }
-
-            if ($withWeights && $row['weight_kg'] !== null) {
-                $text .= ' · '.number_format($row['weight_kg'], 3).' kg';
-            }
-
-            return $text;
-        }, $rows));
-    }
-
-    /**
-     * Human labels for the cuts/parts: from the cutting plan, falling back to
-     * the cut batches recorded against the lot.
+     * Human labels for the cuts/parts produced from this lot (from cut batches).
      *
      * @return array<int, string>
      */
     public function cutPartLabels(): array
     {
-        $labels = array_values(array_unique(array_column($this->cutPlanRows(), 'label')));
+        $batches = $this->relationLoaded('cutBatches') ? $this->cutBatches : $this->cutBatches()->get();
+        $labels = [];
 
-        if ($labels !== []) {
-            return $labels;
+        foreach ($batches as $batch) {
+            foreach ($batch->cutRows() as $row) {
+                $labels[$row['part']] = $row['label'];
+            }
         }
 
-        return $this->cutBatches()
-            ->pluck('cut_type')
-            ->filter()
-            ->map(fn ($type) => CutBatch::CUT_TYPES[$type] ?? ucfirst(str_replace('_', ' ', (string) $type)))
-            ->unique()
-            ->values()
-            ->all();
+        return array_values($labels);
     }
 
     public function speciesLabel(): string
@@ -279,19 +193,29 @@ class Lot extends Model
         return self::PURPOSES[$this->purpose] ?? ucfirst((string) ($this->purpose ?: '—'));
     }
 
-    /**
-     * Dropdown label that makes the species and live count obvious:
-     * "LOT-DEMO-01 · Pork (pig) · 4 live".
-     */
-    public function selectLabel(): string
+    public function shortPurposeLabel(): string
     {
-        return $this->code.' · '.$this->speciesLabel().' · '.$this->remainingAnimals().' live';
+        return match ($this->purpose) {
+            'cutting' => 'For cutting',
+            'breeding' => 'For breeding',
+            'rearing' => 'For rearing',
+            default => 'Other',
+        };
     }
 
     /**
-     * Lot options for dropdowns that need a lot with live animals, with clear
-     * species + live count labels. $includeLotId/$extraAnimals keep the current
-     * record's lot selectable when editing a cut batch or deadstock record.
+     * Dropdown label that makes species, live count and purpose obvious:
+     * "LOT-DEMO-01 · Pork (pig) · 4 live · For cutting".
+     */
+    public function selectLabel(): string
+    {
+        return $this->code.' · '.$this->speciesLabel().' · '.$this->remainingAnimals().' live · '.$this->shortPurposeLabel();
+    }
+
+    /**
+     * Lot options for dropdowns that need a lot with live animals. $includeLotId /
+     * $extraAnimals keep the current record's lot selectable when editing a cut
+     * batch or deadstock record.
      *
      * @return array<int, string>
      */

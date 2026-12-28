@@ -41,8 +41,8 @@ class CutBatchResource extends Resource
     protected static ?int $navigationSort = 4;
 
     /**
-     * How many animals of a lot can still be cut (add back this record's own
-     * count when editing, because it is already included in animalsCut()).
+     * How many animals of a lot are still live (add back this record's own count
+     * when editing, because it is already included in animalsCut()).
      */
     public static function availableAnimals($lotId, ?CutBatch $record = null): ?int
     {
@@ -90,31 +90,69 @@ class CutBatchResource extends Resource
                     $available = self::availableAnimals($get('lot_id'), $record);
 
                     if ($available === null) {
-                        return 'Choose an Animal Lot to see how many animals are available to cut. The lot label shows the species and live count.';
+                        return 'Choose an Animal Lot to see how many animals are available to cut. The lot label shows the species, live count and purpose.';
                     }
 
-                    $lot = Lot::query()->withAnimalStock()->find($get('lot_id'));
-                    $text = $available.' animal(s) available to cut in this lot.';
-
-                    if ($lot && $lot->cutPlanRows() !== []) {
-                        $text .= ' Cutting plan: '.$lot->cutPlanSummary(false).' (planned '.number_format($lot->plannedKg(), 3).' kg; '.$lot->animals_to_cut.' animals to cut).';
-                    }
-
-                    return $text.' Recording a cut reduces the plant\'s live animal stock.';
+                    return $available.' live animal(s) available in this lot — enter how many are being cut now. Recording a cut reduces the plant\'s live animal stock.';
                 }),
-            Forms\Components\Select::make('cut_type')
-                ->label('Cut / part produced')
-                ->options(CutBatch::CUT_TYPES)
-                ->required(),
-            Forms\Components\TextInput::make('quantity_kg')
-                ->label('Quantity produced (kg)')
-                ->numeric()
-                ->inputMode('decimal')
-                ->step('0.001')
-                ->required()
-                ->helperText('Meat produced (kg) from the animals cut in this batch — it becomes the lot\'s "Produced (kg)".'),
-            Forms\Components\DateTimePicker::make('cut_at')->default(now()),
-            Forms\Components\DatePicker::make('expiry_date'),
+            Forms\Components\Repeater::make('cut_rows')
+                ->label('Cuts / butchering rows')
+                ->helperText('Add one row for each type of butchering — e.g. 2 pigs → Leg piece: 4 pcs, 12 kg; then Head: 2 pcs, 3 kg. The total kg produced is the sum of the row weights. Use “Add cut row” for more parts.')
+                ->schema([
+                    Forms\Components\Select::make('part')
+                        ->label('Butchering type / cut')
+                        ->options(CutBatch::CUT_TYPES)
+                        ->required(),
+                    Forms\Components\TextInput::make('pieces')
+                        ->label('Pieces / qty')
+                        ->numeric()
+                        ->step(1)
+                        ->minValue(0)
+                        ->rule('integer'),
+                    Forms\Components\TextInput::make('weight_kg')
+                        ->label('Weight (kg)')
+                        ->numeric()
+                        ->inputMode('decimal')
+                        ->step('0.001')
+                        ->minValue(0)
+                        ->required(),
+                ])
+                ->columns(3)
+                ->defaultItems(1)
+                ->minItems(1)
+                ->addActionLabel('Add cut row')
+                ->reorderable(false)
+                ->live()
+                ->columnSpanFull(),
+            Forms\Components\Placeholder::make('cut_totals')
+                ->label('Calculated from the butchering rows')
+                ->content(function (Forms\Get $get): string {
+                    $rows = is_array($get('cut_rows')) ? $get('cut_rows') : [];
+                    $count = 0;
+                    $pieces = 0;
+                    $weight = 0.0;
+
+                    foreach ($rows as $row) {
+                        if (! is_array($row) || empty($row['part'])) {
+                            continue;
+                        }
+
+                        $count++;
+                        $pieces += (int) ($row['pieces'] ?? 0);
+                        $weight += (float) ($row['weight_kg'] ?? 0);
+                    }
+
+                    if ($count === 0) {
+                        return 'Add at least one butchering row — the total kg produced is calculated from the row weights.';
+                    }
+
+                    return 'Rows: '.$count.' · Total produced: '.number_format($weight, 3).' kg'.($pieces > 0 ? ' · Pieces: '.$pieces : '');
+                }),
+            Forms\Components\DateTimePicker::make('cut_at')
+                ->label('Cut date / time')
+                ->default(now()),
+            Forms\Components\DatePicker::make('expiry_date')
+                ->helperText('Expiry date for the meat produced in this batch (e.g. mince 3 days, sausage 5 days).'),
             Forms\Components\Textarea::make('notes')->columnSpanFull(),
         ]);
     }
@@ -129,11 +167,10 @@ class CutBatchResource extends Resource
                     ->label('Species')
                     ->formatStateUsing(fn (?string $state): string => Lot::SPECIES[$state] ?? ucfirst((string) $state))
                     ->toggleable(),
-                Tables\Columns\TextColumn::make('cut_type')
-                    ->label('Cut / part')
-                    ->formatStateUsing(fn (?string $state): string => CutBatch::CUT_TYPES[$state] ?? ucfirst((string) $state))
-                    ->badge()
-                    ->toggleable(),
+                Tables\Columns\TextColumn::make('butchering')
+                    ->label('Butchering / cuts')
+                    ->getStateUsing(fn (CutBatch $record): string => $record->cutSummary(false))
+                    ->wrap(),
                 Tables\Columns\TextColumn::make('animals_cut')->label('Animals cut')->sortable(),
                 Tables\Columns\TextColumn::make('quantity_kg')->numeric(3)->sortable()->label('Produced (kg)'),
                 Tables\Columns\TextColumn::make('cut_at')->dateTime()->sortable()->toggleable(),
@@ -179,7 +216,7 @@ class CutBatchResource extends Resource
     {
         return [
             'Animal Lot' => $record->lot?->code ?? '—',
-            'Cut / part' => $record->cutTypeLabel(),
+            'Butchering' => $record->cutSummary(false),
         ];
     }
 

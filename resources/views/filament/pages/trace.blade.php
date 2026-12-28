@@ -82,14 +82,14 @@
                     @if ($trace['processing']['cut_batches']->isNotEmpty())
                         <table class="emsp-table" style="margin-bottom:1rem">
                             <thead>
-                                <tr><th>Cut batch</th><th>Type</th><th class="num">Qty (kg)</th><th>Cut at</th></tr>
+                                <tr><th>Cut batch</th><th>Butchering / cuts</th><th class="num">Qty (kg)</th><th>Cut at</th></tr>
                             </thead>
                             <tbody>
                                 @foreach ($trace['processing']['cut_batches'] as $cut)
                                     <tr>
                                         <td style="font-family:ui-monospace,monospace;font-size:.78rem">{{ $cut->code }}</td>
-                                        <td>{{ $cut->cut_type ?? '—' }}</td>
-                                        <td class="num">{{ $cut->quantity_kg }}</td>
+                                        <td>{{ $cut->cutSummary(false) }}</td>
+                                        <td class="num">{{ number_format((float) $cut->quantity_kg, 3) }}</td>
                                         <td>{{ $cut->cut_at?->format('Y-m-d H:i') }}</td>
                                     </tr>
                                 @endforeach

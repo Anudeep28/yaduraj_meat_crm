@@ -102,10 +102,10 @@ Notes:
 | | Restock Requests | Shop restock requests → create distribution → received |
 | | Reorder Levels | Per-shop reorder threshold overrides |
 | | Stock Count | Physical count sheet → post count adjustments |
-| | Expiry Tracker | Expiring stock layers + animal lots/batches near expiry |
+| | Expiry Tracker | Expiring stock layers + cut batches & manufacturing batches near expiry |
 | **Reports** | Shop Performance | Sales, wastage, P&L, targets, customers, product mix, exports |
 | **Livestock** | Animal Stock | Plant live-animal stock: received, cut, deadstock, live, kg produced, yield (by species & lot) |
-| | Animal Lots | Live-animal intake: purpose (cutting / breeding / rearing), number of animals, cutting-plan rows (part · animals used · pieces · kg), live weight; shows live animals, planned & produced kg and yield |
+| | Animal Lots | Live-animal intake: purpose (cutting / breeding / rearing), number of animals, live weight; shows live animals, to cut, cuts, deadstock, produced kg & yield. Cutting details are recorded on Cut Batches. |
 | | Deadstock | Animals that died at the plant before cutting (reduces live animal stock) |
 | | Cut Batches | Cutting records: animals cut, cut/part produced, kg produced |
 | | Manufacturing Batches | Production batches (adds product stock, auto-expiry) |
@@ -213,10 +213,11 @@ Own livestock at the company plant
         │
         ├── Deadstock (animal dies before cutting) ──► reduces live animals
         ▼
-   Animal Lot (purpose, number of animals, cutting plan: part · animals · pieces · kg, live weight)
+   Animal Lot (purpose, number of animals, live weight — live animals at the plant)
         │
         ▼
-   Cut Batch (animals cut, cut/part, kg produced) ──► lot: live animals ↓, produced kg ↑
+   Cut Batch (animals cut; butchering rows: type · pieces · kg; expiry)
+        │            ──► lot: live animals ↓, produced kg ↑, status → Cut
         │
         ▼
    Manufacturing Batch (product qty) ──► product stock (Plant)
@@ -229,47 +230,49 @@ Own livestock at the company plant
 1. **Animal lot — intake** (*Livestock → Animal Lots → New animal lot*): **Code** (auto),
    **Species** (goat, sheep / lamb, pig / pork, cattle / beef, chicken, other), **Purpose**
    (For cutting (meat), For breeding, For rearing / fattening, Other), **Number of animals
-   added**, **Live weight (kg)** (optional — used for yield %), slaughter date,
-   **expiry date**, **Status** (default **Live at Plant**), notes. Save.
+   added**, **Live weight (kg)** (optional — used for yield %), **Status** (default
+   **Live at Plant**), notes. Save.
    - **What is an Animal Lot?** It adds live animals to the plant's livestock stock — it is
-     not itself a cutting record. **Purpose** says why they are being added: *For cutting*
-     lots get a cutting plan; *For breeding / rearing / other* lots stay as live animals
-     with nothing to cut.
+     **not** a cutting record. **Purpose** says why they are being added: *For cutting*
+     animals count as animals to cut; *For breeding / rearing / other* lots stay as live
+     animals and are not counted as to-cut.
    - There is **no supplier field** — the company is its own supplier; animals come from the
      company's own livestock at its plant.
    - Saving **adds the animals to plant live animal stock** (*Livestock → Animal Stock* and
      the dashboard **Live animals** stat). Live animals = animals received − animals cut − deadstock.
    - After choosing a species, the “Number of animals added” helper shows how many of that
      species are already live at the plant.
-   - **Cutting plan** (shown for Purpose = For cutting): click **Add cut row** for each part
-     to prepare — e.g. 2 pigs → **Leg piece**: animals used 2, pieces 4, weight 12 kg; then
-     **Head**: animals used 2, pieces 2, weight 3 kg. Each row has **Cut / part**,
-     **Animals used**, **Pieces / qty** and **Weight (kg)**.
-     - **Animals to be cut** is calculated automatically — the highest *Animals used* value
-       across the rows (not typed by hand). **Planned meat** = sum of the row weights; both
-       appear under **Calculated from the cutting plan**.
-     - You must add at least one cut row for a cutting lot. *Animals used* defaults to the
-       lot's number of animals.
+   - **No slaughter date, expiry date or cutting rows on this form** — the animals are alive.
+     The animals are cut later, and the **Cut Batch** records the cutting date/time, the
+     butchering rows and the expiry date of the meat produced.
 2. **Cutting — Cut Batch** (*Livestock → Cut Batches → New cut batch*, or **Record cutting**
    on an animal lot row): choose the **Animal Lot** (only lots with live animals are listed;
-   each option shows `code · species · live count`, e.g. `LOT-DEMO-01 · Pork (pig) · 4 live`),
-   enter **Animals cut** (cannot exceed the live animals available on the lot),
-   **Cut / part produced** (leg piece, head, shoulder, loin, belly / ribs, offal, mince / trim,
-   mixed cuts…), **Quantity produced (kg)** — the meat actually produced — plus cut date,
-   expiry date, notes. The form shows the lot's cutting plan and planned kg as a guide.
-   - Saving **reduces the lot's live animal count** by the animals cut, adds the kg to the
-     lot's **Produced (kg)**, and moves a *Live at Plant* lot to **Cut**.
-   - The lot's **Yield %** = meat produced ÷ live weight × 100 (shown when live weight is known).
+   each option shows `code · species · live count · purpose`, e.g.
+   `LOT-DEMO-01 · Pork (pig) · 4 live · For cutting`), enter **Animals cut** (cannot exceed
+   the live animals available on the lot), then fill the **Cuts / butchering rows**.
+   - One butchering row is shown by default. Click **Add cut row** for each additional type
+     of butchering — e.g. 2 pigs → **Leg piece**: pieces 4, weight 12 kg; then **Head**:
+     pieces 2, weight 3 kg. Use the trash icon to remove a row.
+   - Each row has **Butchering type / cut** (leg piece, head, shoulder, loin / rack,
+     belly / ribs, neck, trotters, offal / organs, mince / trim, mixed cuts, other),
+     **Pieces / qty** (optional) and **Weight (kg)**.
+   - **Calculated from the butchering rows** shows **Rows**, **Total produced (kg)** (the sum
+     of the row weights) and **Pieces**. At least one butchering row is required.
+   - Set **Cut date / time** (the cutting/slaughter date for traceability) and **Expiry date**
+     for the meat produced by this batch; add notes if needed.
+   - Saving **reduces the lot's live animal count** by the animals cut, adds the total kg to
+     the lot's **Produced (kg)**, and moves a *Live at Plant* lot to **Cut**. The cut's
+     cut type is the single butchering type, or *Mixed cuts* when rows have different types.
+   - The lot's **Yield %** = meat produced ÷ live weight of the animals actually cut
+     (live weight × animals cut ÷ animals in the lot) × 100 — shown when live weight was entered.
    - Cut batches are an intermediate stage; they do not change product stock.
-   - The cutting plan is the plan (parts, pieces, expected kg); **Cut Batches** record the
-     actual animals cut and actual kg produced. **Record cutting** pre-fills the lot.
 3. **Deadstock** (*Livestock → Deadstock → Record deadstock*, or the **Record deadstock**
    row action on an Animal Lot): choose the **Animal Lot**, **Animals died** (cannot exceed
    the live animals on the lot), optional **Approx. weight (kg)**, **Reason** (Illness / disease,
    Accident / injury, Natural death, Heat stress, Other), **Recorded at**, notes. Save.
    - The **Animal Lot** dropdown lists only lots with live animals, and each option shows the
-     code, species and live count — e.g. `LOT-DEMO-01 · Pork (pig) · 4 live` — so you can tell
-     a pig lot from a goat lot at a glance.
+     code, species, live count and purpose — e.g. `LOT-DEMO-01 · Pork (pig) · 4 live ·
+     For cutting` — so you can tell a pig lot from a goat lot at a glance.
    - Deadstock **reduces live animal stock**; dead animals are never counted as produced meat.
    - Use this for any animal that dies at the plant before cutting. Deadstock is **not** a
      product stock adjustment — product wastage / spoilage is recorded under
@@ -279,8 +282,10 @@ Own livestock at the company plant
      many animals are available.
 4. **Plant animal stock** — *Livestock → Animal Stock* shows **Live animals**, **Still to cut**,
    **Animals cut**, **Deadstock**, **Meat produced (kg)** and **Overall yield**, plus a
-   by-species and by-lot breakdown (species, purpose, cutting-plan parts, animals, to cut
-   (plan), cut, dead, live, planned kg, produced kg, yield %).
+   by-species and by-lot breakdown (species, purpose, cuts produced, animals, to cut, cut,
+   dead, live, produced kg, yield %).
+   - **Still to cut** = live animals on lots whose purpose is *For cutting* (breeding / rearing
+     lots are not counted). A lot's **To cut** = its live animals when its purpose is For cutting.
    - It is calculated live from Animal Lots, Cut Batches and Deadstock, so it updates as soon
      as you save any of those records.
    - The admin dashboard **Live animals** card shows the same figure and links to this page.
@@ -398,8 +403,9 @@ Stock count (decrease), Return to stock**.
 - **Stock by expiry** — remaining stock layers (oldest-expiry consumed first) expiring
   within **30 days** or already expired. Columns: Location, Product, Batch / lot,
   Remaining, Expiry, Days left (coloured badge).
-- **Animal lots & batches nearing expiry** (admin/plant only) — animal lots, cut batches and
-  manufacturing batches expiring within **14 days**, with links to the records.
+- **Cut batches & manufacturing batches nearing expiry** (admin/plant only) — cut batches and
+  manufacturing batches expiring within **14 days**, with links to the records. (Animal lots
+  have no expiry date — they are live animals.)
 - Managers see only their shop's stock layers (no batch register).
 
 ---
@@ -533,8 +539,10 @@ See [§4](#4-the-admin-dashboard). Charts are role-scoped; managers see their ow
 
 - **Shelf life per product**: set **Shelf life (days)** on each product.
 - **Auto-expiry**: a new **Manufacturing Batch** with a blank expiry gets
-  `produced_at + shelf life`. You can override the date manually. Animal lots and cut batches
-  have their own manually entered expiry dates.
+  `produced_at + shelf life`. You can override the date manually. **Cut Batches** carry the
+  manually entered expiry date of the meat produced; **Animal Lots have no expiry date**
+  (they are live animals, and have no slaughter date either — the Cut Batch records the cut
+  date/time and expiry).
 - **Expiry travels with stock**: manufacturing stock-in, distribution deliveries and order
   confirmations copy the batch/lot expiry to stock movements. Sales are split per batch with
   expiry (FEFO — oldest expiry sold first).
@@ -551,7 +559,8 @@ See [§4](#4-the-admin-dashboard). Charts are role-scoped; managers see their ow
   - Admin dashboard **Expiring within 7 days** widget.
   - **Daily stock digest** (08:00) includes expiring stock layers for admin/plant.
   - **Weekly expiry email** (Monday 07:30) + in-panel alert to each shop manager.
-  - QR labels print the item and its expiry date.
+  - QR labels print the item and its expiry date (cut batches and manufacturing batches;
+    an animal lot label shows code and species).
 
 ---
 
@@ -585,7 +594,7 @@ Emails are sent (in addition to in-app notifications) for: **new restock request
 
 | When | Command | What it does |
 | --- | --- | --- |
-| **01:00 daily** | `meatlife:check-expiry` | Expiry sweep (reports animal lots/batches expiring within 7 days) |
+| **01:00 daily** | `meatlife:check-expiry` | Expiry sweep (reports cut batches & manufacturing batches expiring within 7 days) |
 | **08:00 daily** | `meatlife:low-stock-digest` | **Daily stock digest**: low stock per shop + stock layers expiring ≤ 7 days → in-app + email to admin/plant |
 | **Monday 07:30** | `meatlife:weekly-expiry-alert` | **Weekly expiry alert** → in-app + email to each shop manager for their shop |
 
@@ -609,9 +618,10 @@ Check the scheduler is running: `docker compose ps` → `scheduler` should be **
   animal lot → cut → manufacturing → distribution) and downstream (orders/shop stock) journey.
   There is no supplier stage — the origin is the company's own plant.
 - **Labels**: on an **Animal Lots / Cut Batches / Manufacturing Batches** list, press **Label**
-  on the row. The label page shows the QR code, type, code, item name (species + animal count
-  for an animal lot) and **expiry date**; **Print label** prints it. Scanning the QR can be
-  used with the Trace page.
+  on the row. The label page shows the QR code, type, code and item name; cut batches and
+  manufacturing batches also show the **expiry date** (an animal lot is live animals, so it
+  shows species + animal count and no expiry). **Print label** prints it. Scanning the QR can
+  be used with the Trace page.
 - **Recalls** (*Quality & Safety → Recalls*): create a recall with **Affected animal lot**,
   **Affected product**, **Reason** (required), status and dates.
   - Creating a recall with an **animal lot** sets that lot's status to **Recalled** (it is
@@ -689,10 +699,12 @@ Check the scheduler is running: `docker compose ps` → `scheduler` should be **
 | **"Animals cut" won't accept my number** | You can't cut more animals than are still live on the lot (the helper text shows how many are available). Check Animal Stock / the lot's live animals. |
 | **How are kg produced and yield % calculated?** | Produced (kg) = sum of the Cut Batch **Quantity produced (kg)** values. Yield % = produced kg ÷ live weight kg × 100 — record **Live weight (kg)** on the Animal Lot to see yield. |
 | **Where has the Suppliers menu gone?** | The company is its own supplier, so suppliers were removed. Animals come from your own livestock via *Livestock → Animal Lots*; distributions always ship from the company plant. |
-| **What is the difference between an Animal Lot and a Cut Batch?** | An **Animal Lot** adds live animals to the plant (species, purpose, number of animals, cutting-plan rows). A **Cut Batch** records the actual cutting: animals cut, cut/part and the actual kg produced. Lots start *Live at Plant*; the first cut batch moves them to *Cut*. |
-| **Why can't I pick my lot in Cut Batch / Deadstock?** | Those dropdowns only list lots that still have live animals, and every option shows the species + live count (e.g. `LOT-DEMO-01 · Pork (pig) · 4 live`). Check *Livestock → Animal Stock* — a lot with 0 live animals has nothing left to cut or record as deadstock. |
-| **What does Purpose do?** | *For cutting* lots get the cutting plan; *For breeding / rearing / other* lots stay live and have nothing to cut. Choose the purpose on the Animal Lot form. |
-| **How is "Animals to be cut" set now?** | Automatically from the cutting plan: the highest **Animals used** value across the cut rows (e.g. 2 for 2 pigs). It is no longer typed by hand. Planned meat (kg) = sum of row weights. |
+| **What is the difference between an Animal Lot and a Cut Batch?** | An **Animal Lot** adds live animals to the plant (species, purpose, number of animals, live weight). A **Cut Batch** records the cutting: animals cut, **butchering rows** (type, pieces, weight) and expiry. Lots start *Live at Plant*; the first cut batch moves them to *Cut*. |
+| **Where do I add butchering rows?** | On the **Cut Batch** form, under **Cuts / butchering rows**: one row is shown by default; press **Add cut row** for each additional type of butchering. Choose the **Butchering type / cut**, pieces and weight (kg) — the total kg produced is calculated from the rows. |
+| **Why is there no slaughter date / expiry date on Create Animal Lot?** | An Animal Lot is live animals at the plant — they have no slaughter or expiry date yet. Record **Cut date / time** (the cutting/slaughter date), **Expiry date** and the butchering rows on the **Cut Batch**; manufacturing batches calculate expiry from the product shelf life. |
+| **Why can't I pick my lot in Cut Batch / Deadstock?** | Those dropdowns only list lots that still have live animals, and every option shows the species, live count and purpose (e.g. `LOT-DEMO-01 · Pork (pig) · 4 live · For cutting`). Check *Livestock → Animal Stock* — a lot with 0 live animals has nothing left to cut or record as deadstock. |
+| **What does Purpose do?** | *For cutting* animals count as animals to cut; *For breeding / rearing / other* lots stay live and are not counted as to-cut. Choose the purpose on the Animal Lot form. |
+| **What is "To cut" now?** | Live animals on lots whose purpose is *For cutting*. Breeding / rearing lots are not counted. There is no separate "animals to be cut" field — "Still to cut" on Animal Stock is the total of these live animals. |
 | **Why is there no "In Cutting" status?** | Cutting is recorded after the fact with the actual quantity, so lots stay *Live at Plant* until a Cut Batch moves them to *Cut*. |
 | **Stock didn't reduce after a sale** | Confirm the sale was saved; opening *Stock Movements*, sale out rows carry the batch. Editing a sale re-splits the ledger; deleting restores stock. |
 | **Stock count didn't change stock** | Only rows with an entered count differing from system stock are posted. Check **Recent stock counts** and *Stock Adjustments*. |
@@ -712,32 +724,37 @@ Check the scheduler is running: `docker compose ps` → `scheduler` should be **
 - **Recall statuses**: Open, Investigating, Completed, Cancelled.
 - **Animal lot statuses**: **Live at Plant** (default for new lots), Cut, In Manufacturing,
   Completed, Recalled. (*Received* and *In Cutting* were removed.)
-- **Animal lot purposes**: For cutting (meat) — gets a cutting plan; For breeding;
-  For rearing / fattening; Other. Non-cutting lots stay live and have 0 to cut.
-- **Cutting plan**: one row per part — Cut / part · Animals used · Pieces / qty · Weight (kg).
-  **Animals to be cut** = the highest *Animals used* across the rows (auto, not typed);
-  **Planned meat (kg)** = sum of row weights.
-- **Cut / part types** (Animal Lots & Cut Batches): Whole animal / carcass, Leg piece,
-  Shoulder, Loin / rack, Belly / ribs, Head, Neck, Trotters, Offal / organs, Mince / trim,
-  Mixed cuts, Other.
+- **Animal lot purposes**: For cutting (meat) — animals count as to-cut; For breeding;
+  For rearing / fattening; Other. Non-cutting lots stay live and are not counted as to-cut.
+- **Cutting rows (in a Cut Batch)**: one row per butchering type — **Butchering type / cut**
+  · **Pieces / qty** · **Weight (kg)**. Click **Add cut row** for each additional type (one
+  row is shown by default). **Total produced (kg)** = sum of the row weights; the cut type is
+  the single part, or *Mixed cuts* when rows differ.
+- **Cut / part types** (Cut Batches): Whole animal / carcass, Leg piece, Shoulder,
+  Loin / rack, Belly / ribs, Head, Neck, Trotters, Offal / organs, Mince / trim, Mixed cuts, Other.
 - **Deadstock reasons**: Illness / disease, Accident / injury, Natural death, Heat stress,
   Other.
-- **Lot dropdown labels**: code · species · live count, e.g. `LOT-DEMO-01 · Pork (pig) · 4 live`.
-  Cut Batch and Deadstock only offer lots with live animals; Orders, Distributions and
-  Recalls show the same rich label.
+- **Lot dropdown labels**: code · species · live count · purpose, e.g.
+  `LOT-DEMO-01 · Pork (pig) · 4 live · For cutting`. Cut Batch and Deadstock only offer lots
+  with live animals; Orders, Distributions and Recalls show the same rich label.
 - **Animal stock rules**:
   - **Live animals** = animals received − animals cut − deadstock.
-  - **Still to cut** = the lot's **Animals to be cut** (auto from the cutting plan) minus
-    animals already cut (never more than the live animals).
-  - **Meat produced (kg)** = sum of Cut Batch **Quantity produced (kg)**.
-  - **Yield %** = produced kg ÷ live weight kg × 100 (only when the lot has both).
+  - **To cut** (per lot) = its live animals when its purpose is *For cutting*; otherwise 0.
+    **Still to cut** (Animal Stock KPI) = the sum of these.
+  - **Meat produced (kg)** = sum of Cut Batch **Produced (kg)** (= sum of butchering row weights).
+  - **Yield %** = produced kg ÷ live weight of the animals actually cut × 100, where live
+    weight of the animals cut = lot live weight × animals cut ÷ animals in the lot. Shown only
+    when live weight was entered and at least one animal has been cut.
   - Creating an animal lot adds animals; recording a cut or deadstock reduces live animals.
+- **Dates & expiry**: Animal Lots have **no slaughter or expiry date** (animals are live).
+  A Cut Batch records **Cut date / time** and the **Expiry date** of the meat produced;
+  Manufacturing Batches auto-calculate expiry from the product's shelf life.
 - **Distribution**: always ships from the company plant (the From field is fixed); the create
   action is labelled **Ship**, and **Deliver** moves stock from the plant to the shop.
 - **Expiry discount tiers**: ≤1 day **30%**, ≤3 days **20%**, ≤5 days **15%**, ≤7 days **10%**.
 - **Expiry windows**: Stock Levels "Expiring ≤ 7 days"; Expiry Tracker shows stock layers
-  within **30 days** (incl. expired) and animal lots/batches within **14 days**; weekly expiry
-  email and dashboard widget cover **7 days**.
+  within **30 days** (incl. expired) and cut batches / manufacturing batches within **14 days**;
+  weekly expiry email and dashboard widget cover **7 days**.
 - **FEFO**: stock is consumed/allocated **oldest expiry first**; stock layers without an
   expiry sort last.
 

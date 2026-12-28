@@ -6,7 +6,6 @@ use App\Filament\Concerns\HasPermissionAccess;
 use App\Filament\Pages\LabelPage;
 use App\Filament\Pages\TracePage;
 use App\Filament\Resources\LotResource\Pages;
-use App\Models\CutBatch;
 use App\Models\Lot;
 use App\Support\CodeGenerator;
 use Filament\Forms;
@@ -46,6 +45,10 @@ class LotResource extends Resource
     public static function form(Form $form): Form
     {
         return $form->schema([
+            Forms\Components\Placeholder::make('intake_note')
+                ->hiddenLabel()
+                ->content('An Animal Lot adds live animals to the plant\'s livestock stock. When animals are cut, record the butchering rows, weight and expiry on a Cut Batch â€” use â€œRecord cuttingâ€ on the Animal Lots list.')
+                ->columnSpanFull(),
             Forms\Components\TextInput::make('code')
                 ->default(fn () => CodeGenerator::make('LOT', Lot::class))
                 ->required()
@@ -61,13 +64,8 @@ class LotResource extends Resource
                 ->options(Lot::PURPOSES)
                 ->default('cutting')
                 ->required()
-                ->live()
-                ->afterStateUpdated(function (Forms\Set $set, ?string $state): void {
-                    if ($state !== 'cutting') {
-                        $set('cut_plan', []);
-                    }
-                })
-                ->helperText('Why are these animals being added to the plant? "For cutting" lots get a cutting plan below; breeding / rearing lots stay as live animals.'),
+                ->native(false)
+                ->helperText('Why are these animals being added to the plant? "For cutting" animals count as animals to be cut; breeding / rearing lots stay as live animals and are not counted as to-cut.'),
             Forms\Components\TextInput::make('animal_count')
                 ->label('Number of animals added')
                 ->numeric()
@@ -93,83 +91,13 @@ class LotResource extends Resource
                 ->numeric()
                 ->inputMode('decimal')
                 ->step('0.001')
-                ->helperText('Optional total live weight. Used to calculate yield % (meat produced ÷ live weight).'),
-            Forms\Components\DatePicker::make('slaughter_date'),
-            Forms\Components\DatePicker::make('expiry_date'),
+                ->helperText('Optional total live weight of this lot. Used to calculate yield % for the animals actually cut.'),
             Forms\Components\Select::make('status')
                 ->options(Lot::STATUSES)
                 ->default('live')
                 ->required()
-                ->helperText('A new lot starts "Live at Plant"; it moves to "Cut" automatically when a Cut Batch is recorded.'),
+                ->helperText('A new lot starts "Live at Plant"; recording a Cut Batch moves the lot to "Cut".'),
             Forms\Components\Textarea::make('notes')->columnSpanFull(),
-
-            Forms\Components\Section::make('Cutting plan')
-                ->description('For "For cutting" lots: what you expect to get when these animals are cut. Add one row per part — e.g. Leg piece: 2 animals, 4 pcs, 12 kg; then Head: 2 animals, 2 pcs, 3 kg. "Animals to be cut" and "Planned meat" are calculated from these rows. The actual cutting is recorded in Cut Batches.')
-                ->visible(fn (Forms\Get $get): bool => $get('purpose') === 'cutting')
-                ->schema([
-                    Forms\Components\Repeater::make('cut_plan')
-                        ->label('Cuts / parts to prepare')
-                        ->schema([
-                            Forms\Components\Select::make('part')
-                                ->label('Cut / part')
-                                ->options(CutBatch::CUT_TYPES)
-                                ->required(),
-                            Forms\Components\TextInput::make('animals')
-                                ->label('Animals used')
-                                ->numeric()
-                                ->step(1)
-                                ->minValue(1)
-                                ->rule('integer')
-                                ->required()
-                                ->default(fn (Forms\Get $get): int => max(1, (int) $get('../../animal_count')))
-                                ->maxValue(fn (Forms\Get $get): int => max(1, (int) $get('../../animal_count'))),
-                            Forms\Components\TextInput::make('pieces')
-                                ->label('Pieces / qty')
-                                ->numeric()
-                                ->step(1)
-                                ->minValue(0)
-                                ->rule('integer'),
-                            Forms\Components\TextInput::make('weight_kg')
-                                ->label('Weight (kg)')
-                                ->numeric()
-                                ->inputMode('decimal')
-                                ->step('0.001')
-                                ->minValue(0)
-                                ->required(),
-                        ])
-                        ->columns(4)
-                        ->defaultItems(0)
-                        ->minItems(fn (Forms\Get $get): int => $get('purpose') === 'cutting' ? 1 : 0)
-                        ->addActionLabel('Add cut row')
-                        ->reorderable(false)
-                        ->live()
-                        ->columnSpanFull(),
-                    Forms\Components\Placeholder::make('cut_plan_totals')
-                        ->label('Calculated from the cutting plan')
-                        ->content(function (Forms\Get $get): string {
-                            $rows = is_array($get('cut_plan')) ? $get('cut_plan') : [];
-                            $count = 0;
-                            $animals = 0;
-                            $weight = 0.0;
-
-                            foreach ($rows as $row) {
-                                if (! is_array($row) || empty($row['part'])) {
-                                    continue;
-                                }
-
-                                $count++;
-                                $animals = max($animals, (int) ($row['animals'] ?? 0));
-                                $weight += (float) ($row['weight_kg'] ?? 0);
-                            }
-
-                            if ($count === 0) {
-                                return 'Add cut rows to calculate the number of animals to cut and the planned meat weight.';
-                            }
-
-                            return 'Animals to be cut: '.$animals.' · Planned meat: '.number_format($weight, 3).' kg';
-                        }),
-                ])
-                ->columnSpanFull(),
         ]);
     }
 
@@ -194,25 +122,23 @@ class LotResource extends Resource
                     })
                     ->toggleable(),
                 Tables\Columns\TextColumn::make('animal_count')->label('Animals')->sortable(),
-                Tables\Columns\TextColumn::make('animals_to_cut')->label('To cut (auto)')->sortable()->toggleable(),
+                Tables\Columns\TextColumn::make('to_cut')
+                    ->label('To cut')
+                    ->getStateUsing(fn (Lot $record): int => $record->toCut())
+                    ->toggleable(),
                 Tables\Columns\TextColumn::make('animals_cut')
                     ->label('Cut')
                     ->getStateUsing(fn (Lot $record): int => $record->animalsCut())
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('dead_animals')
                     ->label('Dead (deadstock)')
                     ->getStateUsing(fn (Lot $record): int => $record->deadAnimals())
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('remaining_animals')
                     ->label('Live animals')
                     ->getStateUsing(fn (Lot $record): int => $record->remainingAnimals())
                     ->badge()
                     ->color(fn ($state): string => $state > 0 ? 'success' : 'gray'),
-                Tables\Columns\TextColumn::make('planned_kg')
-                    ->label('Planned (kg)')
-                    ->getStateUsing(fn (Lot $record): float => $record->plannedKg())
-                    ->numeric(3)
-                    ->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('produced_kg')
                     ->label('Produced (kg)')
                     ->getStateUsing(fn (Lot $record): float => $record->producedKg())
@@ -221,14 +147,13 @@ class LotResource extends Resource
                     ->label('Yield %')
                     ->getStateUsing(fn (Lot $record): ?float => $record->yieldPercent())
                     ->formatStateUsing(fn ($state): string => $state === null ? '—' : number_format((float) $state, 1).'%')
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('cuts')
                     ->label('Cuts / parts')
-                    ->getStateUsing(fn (Lot $record): string => $record->cutPlanSummary(false))
+                    ->getStateUsing(fn (Lot $record): string => implode(', ', $record->cutPartLabels()) ?: '—')
                     ->wrap()
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('live_weight_kg')->label('Live wt (kg)')->numeric(3)->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('expiry_date')->label('Expiry')->date()->sortable()->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('status')
                     ->formatStateUsing(fn (?string $state): string => Lot::STATUSES[$state] ?? ucfirst((string) $state))
                     ->badge()
@@ -245,12 +170,15 @@ class LotResource extends Resource
                 Tables\Filters\SelectFilter::make('purpose')
                     ->label('Purpose')
                     ->options(Lot::PURPOSES),
+                Tables\Filters\SelectFilter::make('status')
+                    ->label('Status')
+                    ->options(Lot::STATUSES),
             ])
             ->actions([
                 Tables\Actions\Action::make('cut')
                     ->label('Record cutting')
                     ->icon('heroicon-m-scissors')
-                    ->tooltip('Open a new Cut Batch for this animal lot — enter the animals cut, cut/part and actual kg produced.')
+                    ->tooltip('Open a new Cut Batch for this animal lot â€” enter animals cut, butchering rows (type, pieces, weight) and expiry.')
                     ->visible(fn (Lot $record): bool => $record->remainingAnimals() > 0)
                     ->url(fn (Lot $record) => CutBatchResource::getUrl('create', ['lot_id' => $record->id])),
                 Tables\Actions\Action::make('trace')
@@ -261,7 +189,7 @@ class LotResource extends Resource
                 Tables\Actions\Action::make('label')
                     ->label('Label')
                     ->icon('heroicon-m-qr-code')
-                    ->tooltip('Open and print this animal lot\'s QR label (code, species and expiry date).')
+                    ->tooltip('Open and print this animal lot\'s QR label (code and species).')
                     ->url(fn (Lot $record) => LabelPage::getUrl(['code' => $record->code, 'type' => 'lot'])),
                 Tables\Actions\Action::make('deadstock')
                     ->label('Record deadstock')
@@ -299,7 +227,7 @@ class LotResource extends Resource
         return [
             'Species' => $record->speciesLabel(),
             'Purpose' => $record->purposeLabel(),
-            'Animals' => $record->animal_count.' · '.$record->remainingAnimals().' live',
+            'Animals' => $record->animal_count.' Â· '.$record->remainingAnimals().' live',
         ];
     }
 
@@ -312,3 +240,4 @@ class LotResource extends Resource
         ];
     }
 }
+
