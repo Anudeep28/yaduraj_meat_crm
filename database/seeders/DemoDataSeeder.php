@@ -113,7 +113,7 @@ class DemoDataSeeder extends Seeder
                 'lot_id' => $lot->id,
                 'animals_cut' => 5,
                 'cut_rows' => [
-                    ['part' => 'leg_piece', 'pieces' => 10, 'weight_kg' => 240],
+                    ['part' => 'leg_piece', 'pieces' => 5, 'weight_kg' => 240],
                     ['part' => 'head', 'pieces' => 5, 'weight_kg' => 25],
                     ['part' => 'loin', 'pieces' => 5, 'weight_kg' => 110],
                     ['part' => 'belly_ribs', 'pieces' => 5, 'weight_kg' => 95],

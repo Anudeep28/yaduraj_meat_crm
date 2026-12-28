@@ -42,7 +42,7 @@ class FieldHelp
         'purpose' => 'Why these animals are being added to the plant — for cutting (meat), breeding, rearing / fattening, or other. "For cutting" animals count as to-cut; breeding / rearing lots do not.',
         'cut_rows' => 'One row per butchering type: butchering type / cut, pieces (optional) and weight (kg). The total kg produced is the sum of the row weights.',
         'part' => 'Type of butchering / cut — e.g. leg piece, head, shoulder, loin / rack, belly / ribs, offal, mince / trim.',
-        'pieces' => 'Number of pieces for this butchering — e.g. 4 leg pieces or 2 heads (optional).',
+        'pieces' => 'Number of pieces for this butchering — optional, and it cannot be greater than the Animals cut for this batch (e.g. 2 animals cut → max 2 per row).',
         'live_weight_kg' => 'Optional total live weight (kg) for this animal lot. Used to calculate yield % for the animals actually cut (live weight is apportioned by animals cut).',
         'received_at' => 'Date/time the delivery was received (set automatically when a distribution is marked Delivered).',
         'expiry_date' => 'Expiry date of the meat produced (Cut Batch), or of a manufacturing batch. On a manufacturing batch, leave blank to auto-calculate from the product shelf life.',

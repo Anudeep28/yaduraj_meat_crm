@@ -85,6 +85,7 @@ class CutBatchResource extends Resource
                 ->rule('integer')
                 ->required()
                 ->default(1)
+                ->live(onBlur: true)
                 ->maxValue(fn (Forms\Get $get, ?CutBatch $record) => self::availableAnimals($get('lot_id'), $record))
                 ->helperText(function (Forms\Get $get, ?CutBatch $record): string {
                     $available = self::availableAnimals($get('lot_id'), $record);
@@ -97,7 +98,7 @@ class CutBatchResource extends Resource
                 }),
             Forms\Components\Repeater::make('cut_rows')
                 ->label('Cuts / butchering rows')
-                ->helperText('Add one row for each type of butchering — e.g. 2 pigs → Leg piece: 4 pcs, 12 kg; then Head: 2 pcs, 3 kg. The total kg produced is the sum of the row weights. Use “Add cut row” for more parts.')
+                ->helperText('Add one row for each type of butchering — e.g. Animals cut 2 → Leg piece: 2 pcs, 12 kg; then Head: 2 pcs, 3 kg. Pieces in a row cannot exceed the Animals cut. The total kg produced is the sum of the row weights. Use “Add cut row” for more parts.')
                 ->schema([
                     Forms\Components\Select::make('part')
                         ->label('Butchering type / cut')
@@ -107,8 +108,10 @@ class CutBatchResource extends Resource
                         ->label('Pieces / qty')
                         ->numeric()
                         ->step(1)
-                        ->minValue(0)
-                        ->rule('integer'),
+                        ->minValue(1)
+                        ->rule('integer')
+                        ->maxValue(fn (Forms\Get $get): int => max(1, (int) $get('../../animals_cut')))
+                        ->helperText(fn (Forms\Get $get): string => 'Optional — max '.(max(1, (int) $get('../../animals_cut'))).' (the number of Animals cut).'),
                     Forms\Components\TextInput::make('weight_kg')
                         ->label('Weight (kg)')
                         ->numeric()

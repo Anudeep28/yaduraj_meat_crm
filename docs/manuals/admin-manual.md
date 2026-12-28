@@ -251,11 +251,15 @@ Own livestock at the company plant
    `LOT-DEMO-01 · Pork (pig) · 4 live · For cutting`), enter **Animals cut** (cannot exceed
    the live animals available on the lot), then fill the **Cuts / butchering rows**.
    - One butchering row is shown by default. Click **Add cut row** for each additional type
-     of butchering — e.g. 2 pigs → **Leg piece**: pieces 4, weight 12 kg; then **Head**:
-     pieces 2, weight 3 kg. Use the trash icon to remove a row.
+     of butchering — e.g. Animals cut 2 → **Leg piece**: pieces 2, weight 12 kg; then
+     **Head**: pieces 2, weight 3 kg. Use the trash icon to remove a row.
    - Each row has **Butchering type / cut** (leg piece, head, shoulder, loin / rack,
      belly / ribs, neck, trotters, offal / organs, mince / trim, mixed cuts, other),
-     **Pieces / qty** (optional) and **Weight (kg)**.
+     **Pieces / qty** and **Weight (kg)**.
+   - **Pieces / qty cannot exceed Animals cut** — e.g. with Animals cut 2 the maximum per
+     row is 2 (the helper says “max 2”). The field is capped live and the server rejects a
+     higher value with a validation message. Pieces is optional per row (leave blank for
+     loose cuts such as mince / trim).
    - **Calculated from the butchering rows** shows **Rows**, **Total produced (kg)** (the sum
      of the row weights) and **Pieces**. At least one butchering row is required.
    - Set **Cut date / time** (the cutting/slaughter date for traceability) and **Expiry date**
@@ -706,6 +710,7 @@ Check the scheduler is running: `docker compose ps` → `scheduler` should be **
 | **What does Purpose do?** | *For cutting* animals count as animals to cut; *For breeding / rearing / other* lots stay live and are not counted as to-cut. Choose the purpose on the Animal Lot form. |
 | **What is "To cut" now?** | Live animals on lots whose purpose is *For cutting*. Breeding / rearing lots are not counted. There is no separate "animals to be cut" field — "Still to cut" on Animal Stock is the total of these live animals. |
 | **Why is there no "In Cutting" status?** | Cutting is recorded after the fact with the actual quantity, so lots stay *Live at Plant* until a Cut Batch moves them to *Cut*. |
+| **Why is my Pieces / qty not accepted?** | Pieces per row cannot be greater than **Animals cut** for that batch (e.g. 2 animals cut → max 2 per row). Lower the pieces, or increase Animals cut if more animals are actually being cut. The limit is shown in the helper text and enforced by validation. |
 | **Stock didn't reduce after a sale** | Confirm the sale was saved; opening *Stock Movements*, sale out rows carry the batch. Editing a sale re-splits the ledger; deleting restores stock. |
 | **Stock count didn't change stock** | Only rows with an entered count differing from system stock are posted. Check **Recent stock counts** and *Stock Adjustments*. |
 | **Forgot my password** | An admin resets it in *Administration → Users → Edit*. If the only admin is locked out, contact the developer to reset it on the server. |
@@ -728,8 +733,10 @@ Check the scheduler is running: `docker compose ps` → `scheduler` should be **
   For rearing / fattening; Other. Non-cutting lots stay live and are not counted as to-cut.
 - **Cutting rows (in a Cut Batch)**: one row per butchering type — **Butchering type / cut**
   · **Pieces / qty** · **Weight (kg)**. Click **Add cut row** for each additional type (one
-  row is shown by default). **Total produced (kg)** = sum of the row weights; the cut type is
-  the single part, or *Mixed cuts* when rows differ.
+  row is shown by default). **Pieces / qty** is optional; when entered it **cannot exceed
+  Animals cut** (e.g. 2 animals cut → max 2 per row) — enforced live with a validation message.
+  **Total produced (kg)** = sum of the row weights; the cut type is the single part, or
+  *Mixed cuts* when rows differ.
 - **Cut / part types** (Cut Batches): Whole animal / carcass, Leg piece, Shoulder,
   Loin / rack, Belly / ribs, Head, Neck, Trotters, Offal / organs, Mince / trim, Mixed cuts, Other.
 - **Deadstock reasons**: Illness / disease, Accident / injury, Natural death, Heat stress,
