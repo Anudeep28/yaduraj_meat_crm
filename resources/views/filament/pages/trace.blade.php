@@ -4,10 +4,10 @@
     <div class="emsp-card" style="margin-bottom:1.25rem">
         <form wire:submit="search" class="emsp-filter-bar">
             <div style="flex:1;min-width:260px">{{ $this->form }}</div>
-            <button type="submit" class="emsp-btn">Search<x-emsp-info tip="Search the full chain for this code: supplier → lot → cut → manufacturing → distribution → orders/sales. Try LOT-DEMO-01, CUT-DEMO-01, MFG-DEMO-01, ORD-DEMO-01 or PORK-MINCE." /></button>
+            <button type="submit" class="emsp-btn">Search<x-emsp-info tip="Search the full chain for this code: own animal lot → cut → manufacturing → distribution → orders/sales. Try LOT-DEMO-01, CUT-DEMO-01, MFG-DEMO-01, ORD-DEMO-01 or PORK-MINCE." /></button>
         </form>
         <div class="emsp-muted" style="font-size:.78rem;margin-top:.5rem">
-            Enter a lot, cut batch, manufacturing batch, order number or SKU — e.g. <code>LOT-DEMO-01</code> or <code>ORD-DEMO-01</code>.
+            Enter an animal lot, cut batch, manufacturing batch, order number or SKU — e.g. <code>LOT-DEMO-01</code> or <code>ORD-DEMO-01</code>.
         </div>
     </div>
 
@@ -30,7 +30,7 @@
                 <div>
                     <div class="emsp-kpi-label">Upstream</div>
                     <div class="emsp-kpi-value">{{ count($trace['upstream']) }}</div>
-                    <div class="emsp-kpi-sub">origin / supplier</div>
+                    <div class="emsp-kpi-sub">origin / own plant</div>
                 </div>
             </div>
             <div class="emsp-kpi">
@@ -168,7 +168,7 @@
                 <div style="overflow-x:auto">
                     <table class="emsp-table">
                         <thead>
-                            <tr><th>Product</th><th class="num">Qty</th><th>Lot</th><th>Cut batch</th><th>Mfg batch</th></tr>
+                            <tr><th>Product</th><th class="num">Qty</th><th>Animal Lot</th><th>Cut batch</th><th>Mfg batch</th></tr>
                         </thead>
                         <tbody>
                             @foreach ($trace['items'] as $item)
@@ -187,7 +187,7 @@
         @endif
     @else
         <div class="emsp-card emsp-empty">
-            Enter a code above to trace a product's full journey — from supplier to shop and customer.
+            Enter a code above to trace a product's full journey — from its animal lot at our own plant to the shop and customer.
         </div>
     @endif
 </x-filament-panels::page>

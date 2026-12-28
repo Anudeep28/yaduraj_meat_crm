@@ -44,7 +44,7 @@ class TracePage extends Page implements HasForms
         return $form
             ->schema([
                 TextInput::make('query')
-                    ->label('Lot / cut / manufacturing code, order number, or SKU')
+                    ->label('Animal lot / cut / manufacturing code, order number, or SKU')
                     ->placeholder('e.g. LOT2412230001')
                     ->required(),
             ])

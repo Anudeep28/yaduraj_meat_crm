@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Pages\AnimalStockPage;
 use App\Filament\Pages\StockPage;
 use App\Models\DailySale;
 use App\Models\Lot;
@@ -38,14 +39,21 @@ class StatsOverview extends BaseWidget
             ->sum('amount');
         $targetAchievement = $monthTarget > 0 ? ($monthSales / $monthTarget) * 100 : 0.0;
 
+        $animalLots = Lot::query()->withAnimalStock()->get();
+        $liveAnimals = (int) $animalLots->sum(fn (Lot $lot) => $lot->remainingAnimals());
+        $animalsToCut = (int) $animalLots->sum('animals_to_cut');
+        $activeAnimalLots = $animalLots->whereIn('status', ['in_cutting', 'cut', 'in_manufacturing'])->count();
+
         return [
             Stat::make('Month target', $monthTarget > 0 ? '₹'.number_format($monthSales, 0).' / ₹'.number_format($monthTarget, 0) : 'No target set')
                 ->description($monthTarget > 0 ? number_format($targetAchievement, 1).'% achieved' : 'Set targets in Sales → Sales Targets')
                 ->color($monthTarget > 0 ? ($targetAchievement >= 100 ? 'success' : ($targetAchievement >= 80 ? 'warning' : 'danger')) : 'gray')
                 ->icon('heroicon-m-flag'),
-            Stat::make('Active lots', Lot::whereIn('status', ['received', 'in_cutting', 'cut', 'in_manufacturing'])->count())
-                ->description('Incoming & in-process')
-                ->icon('heroicon-m-archive-box'),
+            Stat::make('Live animals', number_format($liveAnimals))
+                ->description($activeAnimalLots.' active animal lot(s) · '.$animalsToCut.' to cut')
+                ->color($liveAnimals > 0 ? 'success' : 'gray')
+                ->icon('heroicon-m-circle-stack')
+                ->url(AnimalStockPage::getUrl()),
             Stat::make('Products', Product::where('is_active', true)->count())
                 ->icon('heroicon-m-tag'),
             Stat::make('Stores', Store::where('is_active', true)->count())

@@ -1,12 +1,14 @@
-# English Meat Shop — Meat Lifecycle & Traceability Platform
+# English Meat Shop — Livestock & Meat Traceability Platform
 
 ![English Meat Shop](public/images/logo.png)
 
-An end-to-end meat lifecycle and traceability application for **English Meat Shop**
+An end-to-end livestock-to-sale traceability application for **English Meat Shop**
 (Dry Feed Farm Pork), a meat company that
-sources meat, processes it, distributes it to its own shops, and sells to retail
-and business customers. Built with **Laravel + Filament** and **PostgreSQL**,
-packaged for **Docker** deployment on Ubuntu.
+owns the livestock at its plant, processes it there, distributes it to its own shops,
+and sells to retail and business customers. The company is its own supplier — animals
+enter the plant as **Animal Lots**, are cut into parts with recorded kg produced, and
+products are then manufactured, shipped and sold. Built with **Laravel + Filament** and
+**PostgreSQL**, packaged for **Docker** deployment on Ubuntu.
 
 **Repository:** [github.com/Anudeep28/yaduraj_meat_crm](https://github.com/Anudeep28/yaduraj_meat_crm)  
 **Created by:** Anudeep Patil for English Meat Shop
@@ -21,7 +23,11 @@ packaged for **Docker** deployment on Ubuntu.
 
 | Module | What it does |
 | --- | --- |
-| **Core traceability** | Suppliers → intake **lots** → **cutting** → **manufacturing** → **distribution** to shops → **sales**, with full forward/backward trace from any code (lot, cut, manufacturing batch, order, or SKU). |
+| **Core traceability** | Own livestock at the plant → **Animal Lots** → **cutting** → **manufacturing** → **distribution** to shops → **sales**, with full forward/backward trace from any code (animal lot, cut batch, manufacturing batch, order, or SKU). |
+| **Animal lots & cutting yield** | *Livestock → Animal Lots*: record species, **number of animals**, **animals to be cut**, planned **cuts/parts** (leg piece, head, shoulder, loin / rack, belly / ribs, neck, trotters, offal, mince / trim…) and optional live weight. *Cut Batches* record **animals cut**, cut/part produced and **kg produced**; the lot shows produced kg, live animals remaining and **yield %**. |
+| **Plant animal stock** | *Livestock → Animal Stock* + the dashboard **Live animals** stat: animals on hand (received − cut − deadstock), still-to-cut, animals cut, deadstock, meat produced and yield — by species and by animal lot. Updates instantly as animal lots, cut batches and deadstock are recorded. |
+| **Deadstock** | *Livestock → Deadstock*: record animals that died at the plant before cutting (number, approximate weight, reason — illness, accident, natural, heat stress, other — notes). Deadstock reduces the lot's live animal count. |
+| **Own-supply model** | The company is its own supplier — there is no supplier master. Animals come from the company's own livestock at its plant, and distributions always ship **from the company plant**. |
 | **Inventory & stock** | Per-shop stock balances from a stock-movement ledger (in/out/adjust). Reorder levels flag low/out items and suggest how much to restock. Managers see only their shop; admins see all shops and the plant. |
 | **Restock alerts** | Dashboards show how many products are low/out; *Stock Levels* lists the quantity needed to restock each shop. |
 | **Stock adjustments** | Record wastage, spoilage, damage, returns or stock-count corrections; they update the stock ledger automatically. |
@@ -43,31 +49,40 @@ packaged for **Docker** deployment on Ubuntu.
 | **Notifications page** | *Notifications* in the sidebar: history of restock, digest and delivery alerts with **Mark as read**, **Mark all as read** and **Dismiss**. |
 | **Inline help ("i" tooltips)** | A small **i** icon beside buttons, filters, table columns and form fields — hover, tap or keyboard-focus it for a tooltip explaining what it does / what to enter. Tooltips keep working after page changes (SPA navigation). Workflow action buttons (Confirm, Deliver, Trace, …) also show a tooltip on hover. Form fields get their hint icons automatically from a central dictionary (`app/Support/FieldHelp.php`). |
 | **Stock valuation** | Stock Levels shows current stock value at list price and the value needed to reach reorder levels. |
-| **Expiry dates** | Products have a **shelf life (days)**; new manufacturing batches auto-calculate their expiry date (and add stock with that expiry). Stock Levels shows the **nearest expiry** badge, **Expiry Tracker** lists expiring stock layers (oldest-first) plus lots/batches, QR labels print the expiry date, and the Excel report includes an **Expiring Stock** sheet. |
+| **Expiry dates** | Products have a **shelf life (days)**; new manufacturing batches auto-calculate their expiry date (and add stock with that expiry). Stock Levels shows the **nearest expiry** badge, **Expiry Tracker** lists expiring stock layers (oldest-first) plus animal lots/batches, QR labels print the expiry date, and the Excel report includes an **Expiring Stock** sheet. |
 | **Customer insights** | Shop Performance → *Top customers*: entries, kg, sales, avg rate and share of sales (also a **Customers** sheet in the Excel report). |
-| **Global search** | Topbar search across products, customers, orders, lots, cut/manufacturing batches, distributions, stores and suppliers (role-scoped). |
+| **Global search** | Topbar search across products, customers, orders, animal lots, cut/manufacturing batches, distributions and stores (role-scoped). |
 | **Email alerts** | Restock requests and the daily low-stock digest are also emailed to admin/plant managers, in addition to in-panel notifications. |
 | **Monthly sales targets** | *Sales → Sales Targets*: set a monthly target per shop; Shop Performance shows target, actual, achievement %, run-rate projection and needed/day to hit target (also in the Excel Sales Targets sheet). |
 | **Stock count mode** | *Inventory → Stock Count*: enter physical counts per product; differences post as count adjustments in one go. Print a count sheet and review recent counts on the page. |
-| **Barcode / QR labels** | Printable QR labels for lots, cut batches, and manufacturing batches. |
+| **Barcode / QR labels** | Printable QR labels for animal lots, cut batches, and manufacturing batches. |
 | **Orders & invoicing** | Sales orders for business and retail customers, with confirm → invoice → paid flow. |
 | **Shop daily sales register** | Shop managers record daily sales: product, kg sold, ₹/kg and auto-calculated amount, with date-range filtering. |
 | **Shop performance** | Per-shop report: total kg sold, total sales (₹), average ₹/kg, plus a product breakdown, over any date range. |
 | **Shop managers** | Every shop can have one or more manager logins; access and data are scoped to the assigned shop. |
 | **Cold-chain logging** | Temperature readings by location (cold room, vehicle, chillers) with threshold highlighting. |
-| **Recall management** | Initiate recalls by lot/product, flag affected lots, and complete recalls. |
+| **Recall management** | Initiate recalls by animal lot/product, flag affected animal lots, and complete recalls. |
 | **Roles & permissions** | Admin / plant-manager / shop-manager / staff roles (spatie/laravel-permission). |
 | **Dashboards & reports** | KPI stats, an expiring-soon table, and an audit trail. |
 
-## Lifecycle flow
+## Livestock flow
 
 ```
-Supplier → Lot (intake) → Cut batch → Manufacturing batch → Product stock
-                                                            │
-                     Distribution (plant → shop) ──────────┤
-                     Sale / Order (shop → customer)  ──────┘
+Own livestock at the company plant → Animal Lot → Cut batch → Manufacturing batch → Product stock
+   (number of animals, to cut,          (animals cut,          (product qty, adds        (plant / shop)
+    cuts/parts, live weight)             cut/part, kg produced)  product stock)
+                                         │
+        Deadstock (animal died before cutting) reduces live animals
+                                         │
+                     Distribution — Ship from company plant → Deliver to shop
+                     Sale / Order (shop → customer)
                      ↑ trace forward & backward via Trace page
 ```
+
+- **Live animals at plant** = animals received − animals cut − deadstock (per animal lot and overall).
+- **Meat produced (kg)** = sum of Cut Batch quantities; **yield %** = produced kg ÷ live weight kg × 100.
+- **Lot statuses**: In Cutting (default), Cut, In Manufacturing, Completed, Recalled (no "Received").
+- **Deadstock** is recorded under *Livestock → Deadstock* or from the **Record deadstock** row action on an animal lot.
 
 ---
 
@@ -89,13 +104,13 @@ runs four Docker services: **`app`**, **`web`**, **`db`**, and **`scheduler`**
 
 ```
 app/
-  Filament/Resources/     CRUD + workflows (products, lots, cutting, batches, distributions, orders, daily sales, …)
-  Filament/Pages/         Operational pages (Stock Levels, Stock Count, Expiry Tracker, Daily Register, Shop Performance, Trace, Label, Notifications)
+  Filament/Resources/     CRUD + workflows (products, animal lots, deadstock, cutting, batches, distributions, orders, daily sales, …)
+  Filament/Pages/         Operational pages (Animal Stock, Stock Levels, Stock Count, Expiry Tracker, Daily Register, Shop Performance, Trace, Label, Notifications)
   Filament/Widgets/       Charts, KPIs, expiring-soon and quick-action widgets
   Services/               InventoryService (stock ledger, FEFO layers, batch remaining, expiry discount), TraceService
   Console/Commands/       meatlife:check-expiry, meatlife:low-stock-digest, meatlife:weekly-expiry-alert
   Mail/                   Branded alert emails (restock, daily digest, weekly expiry)
-  Models/                 Eloquent models + ledger hooks (sale batch-split, manufacturing stock-in)
+  Models/                 Eloquent models (Lot, CutBatch, Deadstock, …) + ledger hooks (sale batch-split, manufacturing stock-in)
 database/
   migrations/             Schema + data migrations
   seeders/                Roles/permissions, demo data
@@ -185,7 +200,7 @@ docker compose logs -f app   # watch first-boot migration/seed output
 | Role | Access |
 | --- | --- |
 | **admin** | Full access to everything, including user management. |
-| **plant-manager** | Manage suppliers, products, lots, cutting, manufacturing, distributions, recalls. |
+| **plant-manager** | Manage products, animal lots, deadstock, cutting, manufacturing, distributions, recalls, restock requests, stock adjustments, reorder levels and sales targets; view plant animal stock & stock. |
 | **shop-manager** | Manage customers, orders, **daily sales** and temperature logs — scoped to their assigned shop only. |
 | **staff** | Create orders, daily sales and temperature logs (scoped to their assigned shop if set). |
 
@@ -195,7 +210,7 @@ docker compose logs -f app   # watch first-boot migration/seed output
 
 Role-based guides live in [`docs/manuals/`](docs/manuals/README.md):
 
-- **[Administrator Manual](docs/manuals/admin-manual.md)** — signing in, dashboard, users & roles, master data, the full meat lifecycle, inventory control, sales & orders, reports/exports, expiry management, notifications/emails/schedules, traceability, routine checklists and troubleshooting.
+- **[Administrator Manual](docs/manuals/admin-manual.md)** — signing in, dashboard, users & roles, master data, the complete livestock flow (Animal Lots, Deadstock, cutting yield, plant Animal Stock), inventory control, sales & orders, reports/exports, expiry management, notifications/emails/schedules, traceability, routine checklists and troubleshooting.
 - **[Store Manager Manual](docs/manuals/store-manager-manual.md)** — your dashboard, recording daily sales (FEFO hint + expiry discount prompt), daily register & printing, stock levels, restock requests, stock count, adjustments, expiry tracker & alerts, reorder levels, targets, shop performance, orders & customers, checklists and FAQ.
 
 > **Maintenance rule:** these manuals are updated in the **same commit** as any change that affects how the app is used (menus, fields, buttons, workflows, permissions, schedules, alerts, exports). See the [manuals index](docs/manuals/README.md) for the checklist and change log.
@@ -204,20 +219,22 @@ Role-based guides live in [`docs/manuals/`](docs/manuals/README.md):
 
 ## Usage walkthrough
 
-1. **Master data** — create Suppliers, Stores (your shops), Customers, Products.
-2. **Intake** — create a **Lot** for meat received from a supplier.
-3. **Cutting** — create **Cut Batches** under the lot.
-4. **Manufacturing** — create **Manufacturing Batches** (selecting source cut batches). Creating a batch adds its quantity to plant stock and auto-calculates **expiry** from the product's shelf life (editable).
-5. **Distribution** — create a **Distribution** from plant to a shop, then **Deliver** it (this posts stock into the shop).
-6. **Orders** — create an **Order** at a shop, then **Confirm** (deducts stock) → **Invoice** → **Mark paid**.
-7. **Daily sales** — a shop manager opens *Sales → Daily Sales* and records each day's sales: product, **kg sold**, **₹/kg** (amount is calculated automatically). Entries are auto-tagged to their shop and **deduct stock** from that shop. Print the day's register from *Sales → Daily Register*.
-8. **Stock & restock** — *Inventory → Stock Levels*: managers see their shop's stock; admins can view all shops or the plant. Each product has a **Reorder level** (set in *Products*); stock below it is flagged **Low/Out** with a recommended **To restock** quantity. Stock is added by **Distribution (Deliver)** and reduced by **Order (Confirm)** and **Daily Sales**. Each row shows the **nearest expiry** (oldest stock consumed first); open *Inventory → Expiry Tracker* for expiring/expired stock layers and lots.
-9. **Stock adjustments, counts & restock requests** — *Inventory → Stock Adjustments* records wastage/spoilage/damage/count corrections (updates stock immediately). *Inventory → Stock Count* lets you enter physical counts for a shop; differences post automatically as count adjustments. On *Stock Levels*, a manager can **Request restock** for a low item; the request appears in *Inventory → Restock Requests*, where admin/plant can **Create distribution** and then mark it delivered — the request becomes **Received** automatically.
-10. **Shop performance & targets** — open *Reports → Shop Performance* to compare shops over a date range: total kg sold, total sales (₹), average ₹/kg, wastage, a per-shop P&L summary (net after wastage, stock value, low items), monthly targets vs actual, top customers and a per-product breakdown. Download *Export CSV* or the multi-sheet *Excel report*. Set monthly targets in *Sales → Sales Targets*. Admins see all shops; managers see only their own.
-11. **Shop managers** — an admin opens *Administration → Users*, creates a user, picks the **Shop Manager** role and the **Assigned shop**. A shop can have multiple managers; each login only sees that shop's data.
-12. **Trace** — open *Traceability → Trace*, enter any code (e.g. `LOT…`, `CUT…`, `MFG…`, order number, SKU) to see the full journey up and downstream.
-13. **Labels** — use the *Label* action on a lot/cut/manufacturing record to print a QR label; the label also shows the item and its **expiry date**.
-14. **Recall** — create a **Recall** for a lot to flag it (lot status becomes *recalled*).
+1. **Master data** — create Stores (your shops), Customers and Products. There is **no supplier master** — the company is its own supplier.
+2. **Animal lot (intake)** — *Livestock → Animal Lots → New animal lot*: species, **number of animals**, **animals to be cut**, **cuts / parts to prepare** (leg piece, head, shoulder, loin / rack, belly / ribs…), optional **live weight (kg)**, dates and status. Saving adds the animals to the plant's live animal stock.
+3. **Cutting** — *Livestock → Cut Batches → New cut batch*: choose the animal lot, enter **animals cut** (cannot exceed the animals available), **cut / part produced**, **quantity produced (kg)**, cut date and expiry. This reduces live animals, adds to the lot's produced kg, and moves an In Cutting lot to Cut.
+4. **Deadstock** — if an animal dies before cutting: *Livestock → Deadstock → Record deadstock* (or the **Record deadstock** row action on the animal lot): number of animals, optional weight, reason (illness, accident, natural, heat stress, other), date. This reduces the lot's live animal count.
+5. **Plant animal stock** — *Livestock → Animal Stock* (and the dashboard **Live animals** stat) shows live animals at the plant, still to cut, animals cut, deadstock, meat produced and yield — by species and by animal lot.
+6. **Manufacturing** — create **Manufacturing Batches** (selecting source cut batches). Creating a batch adds its quantity to plant stock and auto-calculates **expiry** from the product's shelf life (editable).
+7. **Distribution** — *Livestock → Distributions → Ship*: **From** is fixed to the company plant; choose the destination shop and items, then **Ship** saves the distribution. Press **Deliver** to move stock from the plant into the shop.
+8. **Orders** — create an **Order** at a shop, then **Confirm** (deducts stock) → **Invoice** → **Mark paid**.
+9. **Daily sales** — a shop manager opens *Sales → Daily Sales* and records each day's sales: product, **kg sold**, **₹/kg** (amount is calculated automatically). Entries are auto-tagged to their shop and **deduct stock** from that shop. Print the day's register from *Sales → Daily Register*.
+10. **Stock & restock** — *Inventory → Stock Levels*: managers see their shop's stock; admins can view all shops or the plant. Each product has a **Reorder level** (set in *Products*); stock below it is flagged **Low/Out** with a recommended **To restock** quantity. Stock is added by **Distribution (Deliver)** and reduced by **Order (Confirm)** and **Daily Sales**. Each row shows the **nearest expiry** (oldest stock consumed first); open *Inventory → Expiry Tracker* for expiring/expired stock layers and animal lots.
+11. **Stock adjustments, counts & restock requests** — *Inventory → Stock Adjustments* records wastage/spoilage/damage/count corrections (updates stock immediately). *Inventory → Stock Count* lets you enter physical counts for a shop; differences post automatically as count adjustments. On *Stock Levels*, a manager can **Request restock** for a low item; the request appears in *Inventory → Restock Requests*, where admin/plant can **Create distribution** and then mark it delivered — the request becomes **Received** automatically.
+12. **Shop performance & targets** — open *Reports → Shop Performance* to compare shops over a date range: total kg sold, total sales (₹), average ₹/kg, wastage, a per-shop P&L summary (net after wastage, stock value, low items), monthly targets vs actual, top customers and a per-product breakdown. Download *Export CSV* or the multi-sheet *Excel report*. Set monthly targets in *Sales → Sales Targets*. Admins see all shops; managers see only their own.
+13. **Shop managers** — an admin opens *Administration → Users*, creates a user, picks the **Shop Manager** role and the **Assigned shop**. A shop can have multiple managers; each login only sees that shop's data.
+14. **Trace** — open *Traceability → Trace*, enter any code (e.g. `LOT…`, `CUT…`, `MFG…`, order number, SKU) to see the full journey: own plant → animal lot → cutting → manufacturing → distribution → sales.
+15. **Labels** — use the *Label* action on an animal lot / cut / manufacturing record to print a QR label; the label also shows the item and its **expiry date**.
+16. **Recall** — create a **Recall** for an animal lot to flag it (animal lot status becomes *Recalled*).
 
 ---
 

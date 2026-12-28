@@ -29,9 +29,9 @@ class ManufacturingBatchResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-fire';
 
-    protected static ?string $navigationGroup = 'Lifecycle';
+    protected static ?string $navigationGroup = 'Livestock';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 5;
 
     public static function form(Form $form): Form
     {
@@ -81,7 +81,7 @@ class ManufacturingBatchResource extends Resource
                 Tables\Actions\Action::make('trace')
                     ->label('Trace')
                     ->icon('heroicon-m-magnifying-glass')
-                    ->tooltip('Open the full trace for this manufacturing batch: source cuts, lot, distribution and sales.')
+                    ->tooltip('Open the full trace for this manufacturing batch: source cut batches, animal lot, distribution and sales.')
                     ->url(fn (ManufacturingBatch $record) => TracePage::getUrl(['q' => $record->code])),
                 Tables\Actions\Action::make('label')
                     ->label('Label')

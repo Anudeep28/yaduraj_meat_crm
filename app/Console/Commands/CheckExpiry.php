@@ -10,7 +10,7 @@ class CheckExpiry extends Command
 {
     protected $signature = 'meatlife:check-expiry';
 
-    protected $description = 'Report lots and manufacturing batches approaching or past their expiry date.';
+    protected $description = 'Report animal lots and manufacturing batches approaching or past their expiry date.';
 
     public function handle(): int
     {
@@ -25,7 +25,7 @@ class CheckExpiry extends Command
             ->where('expiry_date', '<=', now()->addDays(7))
             ->count();
 
-        $this->info("{$lots} lot(s) and {$batches} manufacturing batch(es) are expiring within 7 days.");
+        $this->info("{$lots} animal lot(s) and {$batches} manufacturing batch(es) are expiring within 7 days.");
 
         return self::SUCCESS;
     }

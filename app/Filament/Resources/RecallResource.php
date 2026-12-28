@@ -39,7 +39,7 @@ class RecallResource extends Resource
                 ->searchable()
                 ->preload()
                 ->nullable()
-                ->label('Affected lot'),
+                ->label('Affected animal lot'),
             Forms\Components\Select::make('product_id')
                 ->relationship('product', 'name')
                 ->searchable()
@@ -62,7 +62,7 @@ class RecallResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('code')->searchable()->sortable(),
-                Tables\Columns\TextColumn::make('lot.code')->searchable()->placeholder('—')->label('Lot'),
+                Tables\Columns\TextColumn::make('lot.code')->searchable()->placeholder('—')->label('Animal lot'),
                 Tables\Columns\TextColumn::make('product.name')->searchable()->placeholder('—')->label('Product'),
                 Tables\Columns\TextColumn::make('reason')->limit(50)->toggleable(),
                 Tables\Columns\TextColumn::make('status')->badge()->color(fn (string $state): string => match ($state) {

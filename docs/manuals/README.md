@@ -1,11 +1,11 @@
 # English Meat Shop — User Manuals
 
-Role-based guides for using the **English Meat Shop — Meat Lifecycle & Traceability
-Platform**. Last updated: **28 December 2026**.
+Role-based guides for using the **English Meat Shop — Livestock & Meat Traceability
+Platform**. Last updated: **29 December 2026**.
 
 | Manual | Audience | What it covers |
 | --- | --- | --- |
-| **[Administrator Manual](admin-manual.md)** | Administrator (full access: all shops + plant + administration) | Signing in, interface tour, dashboard, users & roles, master data, the complete meat lifecycle, inventory control, sales & orders, reports/exports, expiry management, notifications/emails/schedules, traceability, administration, routine checklists, troubleshooting |
+| **[Administrator Manual](admin-manual.md)** | Administrator (full access: all shops + plant + administration) | Signing in, interface tour, dashboard, users & roles, master data, the complete livestock flow (Animal Lots, Deadstock, Cut Batches, kg produced & yield, plant Animal Stock, Ship distributions), inventory control, sales & orders, reports/exports, expiry management, notifications/emails/schedules, traceability, administration, routine checklists, troubleshooting |
 | **[Store Manager Manual](store-manager-manual.md)** | Store / shop manager (one assigned shop) | Dashboard, recording daily sales (FEFO hint + expiry discount prompt), daily register & printing, stock levels, restock requests, stock count, stock adjustments, expiry tracker & alerts, reorder levels, sales targets, shop performance, orders & customers, trace & temperature logs, notifications, troubleshooting |
 
 ## How to read the manuals
@@ -67,6 +67,7 @@ any change to:
 | 2026-12-27 | **Inline help added.** An "i" icon with a hover/tap tooltip now sits beside buttons, filters, column headings and form fields; workflow action buttons also show a tooltip on hover. Manuals now explain inline help, and the Trace page button is documented as **Search**. | Admin, Store Manager |
 | 2026-12-27 | **Fix:** inline-help tooltips now keep working after changing pages (SPA navigation). The tooltip popup is recreated after the page body is replaced, and closes cleanly on navigation. No workflow change. | Admin, Store Manager (change log) |
 | 2026-12-28 | **Fix:** custom-page dropdowns (Shop selectors on Stock Levels, Shop Performance, Daily Register and Stock Count) now show a single chevron instead of a repeating row of arrows. No workflow change. | Admin, Store Manager (change log) |
+| 2026-12-29 | **Livestock update (client requirements).** "Lifecycle" renamed **Livestock**; "Lots" renamed **Animal Lots**. Suppliers removed — the company is its own supplier, so supplier fields, menu, permissions and demo supplier are gone. Animal Lots now capture **number of animals**, **animals to be cut**, **cuts/parts to prepare** (leg piece, head, shoulder, loin, belly/ribs, trotters, offal, mince/trim…), optional **live weight** and status default **In Cutting** (Received removed with received-at). Cut Batches now capture **animals cut**, **cut/part produced** and **Quantity produced (kg)**; lots show **Produced (kg)**, live animals and **yield %**. New **Livestock → Deadstock** records animals that die before cutting (reduces live animals). New **Livestock → Animal Stock** page + dashboard **Live animals** stat show plant animal stock (received − cut − deadstock), still-to-cut, kg produced and yield by species/lot; updates from animal lots, cuts and deadstock. Distributions now always ship **from the company plant** (fixed From) and the create action is **Ship**. Trace origin is own plant; labels/expiry/trace wording updated. | Admin, Store Manager |
 
 ---
 

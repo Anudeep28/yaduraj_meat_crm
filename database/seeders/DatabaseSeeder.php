@@ -10,7 +10,7 @@ use Spatie\Permission\Models\Role;
 class DatabaseSeeder extends Seeder
 {
     private array $keys = [
-        'suppliers', 'stores', 'customers', 'products', 'lots', 'cut_batches',
+        'stores', 'customers', 'products', 'lots', 'cut_batches', 'deadstocks',
         'manufacturing_batches', 'distributions', 'orders', 'daily_sales',
         'stock_adjustments', 'restock_requests', 'reorder_levels', 'sales_targets',
         'temperature_logs', 'recalls', 'users',
@@ -24,7 +24,7 @@ class DatabaseSeeder extends Seeder
 
         $this->seedRole('admin', $this->flatten($permNames, $this->keys));
         $this->seedRole('plant-manager', $this->flatten($permNames, [
-            'suppliers', 'products', 'lots', 'cut_batches', 'manufacturing_batches', 'distributions',
+            'products', 'lots', 'cut_batches', 'deadstocks', 'manufacturing_batches', 'distributions',
             'stock_adjustments', 'restock_requests', 'reorder_levels', 'sales_targets', 'recalls',
         ]));
         $this->seedRole('shop-manager', $this->flatten($permNames, [

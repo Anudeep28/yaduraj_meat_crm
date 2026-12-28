@@ -12,6 +12,6 @@ class CreateLot extends CreateRecord
 
     protected function afterCreate(): void
     {
-        Audit::log('created', $this->record, "Lot {$this->record->code} received from {$this->record->supplier?->name}.");
+        Audit::log('created', $this->record, "Animal lot {$this->record->code} added: {$this->record->animal_count} animal(s), {$this->record->animals_to_cut} to cut.");
     }
 }

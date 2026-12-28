@@ -128,7 +128,7 @@ class RestockRequestResource extends Resource
 
                         Notification::make()
                             ->title('Distribution created')
-                            ->body('Open it under Lifecycle → Distributions and mark it delivered to move stock.')
+                            ->body('Open it under Livestock → Distributions and mark it delivered to move stock.')
                             ->success()
                             ->send();
                     }),

@@ -1,7 +1,7 @@
 # English Meat Shop — Store Manager Manual
 
-**Meat Lifecycle & Traceability Platform**
-Audience: **Shop / Store Manager** (assigned to one shop) · Last updated: **27 December 2026**
+**Livestock & Meat Traceability Platform**
+Audience: **Shop / Store Manager** (assigned to one shop) · Last updated: **29 December 2026**
 
 > Administrator guide: [Administrator Manual](admin-manual.md) · [Manuals index & maintenance rules](README.md) · [Project README](../../README.md)
 
@@ -50,9 +50,13 @@ performance and reports. Other shops' data is not shown. Your shop name is shown
 - Record **Temperature Logs**, view **Recalls** and **Trace**, view incoming **Distributions**
 - **Notifications** and role-scoped **global search**
 
-**What you cannot change** (ask your administrator / plant team): products, suppliers,
-lots, cutting and manufacturing batches, distributions, users, reorder defaults for
-products, or another shop's records.
+**What you cannot change** (ask your administrator / plant team): products, animal lots,
+deadstock, plant animal stock, cutting and manufacturing batches, distributions, users,
+reorder defaults for products, or another shop's records.
+
+> The plant's **Livestock** records — *Animal Stock, Animal Lots, Deadstock, Cut Batches,
+> Manufacturing Batches* — are managed by the admin / plant team. You can view incoming
+> deliveries under **Livestock → Distributions** (read-only) and trace their codes.
 
 ---
 
@@ -80,7 +84,7 @@ products, or another shop's records.
 | Sales | Orders, Daily Sales, Daily Register, Sales Targets |
 | Inventory | Stock Levels, Stock Movements, Stock Adjustments, Restock Requests, Reorder Levels, Stock Count, Expiry Tracker |
 | Reports | Shop Performance |
-| Lifecycle | Distributions *(incoming deliveries to your shop — read-only)* |
+| Livestock | Distributions *(incoming deliveries to your shop — read-only)* |
 | Traceability | Trace |
 | Quality & Safety | Temperature Logs, Recalls |
 | Master Data | Customers, Stores *(your shop — read-only)* |
@@ -234,7 +238,7 @@ Use it at closing time: print, sign, attach to the day's cash/UPI summary.
 
 - You can **Cancel** a request while it is *Requested* or *Distribution created*.
 - **What happens next**: the admin/plant team sees your request (and gets a notification +
-  email), presses **Create distribution**, then delivers it from *Lifecycle → Distributions*.
+  email), presses **Create distribution**, then delivers it from *Livestock → Distributions*.
   When delivered, your request becomes **Received** and you get a **"Restock received"**
   notification in the bell.
 - A request does **not** change stock until the delivery is marked delivered. Use
@@ -387,28 +391,30 @@ Add or edit customers: **Name**, **Code** (auto), **Type** (Business/Retail), **
 person**, **Email**, **Phone**, **Tax / GST ID**, **Address**, **Is active**. Customers
 are available in Orders and drive *Top customers* when their name is used on daily sales.
 
-### Incoming deliveries — *Lifecycle → Distributions*
+### Incoming deliveries — *Livestock → Distributions*
 
-You can view deliveries **to your shop** (read-only): code, from store (Plant), vehicle,
-driver, temperature, items and status. Stock is added to your shop when the plant marks the
-delivery **Delivered**; your restock request then becomes **Received**.
+You can view deliveries **to your shop** (read-only): code, **From (company plant)** — always
+the company's own plant, **To store**, vehicle, driver, temperature, items and status. Stock
+is added to your shop when the plant marks the delivery **Delivered**; your restock request
+then becomes **Received**.
 
 ---
 
 ## 15. Trace, temperature logs, recalls, deliveries, store details
 
-- **Traceability → Trace**: enter a code (lot, cut batch, manufacturing batch, order number
-  or SKU — e.g. `LOT-DEMO-01`, `PORK-MINCE`) then press **Search**; the app shows the
-  up/downstream journey. Useful when a customer asks where meat came from.
+- **Traceability → Trace**: enter a code (animal lot, cut batch, manufacturing batch, order
+  number or SKU — e.g. `LOT-DEMO-01`, `PORK-MINCE`) then press **Search**; the app shows the
+  up/downstream journey. The origin is the company's own plant (own livestock) — there is no
+  supplier stage. Useful when a customer asks where meat came from.
 - **Quality & Safety → Temperature Logs**: record **Location** (Cold Room, Plant Chiller,
   Vehicle / Transport, Store Chiller), **Temperature (°C)**, **Logged at**, notes. Edit or
   delete your entries from the list. Record chiller temperatures at least at opening and
   closing.
-- **Quality & Safety → Recalls**: view recall records (lot/product, reason, status). An
-  open recall on a lot means that lot is flagged; follow the instructions from your
-  admin/plant team. You can press **Complete** once resolved.
+- **Quality & Safety → Recalls**: view recall records (animal lot/product, reason, status).
+  An open recall on an animal lot means that lot is flagged; follow the instructions from
+  your admin/plant team. You can press **Complete** once resolved.
 - **Master Data → Stores**: view your shop's details (name, code, manager, phone, address).
-- **Trace / Labels**: QR labels are printed by admin/plant from lots, cut batches and
+- **Trace / Labels**: QR labels are printed by admin/plant from animal lots, cut batches and
   manufacturing batches (each label shows the item and expiry). You can use the codes on
   those labels in **Trace**.
 
@@ -475,7 +481,8 @@ As a manager you receive:
 | Problem | What to do |
 | --- | --- |
 | **I can't see another shop's data** | By design — managers are restricted to their assigned shop. Ask the admin if your shop assignment is wrong. |
-| **I can't create a product / lot / supplier** | Those are admin/plant-manager functions. Ask the plant team to add products or batches. |
+| **I can't create a product / animal lot / cutting record** | Those are admin/plant-manager functions. Ask the plant team to add products, animal lots, cut batches or deadstock. |
+| **I can't see Animal Stock or Deadstock** | The plant's Livestock records (Animal Stock, Animal Lots, Deadstock, Cut Batches, Manufacturing Batches) are admin/plant-manager screens. Managers can view incoming deliveries in Livestock → Distributions and use Trace. |
 | **The FEFO hint or expiry discount prompt doesn't appear** | Choose the **Product** after the shop is set (wait a moment for the form to refresh). The prompt only appears when the oldest stock expires within **7 days** and has an expiry date. |
 | **Low / Out status looks wrong** | Check **Reorder Levels** for a shop-specific threshold; stock must fall below the threshold. Ask admin about the product's default reorder level. |
 | **My sale didn't reduce stock** | Make sure you pressed **Create/Save** and the sale appears in Daily Sales. Check **Stock Movements** (out rows with batch/expiry). |
@@ -499,7 +506,10 @@ As a manager you receive:
   (decrease), Return to stock.
 - **Stock movement types**: in, out, adjust.
 - **Expiring windows**: weekly expiry alert/email = 7 days; Stock Levels "Expiring ≤ 7 days";
-  Expiry Tracker shows stock layers within 30 days and lots/batches within 14 days.
+  Expiry Tracker shows stock layers within 30 days and animal lots/batches within 14 days.
+- **Trace origin**: own plant (company's own livestock) → animal lot → cut batch → manufacturing
+  batch → distribution → your shop. There is no supplier stage.
+- **Distribution From**: always the company plant; the plant team's create action is **Ship**.
 - **What your dashboard shows**: Today's sales, This month, Avg rate (month), Restock needed,
   Sales trend (14d), Recent sales, Stock health, Sales by product, Product sales trend,
   Target pace.
@@ -507,4 +517,4 @@ As a manager you receive:
 ---
 
 *Maintained with the app — see [Manuals index & maintenance rules](README.md). Last updated:
-27 December 2026.*
+29 December 2026.*

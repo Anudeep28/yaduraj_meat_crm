@@ -34,7 +34,7 @@ class LabelPage extends Page
         $this->label = match ($this->type) {
             'cut' => 'Cut Batch',
             'mfg' => 'Manufacturing Batch',
-            default => 'Lot',
+            default => 'Animal Lot',
         };
 
         if ($this->code) {
@@ -43,15 +43,15 @@ class LabelPage extends Page
             $record = match ($this->type) {
                 'cut' => CutBatch::where('code', $this->code)->with('lot')->first(),
                 'mfg' => ManufacturingBatch::where('code', $this->code)->with('product')->first(),
-                default => Lot::where('code', $this->code)->with('supplier')->first(),
+                default => Lot::where('code', $this->code)->first(),
             };
 
             $this->expiry = $record?->expiry_date?->toDateString();
 
             $this->itemName = match ($this->type) {
-                'cut' => $record?->cut_type ? ucfirst($record->cut_type).' cut'.($record?->lot ? ' · '.$record->lot->code : '') : null,
+                'cut' => $record ? $record->cutTypeLabel().($record->lot ? ' · '.$record->lot->code : '') : null,
                 'mfg' => $record?->product?->name,
-                default => $record?->supplier?->name,
+                default => $record?->species ? $record->speciesLabel().' · '.$record->animal_count.' animals' : null,
             };
         }
     }

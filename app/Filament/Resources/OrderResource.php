@@ -98,19 +98,22 @@ class OrderResource extends Resource
                                 ->searchable()
                                 ->preload()
                                 ->nullable()
-                                ->label('Lot'),
+                                ->label('Animal Lot')
+                                ->placeholder('Optional — animal lot'),
                             Forms\Components\Select::make('cut_batch_id')
                                 ->relationship('cutBatch', 'code')
                                 ->searchable()
                                 ->preload()
                                 ->nullable()
-                                ->label('Cut batch'),
+                                ->label('Cut batch')
+                                ->placeholder('Optional — cut batch'),
                             Forms\Components\Select::make('manufacturing_batch_id')
                                 ->relationship('manufacturingBatch', 'code')
                                 ->searchable()
                                 ->preload()
                                 ->nullable()
-                                ->label('Manufacturing batch'),
+                                ->label('Manufacturing batch')
+                                ->placeholder('Optional — mfg batch'),
                         ])
                         ->columns(3)
                         ->columnSpanFull()

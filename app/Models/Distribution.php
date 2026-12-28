@@ -33,6 +33,20 @@ class Distribution extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        // Distributions always ship from the company's own plant / warehouse.
+        // The plant is represented by a null from_store_id in the stock ledger.
+        static::saving(function (Distribution $distribution) {
+            $distribution->from_store_id = null;
+        });
+    }
+
+    public function fromCompanyName(): string
+    {
+        return Store::plantName();
+    }
+
     public function fromStore(): BelongsTo
     {
         return $this->belongsTo(Store::class, 'from_store_id');

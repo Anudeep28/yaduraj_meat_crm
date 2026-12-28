@@ -7,6 +7,7 @@ use App\Filament\Pages\LabelPage;
 use App\Filament\Pages\TracePage;
 use App\Filament\Resources\CutBatchResource\Pages;
 use App\Models\CutBatch;
+use App\Models\Lot;
 use App\Support\CodeGenerator;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -27,11 +28,38 @@ class CutBatchResource extends Resource
         return ['admin', 'plant-manager'];
     }
 
+    protected static ?string $modelLabel = 'Cut Batch';
+
+    protected static ?string $pluralModelLabel = 'Cut Batches';
+
+    protected static ?string $navigationLabel = 'Cut Batches';
+
     protected static ?string $navigationIcon = 'heroicon-o-scissors';
 
-    protected static ?string $navigationGroup = 'Lifecycle';
+    protected static ?string $navigationGroup = 'Livestock';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 4;
+
+    /**
+     * How many animals of a lot can still be cut (add back this record's own
+     * count when editing, because it is already included in animalsCut()).
+     */
+    public static function availableAnimals($lotId, ?CutBatch $record = null): ?int
+    {
+        if (! $lotId) {
+            return null;
+        }
+
+        $lot = Lot::find($lotId);
+
+        if (! $lot) {
+            return null;
+        }
+
+        $extra = ($record && (int) $record->lot_id === (int) $lotId) ? (int) $record->animals_cut : 0;
+
+        return $lot->remainingAnimals() + $extra;
+    }
 
     public static function form(Form $form): Form
     {
@@ -43,22 +71,39 @@ class CutBatchResource extends Resource
                 ->unique(ignoreRecord: true),
             Forms\Components\Select::make('lot_id')
                 ->relationship('lot', 'code')
+                ->label('Animal Lot')
                 ->searchable()
                 ->preload()
-                ->required(),
+                ->required()
+                ->live(),
+            Forms\Components\TextInput::make('animals_cut')
+                ->label('Animals cut')
+                ->numeric()
+                ->step(1)
+                ->minValue(1)
+                ->rule('integer')
+                ->required()
+                ->maxValue(fn (Forms\Get $get, ?CutBatch $record) => self::availableAnimals($get('lot_id'), $record))
+                ->helperText(function (Forms\Get $get, ?CutBatch $record): string {
+                    $available = self::availableAnimals($get('lot_id'), $record);
+
+                    if ($available === null) {
+                        return 'Choose an Animal Lot to see how many animals are available to cut.';
+                    }
+
+                    return $available.' animal(s) available to cut in this lot. Recording a cut reduces the plant\'s live animal stock.';
+                }),
             Forms\Components\Select::make('cut_type')
-                ->options([
-                    'slice' => 'Slice',
-                    'mince' => 'Mince',
-                    'cube' => 'Cube',
-                    'primal' => 'Primal',
-                    'trim' => 'Trim',
-                ]),
+                ->label('Cut / part produced')
+                ->options(CutBatch::CUT_TYPES)
+                ->required(),
             Forms\Components\TextInput::make('quantity_kg')
-                ->label('Quantity (kg)')
+                ->label('Quantity produced (kg)')
                 ->numeric()
                 ->inputMode('decimal')
-                ->required(),
+                ->step('0.001')
+                ->required()
+                ->helperText('Meat produced (kg) from the animals cut in this batch — it becomes the lot\'s "Produced (kg)".'),
             Forms\Components\DateTimePicker::make('cut_at')->default(now()),
             Forms\Components\DatePicker::make('expiry_date'),
             Forms\Components\Textarea::make('notes')->columnSpanFull(),
@@ -70,22 +115,28 @@ class CutBatchResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('code')->searchable()->sortable(),
-                Tables\Columns\TextColumn::make('lot.code')->searchable()->sortable()->label('Lot'),
-                Tables\Columns\TextColumn::make('cut_type')->badge()->toggleable(),
-                Tables\Columns\TextColumn::make('quantity_kg')->numeric(3)->sortable(),
+                Tables\Columns\TextColumn::make('lot.code')->searchable()->sortable()->label('Animal Lot'),
+                Tables\Columns\TextColumn::make('cut_type')
+                    ->label('Cut / part')
+                    ->formatStateUsing(fn (?string $state): string => CutBatch::CUT_TYPES[$state] ?? ucfirst((string) $state))
+                    ->badge()
+                    ->toggleable(),
+                Tables\Columns\TextColumn::make('animals_cut')->label('Animals cut')->sortable(),
+                Tables\Columns\TextColumn::make('quantity_kg')->numeric(3)->sortable()->label('Produced (kg)'),
                 Tables\Columns\TextColumn::make('cut_at')->dateTime()->sortable()->toggleable(),
                 Tables\Columns\TextColumn::make('expiry_date')->date()->toggleable(),
             ])
+            ->defaultSort('cut_at', 'desc')
             ->actions([
                 Tables\Actions\Action::make('trace')
                     ->label('Trace')
                     ->icon('heroicon-m-magnifying-glass')
-                    ->tooltip('Open the full trace for this cut batch: source lot, manufacturing, distribution and sales.')
+                    ->tooltip('Open the full trace for this cut batch: source animal lot, manufacturing, distribution and sales.')
                     ->url(fn (CutBatch $record) => TracePage::getUrl(['q' => $record->code])),
                 Tables\Actions\Action::make('label')
                     ->label('Label')
                     ->icon('heroicon-m-qr-code')
-                    ->tooltip('Open and print this cut batch\'s QR label (code, item and expiry date).')
+                    ->tooltip('Open and print this cut batch\'s QR label (code, cut/part and expiry date).')
                     ->url(fn (CutBatch $record) => LabelPage::getUrl(['code' => $record->code, 'type' => 'cut'])),
                 Tables\Actions\EditAction::make(),
             ])
@@ -114,8 +165,8 @@ class CutBatchResource extends Resource
     public static function getGlobalSearchResultDetails(\Illuminate\Database\Eloquent\Model $record): array
     {
         return [
-            'Lot' => $record->lot?->code ?? '—',
-            'Cut type' => $record->cut_type ?? '—',
+            'Animal Lot' => $record->lot?->code ?? '—',
+            'Cut / part' => $record->cutTypeLabel(),
         ];
     }
 

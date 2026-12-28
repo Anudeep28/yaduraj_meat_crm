@@ -14,10 +14,6 @@ class CreateCutBatch extends CreateRecord
     {
         $lot = $this->record->lot;
 
-        if ($lot && in_array($lot->status, ['received', 'in_cutting'])) {
-            $lot->update(['status' => 'cut']);
-        }
-
-        Audit::log('created', $this->record, "Cut batch {$this->record->code} created for lot {$lot?->code}.");
+        Audit::log('created', $this->record, "Cut batch {$this->record->code}: {$this->record->animals_cut} animal(s) cut, {$this->record->quantity_kg} kg produced for animal lot {$lot?->code}.");
     }
 }

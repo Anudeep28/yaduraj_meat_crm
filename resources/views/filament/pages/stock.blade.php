@@ -25,6 +25,9 @@
             <button type="submit" class="emsp-btn">Apply<x-emsp-info tip="Refresh the list using the chosen shop and the low-stock filter." /></button>
             <a href="{{ route('exports.stock', array_filter(['shop' => $locked ? null : $selectedShop, 'only_low' => $onlyLow ? 1 : null])) }}" class="emsp-btn emsp-btn-light">Export CSV<x-emsp-info tip="Download the stock rows currently shown (shop + low-stock filter applied) as a CSV file that opens in Excel." /></a>
             <a href="{{ \App\Filament\Pages\ExpiryTrackerPage::getUrl() }}" class="emsp-btn emsp-btn-light">Expiry tracker<x-emsp-info tip="Open the Expiry Tracker: remaining stock batches expiring within 30 days or already expired, with days left." /></a>
+            @if (! $locked)
+                <a href="{{ \App\Filament\Pages\AnimalStockPage::getUrl() }}" class="emsp-btn emsp-btn-light">Animal stock<x-emsp-info tip="Open the plant's live animal stock: animals on hand, animals cut, deadstock, meat produced and yield for every animal lot." /></a>
+            @endif
         </form>
     </div>
 

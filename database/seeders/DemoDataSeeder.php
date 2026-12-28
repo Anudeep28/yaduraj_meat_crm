@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Customer;
 use App\Models\CutBatch;
 use App\Models\DailySale;
+use App\Models\Deadstock;
 use App\Models\Distribution;
 use App\Models\Lot;
 use App\Models\ManufacturingBatch;
@@ -15,7 +16,6 @@ use App\Models\SalesTarget;
 use App\Models\StockAdjustment;
 use App\Models\Store;
 use App\Models\StoreReorderLevel;
-use App\Models\Supplier;
 use App\Models\TemperatureLog;
 use App\Models\User;
 use App\Services\InventoryService;
@@ -25,17 +25,6 @@ class DemoDataSeeder extends Seeder
 {
     public function run(): void
     {
-        $supplier = Supplier::firstOrCreate(
-            ['code' => 'DRYFEED-01'],
-            [
-                'name' => 'Dry Feed Farm',
-                'contact_person' => 'Farm Manager',
-                'email' => 'sales@dryfeedfarm.example',
-                'phone' => '+91 90000 00001',
-                'country' => 'India',
-            ]
-        );
-
         $plant = Store::firstOrCreate(
             ['code' => 'PLANT'],
             ['name' => 'English Meat Shop — Processing Plant', 'address' => 'Industrial Area, Pune']
@@ -104,27 +93,58 @@ class DemoDataSeeder extends Seeder
         $belly->update(['shelf_life_days' => 7]);
         $burger->update(['shelf_life_days' => 30]);
 
+        // Animal lot: 10 pigs at the plant; 5 cut, 1 died before cutting, 4 live.
         $lot = Lot::firstOrCreate(
             ['code' => 'LOT-DEMO-01'],
             [
-                'supplier_id' => $supplier->id,
                 'species' => 'pork',
-                'quantity_kg' => 1200,
-                'received_at' => now()->subDays(3),
+                'animal_count' => 10,
+                'animals_to_cut' => 5,
+                'cut_parts' => ['leg_piece', 'head', 'loin', 'belly_ribs', 'mince_trim'],
+                'live_weight_kg' => 900,
                 'slaughter_date' => now()->subDays(4)->toDateString(),
                 'expiry_date' => now()->addDays(4),
                 'status' => 'cut',
             ]
         );
 
+        // Cutting record: 5 animals cut, 600 kg of meat produced from them.
         $cut = CutBatch::firstOrCreate(
             ['code' => 'CUT-DEMO-01'],
             [
                 'lot_id' => $lot->id,
-                'cut_type' => 'mince',
+                'animals_cut' => 5,
+                'cut_type' => 'mince_trim',
                 'quantity_kg' => 600,
                 'cut_at' => now()->subDays(2),
                 'expiry_date' => now()->addDays(4),
+            ]
+        );
+
+        // Deadstock: one animal from the lot died before cutting.
+        Deadstock::firstOrCreate(
+            ['code' => 'DS-DEMO-01'],
+            [
+                'lot_id' => $lot->id,
+                'animal_count' => 1,
+                'weight_kg' => 85,
+                'reason' => 'illness',
+                'recorded_at' => now()->subDays(3),
+                'notes' => 'Demo deadstock — died before cutting',
+            ]
+        );
+
+        // A second animal lot awaiting cutting: 6 live goats at the plant.
+        $liveLot = Lot::firstOrCreate(
+            ['code' => 'LOT-DEMO-02'],
+            [
+                'species' => 'goat',
+                'animal_count' => 6,
+                'animals_to_cut' => 6,
+                'cut_parts' => ['leg_piece', 'head', 'shoulder', 'loin'],
+                'live_weight_kg' => 210,
+                'status' => 'in_cutting',
+                'notes' => 'Demo — live goats awaiting cutting',
             ]
         );
 

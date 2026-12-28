@@ -49,7 +49,7 @@ class AdminPanelProvider extends PanelProvider
                 'Sales',
                 'Inventory',
                 'Reports',
-                'Lifecycle',
+                'Livestock',
                 'Traceability',
                 'Quality & Safety',
                 'Master Data',

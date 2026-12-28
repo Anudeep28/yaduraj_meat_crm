@@ -58,12 +58,10 @@ class TraceService
 
         return [
             'found' => true,
-            'type' => 'Lot',
+            'type' => 'Animal Lot',
             'code' => $lot->code,
             'model' => $lot,
-            'upstream' => [
-                ['label' => 'Supplier', 'name' => $lot->supplier?->name, 'code' => $lot->supplier?->code],
-            ],
+            'upstream' => $this->lotOriginRows($lot),
             'processing' => [
                 'cut_batches' => $cutBatches,
                 'manufacturing_batches' => $manufacturingBatches,
@@ -81,10 +79,12 @@ class TraceService
             'type' => 'Cut Batch',
             'code' => $cut->code,
             'model' => $cut,
-            'upstream' => [
-                ['label' => 'Lot', 'name' => $cut->lot?->code, 'code' => $cut->lot?->code],
-                ['label' => 'Supplier', 'name' => $cut->lot?->supplier?->name, 'code' => $cut->lot?->supplier?->code],
-            ],
+            'upstream' => array_merge(
+                $cut->lot
+                    ? [['label' => 'Animal Lot', 'name' => $cut->lot->code, 'code' => $cut->lot->code]]
+                    : [],
+                $cut->lot ? $this->lotOriginRows($cut->lot) : [],
+            ),
             'processing' => [
                 'cut_batches' => collect([$cut]),
                 'manufacturing_batches' => $mfgIds === []
@@ -164,7 +164,7 @@ class TraceService
                 'orders' => collect([$order]),
                 'stock' => collect(),
             ],
-            'items' => $order->items()->with(['product', 'lot.supplier', 'cutBatch.lot.supplier', 'manufacturingBatch.product'])->get(),
+            'items' => $order->items()->with(['product', 'lot', 'cutBatch.lot', 'manufacturingBatch.product'])->get(),
         ];
     }
 
@@ -185,11 +185,25 @@ class TraceService
     {
         $rows = [];
         foreach ($lots as $lot) {
-            $rows[] = ['label' => 'Lot', 'name' => $lot->code, 'code' => $lot->code];
-            $rows[] = ['label' => 'Supplier', 'name' => $lot->supplier?->name, 'code' => $lot->supplier?->code];
+            $rows[] = ['label' => 'Animal Lot', 'name' => $lot->code, 'code' => $lot->code];
+            $rows[] = ['label' => 'Species', 'name' => $lot->speciesLabel(), 'code' => null];
+            $rows[] = ['label' => 'Origin', 'name' => 'Own plant (in-house livestock)', 'code' => null];
         }
 
         return $rows;
+    }
+
+    /**
+     * Origin rows for an animal lot. The company is its own supplier — animals
+     * come from its own plant / livestock, so there is no supplier record.
+     */
+    protected function lotOriginRows(Lot $lot): array
+    {
+        return [
+            ['label' => 'Origin', 'name' => 'Own plant (in-house livestock)', 'code' => null],
+            ['label' => 'Species', 'name' => $lot->speciesLabel(), 'code' => null],
+            ['label' => 'Animals received', 'name' => $lot->animal_count.' animal(s) · '.$lot->remainingAnimals().' live', 'code' => null],
+        ];
     }
 
     /**

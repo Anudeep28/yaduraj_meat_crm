@@ -49,12 +49,12 @@ class ExpiringSoonWidget extends Widget
             ];
         };
 
-        foreach (Lot::query()->whereNotNull('expiry_date')->where('expiry_date', '<=', $cutoff)->where('status', '!=', 'recalled')->with('supplier')->get() as $lot) {
-            $add('Lot', $lot->code, $lot->supplier?->name ?? '—', $lot->expiry_date?->toDateString(), LotResource::getUrl('edit', ['record' => $lot->id]));
+        foreach (Lot::query()->whereNotNull('expiry_date')->where('expiry_date', '<=', $cutoff)->where('status', '!=', 'recalled')->get() as $lot) {
+            $add('Animal lot', $lot->code, $lot->speciesLabel().' · '.$lot->animal_count.' animals', $lot->expiry_date?->toDateString(), LotResource::getUrl('edit', ['record' => $lot->id]));
         }
 
         foreach (CutBatch::query()->whereNotNull('expiry_date')->where('expiry_date', '<=', $cutoff)->with('lot')->get() as $cut) {
-            $add('Cut batch', $cut->code, $cut->lot?->code ?? '—', $cut->expiry_date?->toDateString(), CutBatchResource::getUrl('edit', ['record' => $cut->id]));
+            $add('Cut batch', $cut->code, ($cut->lot?->code ?? '—').' · '.$cut->cutTypeLabel(), $cut->expiry_date?->toDateString(), CutBatchResource::getUrl('edit', ['record' => $cut->id]));
         }
 
         foreach (ManufacturingBatch::query()->whereNotNull('expiry_date')->where('expiry_date', '<=', $cutoff)->with('product')->get() as $mfg) {

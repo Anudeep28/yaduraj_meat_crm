@@ -51,7 +51,7 @@ class StockMovementResource extends Resource
                 Tables\Columns\TextColumn::make('quantity')->numeric(3)->sortable(),
                 Tables\Columns\TextColumn::make('unit'),
                 Tables\Columns\TextColumn::make('expiry_date')->date()->label('Expiry')->sortable()->toggleable(),
-                Tables\Columns\TextColumn::make('lot.code')->placeholder('—')->label('Lot'),
+                Tables\Columns\TextColumn::make('lot.code')->placeholder('—')->label('Animal lot'),
                 Tables\Columns\TextColumn::make('manufacturingBatch.code')->placeholder('—')->label('Mfg batch'),
                 Tables\Columns\TextColumn::make('creator.name')->label('By')->toggleable(),
             ])

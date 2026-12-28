@@ -46,6 +46,19 @@ class Store extends Model
         return $query->where('code', '!=', 'PLANT');
     }
 
+    /**
+     * The company's own processing plant / warehouse record.
+     */
+    public static function plant(): ?self
+    {
+        return static::query()->where('code', 'PLANT')->first();
+    }
+
+    public static function plantName(): string
+    {
+        return static::plant()?->name ?? 'Company Plant';
+    }
+
     public function managers(): HasMany
     {
         return $this->hasMany(User::class);

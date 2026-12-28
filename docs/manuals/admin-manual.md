@@ -1,7 +1,7 @@
 # English Meat Shop — Administrator Manual
 
-**Meat Lifecycle & Traceability Platform**
-Audience: **Administrator** (full access) · Last updated: **27 December 2026**
+**Livestock & Meat Traceability Platform**
+Audience: **Administrator** (full access) · Last updated: **29 December 2026**
 
 > Companion guide: [Store Manager Manual](store-manager-manual.md) · [Manuals index & maintenance rules](README.md) · [Project README](../../README.md)
 
@@ -15,7 +15,7 @@ Audience: **Administrator** (full access) · Last updated: **27 December 2026**
 4. [The admin dashboard](#4-the-admin-dashboard)
 5. [Users, roles and security](#5-users-roles-and-security)
 6. [Master data setup](#6-master-data-setup)
-7. [The meat lifecycle, step by step](#7-the-meat-lifecycle-step-by-step)
+7. [The livestock flow, step by step](#7-the-livestock-flow-step-by-step)
 8. [Inventory control](#8-inventory-control)
 9. [Sales, orders and targets](#9-sales-orders-and-targets)
 10. [Reports and analytics](#10-reports-and-analytics)
@@ -37,8 +37,8 @@ selling should be done by shop managers from their own logins.
 
 | Role | Scope | Main tasks |
 | --- | --- | --- |
-| **Administrator** | All shops + Plant/Warehouse + all modules | Setup, users, supply chain, stock, expiry, targets, reports, alerts |
-| **Plant manager** | Plant + all shops' supply chain | Suppliers, products, lots, cutting, manufacturing, distributions, recalls, restock requests, adjustments, reorder levels, targets; can view customer/order/sales data |
+| **Administrator** | All shops + Plant/Warehouse + all modules | Setup, users, animal lots & deadstock, cutting, stock, expiry, targets, reports, alerts |
+| **Plant manager** | Plant + all shops' supply chain | Products, animal lots, deadstock, cutting, manufacturing, distributions, recalls, restock requests, adjustments, reorder levels, targets; can view customer/order/sales data |
 | **Shop manager** | **One assigned shop only** | Daily sales, stock levels, restock requests, stock count/adjustments, reorder levels, targets, orders, customers, performance, temperature logs |
 | **Staff** | One assigned shop (if set) | Create orders, daily sales and temperature logs |
 
@@ -74,8 +74,8 @@ Notes:
   form field explains what it does and what to enter. **Hover or tap it** (or focus it with
   the keyboard) to show the tooltip; press **Esc** or move away to close it. Form fields also
   show the i icon next to their label. Table row-action buttons (Confirm, Invoice, Mark paid,
-  Deliver, Create distribution, Trace, Label, Complete, …) show a tooltip when you hover over
-  the button itself.
+  Deliver, Ship, Create distribution, Trace, Label, Complete, …) show a tooltip when you
+  hover over the button itself.
 - **Top bar** — **global search** (magnifying-glass icon), **notification bell** with an
   unread count (refreshes every 30 s), and the account menu.
 - **Tables** — every list supports column search/sort where applicable, filters, row actions
@@ -102,23 +102,24 @@ Notes:
 | | Restock Requests | Shop restock requests → create distribution → received |
 | | Reorder Levels | Per-shop reorder threshold overrides |
 | | Stock Count | Physical count sheet → post count adjustments |
-| | Expiry Tracker | Expiring stock layers + lots/batches near expiry |
+| | Expiry Tracker | Expiring stock layers + animal lots/batches near expiry |
 | **Reports** | Shop Performance | Sales, wastage, P&L, targets, customers, product mix, exports |
-| **Lifecycle** | Lots | Intake from suppliers |
-| | Cut Batches | Cutting a lot into cuts |
-| | Manufacturing Batches | Production batches (adds stock, auto-expiry) |
-| | Distributions | Plant → shop transfers; **Deliver** posts stock |
+| **Livestock** | Animal Stock | Plant live-animal stock: received, cut, deadstock, live, kg produced, yield (by species & lot) |
+| | Animal Lots | Intake of live animals: number of animals, animals to cut, cuts/parts, live weight; shows live animals & kg produced |
+| | Deadstock | Animals that died at the plant before cutting (reduces live animal stock) |
+| | Cut Batches | Cutting records: animals cut, cut/part produced, kg produced |
+| | Manufacturing Batches | Production batches (adds product stock, auto-expiry) |
+| | Distributions | Company plant → shop; **Ship** creates, **Deliver** posts stock |
 | **Traceability** | Trace | Trace any code up/down the chain |
 | **Quality & Safety** | Temperature Logs | Cold-chain readings |
 | | Recalls | Recall records; completing a recall |
-| **Master Data** | Suppliers | Meat suppliers |
-| | Customers | Business/retail customers |
+| **Master Data** | Customers | Business/retail customers |
 | | Stores | Shops + plant/warehouse records |
 | | Products | Products, prices, reorder levels, shelf life |
 | **Administration** | Users | Create users, assign roles & shop, reset passwords |
 | | Audit Logs | Read-only activity trail |
 | *(top level)* | Notifications | Full notification history with read/dismiss |
-| *(hidden)* | QR label page | Opened by the **Label** action on lots, cut batches and manufacturing batches |
+| *(hidden)* | QR label page | Opened by the **Label** action on animal lots, cut batches and manufacturing batches |
 
 ---
 
@@ -129,7 +130,7 @@ Notes:
 | Card | Meaning |
 | --- | --- |
 | **Month target** | This month's sales vs the sum of all shop targets, and % achieved |
-| **Active lots** | Lots currently in intake / cutting / manufacturing |
+| **Live animals** | Live animals on hand at the plant (received − cut − deadstock), with active animal lot count and how many are still to cut — click to open **Livestock → Animal Stock** |
 | **Products** | Active products |
 | **Stores** | Active stores |
 | **Open recalls** | Recalls not yet completed/cancelled (red) |
@@ -143,7 +144,7 @@ Notes:
 - **Sales by product — this month** — bar chart of sales value per product.
 - **Product sales trend — last 14 days** — daily sales value per product.
 - **Target pace — this month** — cumulative actual sales vs the pace needed to reach the sum of targets.
-- **Expiring within 7 days** — lots, cut batches and manufacturing batches expiring within a week, with links to the records and **Open expiry tracker**.
+- **Expiring within 7 days** — animal lots, cut batches and manufacturing batches expiring within a week, with links to the records and **Open expiry tracker**.
 
 Managers see a shop-scoped dashboard instead (see the Store Manager Manual).
 
@@ -174,7 +175,9 @@ Managers see a shop-scoped dashboard instead (see the Store Manager Manual).
 
 ## 6. Master data setup
 
-Set up in this order on a new installation: **Stores → Products → Suppliers → Customers → Users**.
+Set up in this order on a new installation: **Stores → Products → Customers → Users**.
+There is **no supplier master** — the company is its own supplier. Animals are recorded as
+**Animal Lots** under **Livestock** (§7), not here.
 
 ### Stores — *Master Data → Stores*
 
@@ -194,11 +197,6 @@ the other active stores.
 | **Shelf life (days)** | Drives automatic expiry for new manufacturing batches (demo: Mince 3, Sausage 5, Belly 7, Burger 30) |
 | **Is active** | Inactive products are excluded from stock rows |
 
-### Suppliers — *Master Data → Suppliers*
-
-Fields: **Name**, **Code** (auto), **Contact person**, **Email**, **Phone**, **Address**,
-**Country**, **Is active**.
-
 ### Customers — *Master Data → Customers*
 
 Fields: **Name**, **Code** (auto), **Type** (Business / Retail), **Contact person**, **Email**,
@@ -208,21 +206,65 @@ and appear in *Top customers* on Shop Performance (daily sales use the free-text
 
 ---
 
-## 7. The meat lifecycle, step by step
+## 7. The livestock flow, step by step
 
 ```
-Supplier → Lot (intake) → Cut batch → Manufacturing batch → Product stock (Plant)
-                                                               │
-                            Distribution (Plant → Shop) ──────┤
-                            Order / Daily Sale (Shop → customer)
+Own livestock at the company plant
+        │
+        ├── Deadstock (animal dies before cutting) ──► reduces live animals
+        ▼
+   Animal Lot (number of animals, to cut, cuts/parts, live weight)
+        │
+        ▼
+   Cut Batch (animals cut, cut/part, kg produced) ──► lot: live animals ↓, produced kg ↑
+        │
+        ▼
+   Manufacturing Batch (product qty) ──► product stock (Plant)
+        │
+        ├── Distribution: Ship from company plant → Deliver to shop ──► shop stock
+        ▼
+   Order / Daily Sale (shop → customer)
 ```
 
-1. **Intake — Lot** (*Lifecycle → Lots → New lot*): supplier, species, quantity (kg),
-   received date, slaughter date, **expiry date** (optional), status, notes. Save.
-2. **Cutting — Cut Batch** (*Lifecycle → Cut Batches → New cut batch*): choose the source
-   **Lot**, cut type, quantity (kg), cut date, **expiry date**, notes.
+1. **Animal lot — intake** (*Livestock → Animal Lots → New animal lot*): **Code** (auto),
+   **Species** (goat, sheep / lamb, pig / pork, cattle / beef, chicken, other),
+   **Number of animals**, **Animals to be cut**, **Cuts / parts to prepare** (multi-select:
+   whole animal / carcass, leg piece, shoulder, loin / rack, belly / ribs, head, neck,
+   trotters, offal / organs, mince / trim, mixed cuts, other), **Live weight (kg)** (optional —
+   used for yield %), slaughter date, **expiry date**, **Status** (default **In Cutting**),
+   notes. Save.
+   - There is **no supplier field** — the company is its own supplier; animals come from the
+     company's own livestock at its plant.
+   - Saving **adds the animals to plant live animal stock** (*Livestock → Animal Stock* and
+     the dashboard **Live animals** stat). Live animals = animals received − animals cut − deadstock.
+2. **Cutting — Cut Batch** (*Livestock → Cut Batches → New cut batch*): choose the
+   **Animal Lot**, enter **Animals cut** (cannot exceed the live animals available on the lot),
+   **Cut / part produced** (leg piece, head, shoulder, loin, belly / ribs, offal, mince / trim,
+   mixed cuts…), **Quantity produced (kg)** — the meat produced from the animals — plus cut
+   date, expiry date, notes.
+   - Saving **reduces the lot's live animal count** by the animals cut, adds the kg to the
+     lot's **Produced (kg)**, and moves an *In Cutting* lot to **Cut**.
+   - The lot's **Yield %** = meat produced ÷ live weight × 100 (shown when live weight is known).
    - Cut batches are an intermediate stage; they do not change product stock.
-3. **Manufacturing — Manufacturing Batch** (*Lifecycle → Manufacturing Batches → New*):
+3. **Deadstock** (*Livestock → Deadstock → Record deadstock*, or the **Record deadstock**
+   row action on an Animal Lot): choose the **Animal Lot**, **Animals died** (cannot exceed
+   the live animals on the lot), optional **Approx. weight (kg)**, **Reason** (Illness / disease,
+   Accident / injury, Natural death, Heat stress, Other), **Recorded at**, notes. Save.
+   - Deadstock **reduces live animal stock**; dead animals are never counted as produced meat.
+   - Use this for any animal that dies at the plant before cutting. Deadstock is **not** a
+     product stock adjustment — product wastage / spoilage is recorded under
+     *Inventory → Stock Adjustments*.
+   - **Where to record it:** the dedicated *Livestock → Deadstock* register; you can also start
+     it from an animal lot row (**Record deadstock**), which pre-fills the lot and shows how
+     many animals are available.
+4. **Plant animal stock** — *Livestock → Animal Stock* shows **Live animals**, **Still to cut**,
+   **Animals cut**, **Deadstock**, **Meat produced (kg)** and **Overall yield**, plus a
+   by-species and by-lot breakdown (animals, to cut (plan), cut, dead, live, produced kg,
+   yield %).
+   - It is calculated live from Animal Lots, Cut Batches and Deadstock, so it updates as soon
+     as you save any of those records.
+   - The admin dashboard **Live animals** card shows the same figure and links to this page.
+5. **Manufacturing — Manufacturing Batch** (*Livestock → Manufacturing Batches → New*):
    code (auto), **Product**, **Quantity**, **Unit**, optional source **cut batches**,
    **Produced at**, **Expiry date**, notes.
    - **Leave Expiry blank** to auto-calculate it: `produced_at + product shelf life (days)`.
@@ -232,21 +274,23 @@ Supplier → Lot (intake) → Cut batch → Manufacturing batch → Product stoc
    - Editing the batch (quantity/expiry/product) updates that stock movement; deleting the
      batch removes it. **Use care**: once the stock has been distributed or sold, changing
      it changes the plant balance.
-4. **Distribution — Plant → Shop** (*Lifecycle → Distributions → New distribution*):
-   **From store** (leave empty = Plant/Warehouse), **To store**, vehicle, driver,
-   temperature, dispatched/received times, notes; in **Items** add product, quantity, unit,
-   and — where known — the **Lot / Cut batch / Manufacturing batch**. Then press **Deliver**
-   on the row.
-   - **Deliver** posts stock **out** of the source and **in** to the destination shop, and
-     copies the batch/lot expiry to those movements. Status becomes *Delivered*.
+6. **Distribution — company plant → shop** (*Livestock → Distributions → **Ship***):
+   **From (company plant)** is fixed to the company's own plant — you cannot choose another
+   source. Choose **To store** (shops only), vehicle, driver, temperature, dispatched/received
+   times, notes; in **Items** add product, quantity, unit, and — where known — the
+   **Animal Lot / Cut batch / Manufacturing batch**. Press **Ship** to save the distribution
+   (list button: **Ship**; page title: **Ship Distribution**).
+   - Then press **Deliver** on the row. **Deliver** posts stock **out** of the plant and **in**
+     to the destination shop, copies batch/lot expiry, and sets status *Delivered*.
    - If the delivery fulfils a **restock request**, that request becomes **Received** and the
      requesting manager is notified.
-   - You can also deliver from one shop to another by setting **From store**.
-5. **Selling**
-   - **Daily Sales** (*Sales → Daily Sales*): counter sales — see details in §9 and the
+   - All distributions ship from the company plant (the client is its own supplier).
+7. **Selling**
+   - **Daily Sales** (*Sales → Daily Sales*): counter sales — see §9 and the
      [Store Manager Manual](store-manager-manual.md#4-recording-a-daily-sale).
    - **Orders** (*Sales → Orders*): business/wholesale orders — confirm deducts shop stock.
-6. **Trace, labels, reports** — use **Traceability → Trace**, the **Label** row actions, and
+8. **Trace, labels, reports** — use **Traceability → Trace** (origin = own plant → animal
+   lot → cut → manufacturing → distribution → sales), the **Label** row actions, and
    **Reports → Shop Performance**.
 
 ---
@@ -264,7 +308,8 @@ Supplier → Lot (intake) → Cut batch → Manufacturing batch → Product stoc
   **Status** (OK / Low / Out), **Nearest expiry** (oldest remaining stock layer;
   `Expired` / `≤3d` / `≤7d` / OK colours), **To restock**, and for shop managers a
   **Request restock** button.
-- **Expiry tracker** button opens *Inventory → Expiry Tracker*.
+- **Expiry tracker** button opens *Inventory → Expiry Tracker*; for admin/plant an
+  **Animal stock** button opens *Livestock → Animal Stock* (plant live animals).
 
 ### 8.2 Stock Movements — *Inventory → Stock Movements*
 
@@ -321,7 +366,7 @@ Stock count (decrease), Return to stock**.
   distribution**) → `Received` (the distribution was delivered) · or `Cancelled`.
 - **Admin/plant actions**: **Create distribution** (available while *Requested*) creates a
   draft Plant → shop Distribution containing the product and links it to the request —
-  then open *Lifecycle → Distributions* and press **Deliver** on it. **Cancel** is available
+  then open *Livestock → Distributions* and press **Deliver** on it. **Cancel** is available
   while *Requested* or *Distribution created*.
 - When delivered, the request becomes **Received** and the requesting manager gets a
   **"Restock received"** notification.
@@ -333,8 +378,8 @@ Stock count (decrease), Return to stock**.
 - **Stock by expiry** — remaining stock layers (oldest-expiry consumed first) expiring
   within **30 days** or already expired. Columns: Location, Product, Batch / lot,
   Remaining, Expiry, Days left (coloured badge).
-- **Lots & batches nearing expiry** (admin/plant only) — lots, cut batches and manufacturing
-  batches expiring within **14 days**, with links to the records.
+- **Animal lots & batches nearing expiry** (admin/plant only) — animal lots, cut batches and
+  manufacturing batches expiring within **14 days**, with links to the records.
 - Managers see only their shop's stock layers (no batch register).
 
 ---
@@ -404,7 +449,7 @@ For business/wholesale or retail orders (with customer, pricing and invoice stat
 
 - **New order**: **Order number** (auto `ORD…`), Shop, Customer, Type
   (Business / Retail), Status, Ordered at, Invoice number (set when invoiced), Notes.
-  In **Items** add Product, Quantity, Unit, Unit price, and optionally Lot / Cut batch /
+  In **Items** add Product, Quantity, Unit, Unit price, and optionally Animal Lot / Cut batch /
   Manufacturing batch.
 - Row actions:
   - **Confirm** (on *Draft*) — deducts the ordered quantity from the shop's stock; status → *Confirmed*.
@@ -468,8 +513,8 @@ See [§4](#4-the-admin-dashboard). Charts are role-scoped; managers see their ow
 
 - **Shelf life per product**: set **Shelf life (days)** on each product.
 - **Auto-expiry**: a new **Manufacturing Batch** with a blank expiry gets
-  `produced_at + shelf life`. You can override the date manually. Lots and cut batches have
-  their own manually entered expiry dates.
+  `produced_at + shelf life`. You can override the date manually. Animal lots and cut batches
+  have their own manually entered expiry dates.
 - **Expiry travels with stock**: manufacturing stock-in, distribution deliveries and order
   confirmations copy the batch/lot expiry to stock movements. Sales are split per batch with
   expiry (FEFO — oldest expiry sold first).
@@ -481,8 +526,8 @@ See [§4](#4-the-admin-dashboard). Charts are role-scoped; managers see their ow
   **Apply expiry discount** button.
 - **Monitoring**:
   - Stock Levels KPIs **Expiring ≤ 7 days** + **Nearest expiry** column.
-  - **Inventory → Expiry Tracker** (stock layers within 30 days or expired; lots & batches
-    within 14 days).
+  - **Inventory → Expiry Tracker** (stock layers within 30 days or expired; animal lots &
+    batches within 14 days).
   - Admin dashboard **Expiring within 7 days** widget.
   - **Daily stock digest** (08:00) includes expiring stock layers for admin/plant.
   - **Weekly expiry email** (Monday 07:30) + in-panel alert to each shop manager.
@@ -520,7 +565,7 @@ Emails are sent (in addition to in-app notifications) for: **new restock request
 
 | When | Command | What it does |
 | --- | --- | --- |
-| **01:00 daily** | `meatlife:check-expiry` | Expiry sweep (reports lots/batches expiring within 7 days) |
+| **01:00 daily** | `meatlife:check-expiry` | Expiry sweep (reports animal lots/batches expiring within 7 days) |
 | **08:00 daily** | `meatlife:low-stock-digest` | **Daily stock digest**: low stock per shop + stock layers expiring ≤ 7 days → in-app + email to admin/plant |
 | **Monday 07:30** | `meatlife:weekly-expiry-alert` | **Weekly expiry alert** → in-app + email to each shop manager for their shop |
 
@@ -538,17 +583,19 @@ Check the scheduler is running: `docker compose ps` → `scheduler` should be **
 
 ## 13. Traceability, labels, recalls and temperature
 
-- **Trace** (*Traceability → Trace*): enter a lot code, cut-batch code, manufacturing-batch
-  code, order number or SKU (e.g. `LOT-DEMO-01`, `MFG-DEMO-01`, `ORD-DEMO-01`, `PORK-MINCE`)
-  and press **Search**. Shows the upstream (supplier → lot → cut → batch → distribution) and
-  downstream (orders/shop stock) journey.
-- **Labels**: on a **Lots / Cut Batches / Manufacturing Batches** list, press **Label** on
-  the row. The label page shows the QR code, type, code, item name and **expiry date**;
-  **Print label** prints it. Scanning the QR can be used with the Trace page.
-- **Recalls** (*Quality & Safety → Recalls*): create a recall with **Affected lot**,
+- **Trace** (*Traceability → Trace*): enter an animal-lot code, cut-batch code,
+  manufacturing-batch code, order number or SKU (e.g. `LOT-DEMO-01`, `MFG-DEMO-01`,
+  `ORD-DEMO-01`, `PORK-MINCE`) and press **Search**. Shows the upstream (own plant →
+  animal lot → cut → manufacturing → distribution) and downstream (orders/shop stock) journey.
+  There is no supplier stage — the origin is the company's own plant.
+- **Labels**: on an **Animal Lots / Cut Batches / Manufacturing Batches** list, press **Label**
+  on the row. The label page shows the QR code, type, code, item name (species + animal count
+  for an animal lot) and **expiry date**; **Print label** prints it. Scanning the QR can be
+  used with the Trace page.
+- **Recalls** (*Quality & Safety → Recalls*): create a recall with **Affected animal lot**,
   **Affected product**, **Reason** (required), status and dates.
-  - Creating a recall with a **lot** sets that lot's status to **Recalled** (it is then
-    excluded from the expiring-soon lists).
+  - Creating a recall with an **animal lot** sets that lot's status to **Recalled** (it is
+    then excluded from the expiring-soon lists).
   - Press **Complete** on the row when resolved (status → Completed) or edit the record.
 - **Temperature Logs** (*Quality & Safety → Temperature Logs*): record **Location**
   (Cold Room, Plant Chiller, Vehicle / Transport, Store Chiller), **Temperature (°C)**,
@@ -578,7 +625,10 @@ Check the scheduler is running: `docker compose ps` → `scheduler` should be **
 
 **Daily (admin/plant)**
 
-- [ ] Open the dashboard: check **Restock alerts**, **Open recalls**, **Month target**.
+- [ ] Open the dashboard: check **Live animals**, **Restock alerts**, **Open recalls**,
+  **Month target**.
+- [ ] Check *Livestock → Animal Stock*: live animals on hand, still to cut, deadstock. Record
+  cutting (Cut Batches), deadstock or new animal lots as needed; check failed yield %.
 - [ ] Check **Expiring within 7 days** (or *Inventory → Expiry Tracker*); act on expired /
   expiring stock (sell first, discount, transfer).
 - [ ] Review **Restock Requests**: create distributions for shop requests; deliver them.
@@ -589,6 +639,8 @@ Check the scheduler is running: `docker compose ps` → `scheduler` should be **
 
 - [ ] Review **Shop Performance** for each shop: sales, wastage %, net, target achievement.
 - [ ] Review **Top customers** & product mix.
+- [ ] Review *Livestock → Animal Stock*: live animals, deadstock count, kg produced & yield
+  per animal lot; plan the next cutting.
 - [ ] Check **Reorder Levels** still make sense for each shop.
 - [ ] Check the **Weekly expiry email** reaches managers (Monday 07:30).
 
@@ -611,7 +663,12 @@ Check the scheduler is running: `docker compose ps` → `scheduler` should be **
 | **No emails arriving** | Default `MAIL_MAILER=log` writes to the container log — run `docker compose logs app` to see them. Configure SMTP env vars and run `./deploy.sh` for real delivery. |
 | **Scheduled digest/expiry email not sent** | Ensure the `scheduler` container is Up (`docker compose ps`). Run the command manually (see §12.3) to test. |
 | **A product isn't flagged Low** | Reorder level (product or shop override) must be > 0 and stock must be below it. Check *Reorder Levels* for a shop-specific override. |
-| **Nearest expiry shows "—"** | No stock layer for that product/shop has an expiry. Set expiry on the manufacturing batch/lot (and shelf life on the product for auto-expiry). |
+| **Nearest expiry shows "—"** | No stock layer for that product/shop has an expiry. Set expiry on the manufacturing batch / animal lot (and shelf life on the product for auto-expiry). |
+| **Where do I record an animal that died before cutting?** | *Livestock → Deadstock → Record deadstock* (or **Record deadstock** on the animal lot row). Enter the animals died, optional weight, reason and date. It reduces the lot's live animal count and never changes product stock. |
+| **An animal lot shows fewer live animals than expected** | Live animals = animals received − animals cut − deadstock. Check *Cut Batches* (animals cut) and *Deadstock* for that lot; *Livestock → Animal Stock* shows the breakdown. |
+| **"Animals cut" won't accept my number** | You can't cut more animals than are still live on the lot (the helper text shows how many are available). Check Animal Stock / the lot's live animals. |
+| **How are kg produced and yield % calculated?** | Produced (kg) = sum of the Cut Batch **Quantity produced (kg)** values. Yield % = produced kg ÷ live weight kg × 100 — record **Live weight (kg)** on the Animal Lot to see yield. |
+| **Where has the Suppliers menu gone?** | The company is its own supplier, so suppliers were removed. Animals come from your own livestock via *Livestock → Animal Lots*; distributions always ship from the company plant. |
 | **Stock didn't reduce after a sale** | Confirm the sale was saved; opening *Stock Movements*, sale out rows carry the batch. Editing a sale re-splits the ledger; deleting restores stock. |
 | **Stock count didn't change stock** | Only rows with an entered count differing from system stock are posted. Check **Recent stock counts** and *Stock Adjustments*. |
 | **Forgot my password** | An admin resets it in *Administration → Users → Edit*. If the only admin is locked out, contact the developer to reset it on the server. |
@@ -628,15 +685,30 @@ Check the scheduler is running: `docker compose ps` → `scheduler` should be **
 - **Stock adjustment types**: Wastage, Spoilage, Damage, Stock count (increase), Stock count
   (decrease), Return to stock.
 - **Recall statuses**: Open, Investigating, Completed, Cancelled.
-- **Lot statuses**: Received, In cutting, Cut, In manufacturing, Completed, Recalled.
+- **Animal lot statuses**: In Cutting (default for new lots), Cut, In Manufacturing, Completed,
+  Recalled. (*Received* was removed.)
+- **Cut / part types** (Animal Lots & Cut Batches): Whole animal / carcass, Leg piece,
+  Shoulder, Loin / rack, Belly / ribs, Head, Neck, Trotters, Offal / organs, Mince / trim,
+  Mixed cuts, Other.
+- **Deadstock reasons**: Illness / disease, Accident / injury, Natural death, Heat stress,
+  Other.
+- **Animal stock rules**:
+  - **Live animals** = animals received − animals cut − deadstock.
+  - **Still to cut** = the lot's **Animals to be cut** plan minus animals already cut (never
+    more than the live animals).
+  - **Meat produced (kg)** = sum of Cut Batch **Quantity produced (kg)**.
+  - **Yield %** = produced kg ÷ live weight kg × 100 (only when the lot has both).
+  - Creating an animal lot adds animals; recording a cut or deadstock reduces live animals.
+- **Distribution**: always ships from the company plant (the From field is fixed); the create
+  action is labelled **Ship**, and **Deliver** moves stock from the plant to the shop.
 - **Expiry discount tiers**: ≤1 day **30%**, ≤3 days **20%**, ≤5 days **15%**, ≤7 days **10%**.
 - **Expiry windows**: Stock Levels "Expiring ≤ 7 days"; Expiry Tracker shows stock layers
-  within **30 days** (incl. expired) and lots/batches within **14 days**; weekly expiry email
-  and dashboard widget cover **7 days**.
+  within **30 days** (incl. expired) and animal lots/batches within **14 days**; weekly expiry
+  email and dashboard widget cover **7 days**.
 - **FEFO**: stock is consumed/allocated **oldest expiry first**; stock layers without an
   expiry sort last.
 
 ---
 
 *Maintained with the app — see [Manuals index & maintenance rules](README.md). Last updated:
-27 December 2026.*
+29 December 2026.*
