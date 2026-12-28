@@ -12,6 +12,11 @@ class CreateLot extends CreateRecord
 
     protected function afterCreate(): void
     {
-        Audit::log('created', $this->record, "Animal lot {$this->record->code} added: {$this->record->animal_count} animal(s), {$this->record->animals_to_cut} to cut.");
+        Audit::log('created', $this->record, "Animal lot {$this->record->code} added: {$this->record->animal_count} animal(s), purpose {$this->record->purposeLabel()}.");
+    }
+
+    protected function getRedirectUrl(): string
+    {
+        return static::getResource()::getUrl('index');
     }
 }

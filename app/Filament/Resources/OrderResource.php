@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Concerns\HasPermissionAccess;
 use App\Filament\Resources\OrderResource\Pages;
+use App\Models\Lot;
 use App\Models\Order;
 use App\Support\CodeGenerator;
 use App\Support\StoreScope;
@@ -95,6 +96,7 @@ class OrderResource extends Resource
                                 ->default(0),
                             Forms\Components\Select::make('lot_id')
                                 ->relationship('lot', 'code')
+                                ->getOptionLabelFromRecordUsing(fn (Lot $record): string => $record->selectLabel())
                                 ->searchable()
                                 ->preload()
                                 ->nullable()

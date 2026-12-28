@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Concerns\HasPermissionAccess;
 use App\Filament\Resources\RecallResource\Pages;
+use App\Models\Lot;
 use App\Models\Recall;
 use App\Support\CodeGenerator;
 use Filament\Forms;
@@ -36,6 +37,7 @@ class RecallResource extends Resource
                 ->unique(ignoreRecord: true),
             Forms\Components\Select::make('lot_id')
                 ->relationship('lot', 'code')
+                ->getOptionLabelFromRecordUsing(fn (Lot $record): string => $record->selectLabel())
                 ->searchable()
                 ->preload()
                 ->nullable()

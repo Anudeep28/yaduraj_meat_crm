@@ -114,12 +114,14 @@
                     <tr>
                         <th>Animal Lot</th>
                         <th>Species</th>
-                        <th>Cuts / parts</th>
+                        <th>Purpose</th>
+                        <th>Cuts / parts (cutting plan)</th>
                         <th class="num">Animals</th>
                         <th class="num">To cut (plan)</th>
                         <th class="num">Cut</th>
                         <th class="num">Dead</th>
                         <th class="num">Live</th>
+                        <th class="num">Planned (kg)</th>
                         <th class="num">Produced (kg)</th>
                         <th class="num">Yield %<x-emsp-info tip="Meat produced ÷ live weight × 100. Shown only when the lot has produced meat." /></th>
                         <th>Status</th>
@@ -132,6 +134,7 @@
                                 <a href="{{ \App\Filament\Resources\LotResource::getUrl('edit', ['record' => $row['id']]) }}" style="color:#7a1e2b;text-decoration:underline">{{ $row['code'] }}</a>
                             </td>
                             <td data-label="Species">{{ $row['species'] }}</td>
+                            <td data-label="Purpose" style="font-size:.76rem">{{ $row['purpose'] }}</td>
                             <td data-label="Cuts / parts" style="font-size:.78rem;max-width:16rem">{{ $row['parts'] }}</td>
                             <td class="num" data-label="Animals">{{ number_format($row['animals']) }}</td>
                             <td class="num" data-label="To cut">{{ number_format($row['to_cut']) }}</td>
@@ -140,11 +143,12 @@
                             <td class="num" data-label="Live">
                                 <span class="emsp-badge {{ $row['live'] > 0 ? 'emsp-badge-success' : 'emsp-badge-neutral' }}">{{ number_format($row['live']) }}</span>
                             </td>
+                            <td class="num" data-label="Planned (kg)">{{ number_format($row['planned'], 3) }}</td>
                             <td class="num" data-label="Produced (kg)">{{ number_format($row['produced'], 3) }}</td>
                             <td class="num" data-label="Yield %">{{ $row['yield'] !== null ? number_format($row['yield'], 1).'%' : '—' }}</td>
                             <td data-label="Status">
                                 <span class="emsp-badge {{ match ($row['status_key']) {
-                                    'in_cutting' => 'emsp-badge-info',
+                                    'live' => 'emsp-badge-success',
                                     'cut' => 'emsp-badge-neutral',
                                     'in_manufacturing' => 'emsp-badge-warning',
                                     'completed' => 'emsp-badge-success',
@@ -155,7 +159,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="11" class="emsp-empty">No animal lots yet — create an Animal Lot to add live animals to the plant.</td>
+                            <td colspan="13" class="emsp-empty">No animal lots yet — create an Animal Lot to add live animals to the plant.</td>
                         </tr>
                     @endforelse
                 </tbody>

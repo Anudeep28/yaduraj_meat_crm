@@ -43,11 +43,11 @@ class CutBatch extends Model
 
     protected static function booted(): void
     {
-        // A recorded cutting moves an "In Cutting" lot to "Cut".
+        // A recorded cutting moves a "Live at Plant" lot to "Cut".
         static::saved(function (CutBatch $batch) {
             $lot = $batch->lot;
 
-            if ($lot && $lot->status === 'in_cutting' && $lot->cutBatches()->exists()) {
+            if ($lot && $lot->status === 'live' && $lot->cutBatches()->exists()) {
                 $lot->update(['status' => 'cut']);
             }
         });

@@ -98,9 +98,15 @@ class DemoDataSeeder extends Seeder
             ['code' => 'LOT-DEMO-01'],
             [
                 'species' => 'pork',
+                'purpose' => 'cutting',
                 'animal_count' => 10,
-                'animals_to_cut' => 5,
-                'cut_parts' => ['leg_piece', 'head', 'loin', 'belly_ribs', 'mince_trim'],
+                'cut_plan' => [
+                    ['part' => 'leg_piece', 'animals' => 5, 'pieces' => 10, 'weight_kg' => 240],
+                    ['part' => 'head', 'animals' => 5, 'pieces' => 5, 'weight_kg' => 25],
+                    ['part' => 'loin', 'animals' => 5, 'pieces' => 5, 'weight_kg' => 110],
+                    ['part' => 'belly_ribs', 'animals' => 5, 'pieces' => 5, 'weight_kg' => 95],
+                    ['part' => 'mince_trim', 'animals' => 5, 'pieces' => null, 'weight_kg' => 130],
+                ],
                 'live_weight_kg' => 900,
                 'slaughter_date' => now()->subDays(4)->toDateString(),
                 'expiry_date' => now()->addDays(4),
@@ -139,11 +145,16 @@ class DemoDataSeeder extends Seeder
             ['code' => 'LOT-DEMO-02'],
             [
                 'species' => 'goat',
+                'purpose' => 'cutting',
                 'animal_count' => 6,
-                'animals_to_cut' => 6,
-                'cut_parts' => ['leg_piece', 'head', 'shoulder', 'loin'],
+                'cut_plan' => [
+                    ['part' => 'leg_piece', 'animals' => 6, 'pieces' => 12, 'weight_kg' => 60],
+                    ['part' => 'head', 'animals' => 6, 'pieces' => 6, 'weight_kg' => 18],
+                    ['part' => 'shoulder', 'animals' => 6, 'pieces' => 12, 'weight_kg' => 36],
+                    ['part' => 'loin', 'animals' => 6, 'pieces' => 6, 'weight_kg' => 42],
+                ],
                 'live_weight_kg' => 210,
-                'status' => 'in_cutting',
+                'status' => 'live',
                 'notes' => 'Demo — live goats awaiting cutting',
             ]
         );

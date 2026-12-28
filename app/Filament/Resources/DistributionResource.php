@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Filament\Concerns\HasPermissionAccess;
 use App\Filament\Resources\DistributionResource\Pages;
 use App\Models\Distribution;
+use App\Models\Lot;
 use App\Models\Store;
 use App\Support\CodeGenerator;
 use Filament\Forms;
@@ -99,6 +100,7 @@ class DistributionResource extends Resource
                                 ->required(),
                             Forms\Components\Select::make('lot_id')
                                 ->relationship('lot', 'code')
+                                ->getOptionLabelFromRecordUsing(fn (Lot $record): string => $record->selectLabel())
                                 ->searchable()
                                 ->preload()
                                 ->nullable()

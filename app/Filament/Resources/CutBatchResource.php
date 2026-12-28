@@ -70,12 +70,13 @@ class CutBatchResource extends Resource
                 ->maxLength(32)
                 ->unique(ignoreRecord: true),
             Forms\Components\Select::make('lot_id')
-                ->relationship('lot', 'code')
                 ->label('Animal Lot')
+                ->options(fn (?CutBatch $record): array => Lot::selectionOptions($record?->lot_id, (int) ($record?->animals_cut ?? 0)))
                 ->searchable()
-                ->preload()
                 ->required()
-                ->live(),
+                ->live()
+                ->default(fn () => request()->integer('lot_id') ?: null)
+                ->rule('exists:lots,id'),
             Forms\Components\TextInput::make('animals_cut')
                 ->label('Animals cut')
                 ->numeric()
@@ -83,15 +84,23 @@ class CutBatchResource extends Resource
                 ->minValue(1)
                 ->rule('integer')
                 ->required()
+                ->default(1)
                 ->maxValue(fn (Forms\Get $get, ?CutBatch $record) => self::availableAnimals($get('lot_id'), $record))
                 ->helperText(function (Forms\Get $get, ?CutBatch $record): string {
                     $available = self::availableAnimals($get('lot_id'), $record);
 
                     if ($available === null) {
-                        return 'Choose an Animal Lot to see how many animals are available to cut.';
+                        return 'Choose an Animal Lot to see how many animals are available to cut. The lot label shows the species and live count.';
                     }
 
-                    return $available.' animal(s) available to cut in this lot. Recording a cut reduces the plant\'s live animal stock.';
+                    $lot = Lot::query()->withAnimalStock()->find($get('lot_id'));
+                    $text = $available.' animal(s) available to cut in this lot.';
+
+                    if ($lot && $lot->cutPlanRows() !== []) {
+                        $text .= ' Cutting plan: '.$lot->cutPlanSummary(false).' (planned '.number_format($lot->plannedKg(), 3).' kg; '.$lot->animals_to_cut.' animals to cut).';
+                    }
+
+                    return $text.' Recording a cut reduces the plant\'s live animal stock.';
                 }),
             Forms\Components\Select::make('cut_type')
                 ->label('Cut / part produced')
@@ -116,6 +125,10 @@ class CutBatchResource extends Resource
             ->columns([
                 Tables\Columns\TextColumn::make('code')->searchable()->sortable(),
                 Tables\Columns\TextColumn::make('lot.code')->searchable()->sortable()->label('Animal Lot'),
+                Tables\Columns\TextColumn::make('lot.species')
+                    ->label('Species')
+                    ->formatStateUsing(fn (?string $state): string => Lot::SPECIES[$state] ?? ucfirst((string) $state))
+                    ->toggleable(),
                 Tables\Columns\TextColumn::make('cut_type')
                     ->label('Cut / part')
                     ->formatStateUsing(fn (?string $state): string => CutBatch::CUT_TYPES[$state] ?? ucfirst((string) $state))

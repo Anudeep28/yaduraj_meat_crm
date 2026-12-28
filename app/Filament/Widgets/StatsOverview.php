@@ -42,7 +42,7 @@ class StatsOverview extends BaseWidget
         $animalLots = Lot::query()->withAnimalStock()->get();
         $liveAnimals = (int) $animalLots->sum(fn (Lot $lot) => $lot->remainingAnimals());
         $animalsToCut = (int) $animalLots->sum('animals_to_cut');
-        $activeAnimalLots = $animalLots->whereIn('status', ['in_cutting', 'cut', 'in_manufacturing'])->count();
+        $activeAnimalLots = $animalLots->whereIn('status', ['live', 'cut', 'in_manufacturing'])->count();
 
         return [
             Stat::make('Month target', $monthTarget > 0 ? '₹'.number_format($monthSales, 0).' / ₹'.number_format($monthTarget, 0) : 'No target set')

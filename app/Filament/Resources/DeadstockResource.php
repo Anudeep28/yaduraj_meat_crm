@@ -68,21 +68,23 @@ class DeadstockResource extends Resource
                 ->maxLength(32)
                 ->unique(ignoreRecord: true),
             Forms\Components\Select::make('lot_id')
-                ->relationship('lot', 'code')
                 ->label('Animal Lot')
+                ->options(fn (?Deadstock $record): array => Lot::selectionOptions($record?->lot_id, (int) ($record?->animal_count ?? 0)))
                 ->searchable()
-                ->preload()
                 ->required()
                 ->live()
                 ->default(fn () => request()->integer('lot_id') ?: null)
+                ->rule('exists:lots,id')
                 ->helperText(function (Forms\Get $get, ?Deadstock $record): string {
                     $available = self::availableAnimals($get('lot_id'), $record);
 
                     if ($available === null) {
-                        return 'Choose the animal lot the animals belonged to.';
+                        return 'Choose the animal lot the animals belonged to — each option shows the code, species and live count.';
                     }
 
-                    return $available.' live animal(s) in this lot can be recorded as deadstock.';
+                    $lot = Lot::query()->withAnimalStock()->find($get('lot_id'));
+
+                    return ($lot ? $lot->selectLabel().' — ' : '').$available.' live animal(s) can be recorded as deadstock.';
                 }),
             Forms\Components\TextInput::make('animal_count')
                 ->label('Animals died')

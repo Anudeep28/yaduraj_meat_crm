@@ -24,7 +24,7 @@ products are then manufactured, shipped and sold. Built with **Laravel + Filamen
 | Module | What it does |
 | --- | --- |
 | **Core traceability** | Own livestock at the plant → **Animal Lots** → **cutting** → **manufacturing** → **distribution** to shops → **sales**, with full forward/backward trace from any code (animal lot, cut batch, manufacturing batch, order, or SKU). |
-| **Animal lots & cutting yield** | *Livestock → Animal Lots*: record species, **number of animals**, **animals to be cut**, planned **cuts/parts** (leg piece, head, shoulder, loin / rack, belly / ribs, neck, trotters, offal, mince / trim…) and optional live weight. *Cut Batches* record **animals cut**, cut/part produced and **kg produced**; the lot shows produced kg, live animals remaining and **yield %**. |
+| **Animal lots, purpose & cutting plan** | *Livestock → Animal Lots*: add live animals to the plant with species, **Purpose** (For cutting / For breeding / For rearing / Other), **number of animals added**, optional live weight, and — for cutting lots — a **cutting plan**: one row per part (leg piece, head, shoulder, loin / rack, belly / ribs, trotters, offal, mince / trim…) with **animals used**, **pieces** and **weight (kg)**. **Animals to be cut** and **planned meat (kg)** calculate automatically. *Cut Batches* record the actual cutting (animals cut, cut/part, kg produced); lots show produced kg, live animals and **yield %**. |
 | **Plant animal stock** | *Livestock → Animal Stock* + the dashboard **Live animals** stat: animals on hand (received − cut − deadstock), still-to-cut, animals cut, deadstock, meat produced and yield — by species and by animal lot. Updates instantly as animal lots, cut batches and deadstock are recorded. |
 | **Deadstock** | *Livestock → Deadstock*: record animals that died at the plant before cutting (number, approximate weight, reason — illness, accident, natural, heat stress, other — notes). Deadstock reduces the lot's live animal count. |
 | **Own-supply model** | The company is its own supplier — there is no supplier master. Animals come from the company's own livestock at its plant, and distributions always ship **from the company plant**. |
@@ -69,8 +69,9 @@ products are then manufactured, shipped and sold. Built with **Laravel + Filamen
 
 ```
 Own livestock at the company plant → Animal Lot → Cut batch → Manufacturing batch → Product stock
-   (number of animals, to cut,          (animals cut,          (product qty, adds        (plant / shop)
-    cuts/parts, live weight)             cut/part, kg produced)  product stock)
+   (purpose: cutting / breeding;         (animals cut,          (product qty, adds        (plant / shop)
+    number of animals; cutting plan:       cut/part, kg produced)  product stock)
+    part · animals used · pieces · kg)
                                          │
         Deadstock (animal died before cutting) reduces live animals
                                          │
@@ -80,9 +81,13 @@ Own livestock at the company plant → Animal Lot → Cut batch → Manufacturin
 ```
 
 - **Live animals at plant** = animals received − animals cut − deadstock (per animal lot and overall).
+- **Purpose** — *For cutting (meat)* lots get a cutting plan; *For breeding*, *For rearing / fattening* and *Other* lots stay live and have 0 to cut.
+- **Cutting plan** — one row per part: cut/part, **animals used**, **pieces / qty**, **weight (kg)**. **Animals to be cut** = the highest "Animals used" across rows; **planned meat (kg)** = sum of row weights. Example: 2 pigs → Leg piece: 2 animals, 4 pcs, 12 kg; Head: 2 animals, 2 pcs, 3 kg → animals to cut 2, planned 15 kg.
+- **Start cutting** from the lot row (**Record cutting**) or *Livestock → Cut Batches → New*; only lots with live animals are offered. A recorded cutting moves the lot to **Cut** automatically.
 - **Meat produced (kg)** = sum of Cut Batch quantities; **yield %** = produced kg ÷ live weight kg × 100.
-- **Lot statuses**: In Cutting (default), Cut, In Manufacturing, Completed, Recalled (no "Received").
-- **Deadstock** is recorded under *Livestock → Deadstock* or from the **Record deadstock** row action on an animal lot.
+- **Lot statuses**: Live at Plant (default), Cut, In Manufacturing, Completed, Recalled (no "Received" / "In Cutting").
+- **Deadstock** is recorded under *Livestock → Deadstock* or from the **Record deadstock** row action on an animal lot. Lot dropdowns show **code · species · live count** (e.g. `LOT-DEMO-01 · Pork (pig) · 4 live`), so it is clear which species you are recording.
+- **Animal lot dropdowns** — cutting and deadstock only list lots with live animals; every lot dropdown shows species + live count.
 
 ---
 
@@ -220,8 +225,8 @@ Role-based guides live in [`docs/manuals/`](docs/manuals/README.md):
 ## Usage walkthrough
 
 1. **Master data** — create Stores (your shops), Customers and Products. There is **no supplier master** — the company is its own supplier.
-2. **Animal lot (intake)** — *Livestock → Animal Lots → New animal lot*: species, **number of animals**, **animals to be cut**, **cuts / parts to prepare** (leg piece, head, shoulder, loin / rack, belly / ribs…), optional **live weight (kg)**, dates and status. Saving adds the animals to the plant's live animal stock.
-3. **Cutting** — *Livestock → Cut Batches → New cut batch*: choose the animal lot, enter **animals cut** (cannot exceed the animals available), **cut / part produced**, **quantity produced (kg)**, cut date and expiry. This reduces live animals, adds to the lot's produced kg, and moves an In Cutting lot to Cut.
+2. **Animal lot (intake)** — *Livestock → Animal Lots → New animal lot*: species, **Purpose** (For cutting / For breeding / For rearing / Other), **number of animals added**, optional **live weight (kg)**, dates and status (starts **Live at Plant**). For cutting lots, add **cutting-plan rows**: cut/part, animals used, pieces and total weight kg — e.g. Leg piece: 2 animals, 4 pcs, 12 kg; Head: 2 animals, 2 pcs, 3 kg. **Animals to be cut** and **planned meat** are calculated from the rows. Saving adds the animals to the plant's live animal stock.
+3. **Cutting** — use **Record cutting** on the animal lot row (pre-fills the lot; it shows the cutting plan and live count) or *Livestock → Cut Batches → New cut batch*: choose the animal lot (only lots with live animals; labels show species + live count), enter **animals cut** (cannot exceed the animals available), **cut / part produced**, **quantity produced (kg)**, cut date and expiry. This reduces live animals, adds to the lot's produced kg, and moves a Live at Plant lot to Cut.
 4. **Deadstock** — if an animal dies before cutting: *Livestock → Deadstock → Record deadstock* (or the **Record deadstock** row action on the animal lot): number of animals, optional weight, reason (illness, accident, natural, heat stress, other), date. This reduces the lot's live animal count.
 5. **Plant animal stock** — *Livestock → Animal Stock* (and the dashboard **Live animals** stat) shows live animals at the plant, still to cut, animals cut, deadstock, meat produced and yield — by species and by animal lot.
 6. **Manufacturing** — create **Manufacturing Batches** (selecting source cut batches). Creating a batch adds its quantity to plant stock and auto-calculates **expiry** from the product's shelf life (editable).
