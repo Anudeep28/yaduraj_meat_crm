@@ -377,8 +377,8 @@
     .fi-sidebar-group-label {
         color: #9c7f60 !important;
         font-size: .62rem !important;
-        font-weight: 800 !important;
-        letter-spacing: .16em !important;
+        font-weight: 600 !important;
+        letter-spacing: .11em !important;
         text-transform: uppercase;
         opacity: 1 !important;
     }
@@ -395,7 +395,7 @@
 
     .fi-sidebar-item-label {
         color: #4c382e;
-        font-weight: 600;
+        font-weight: 500 !important;
     }
 
     .fi-sidebar-item-button svg {
@@ -414,7 +414,7 @@
 
     .fi-sidebar-item-active .fi-sidebar-item-label {
         color: var(--emsp-wine-700) !important;
-        font-weight: 800 !important;
+        font-weight: 600 !important;
     }
 
     .fi-sidebar-item-active .fi-sidebar-item-button svg {
@@ -456,9 +456,9 @@
     /* Page headers & breadcrumbs */
     .fi-header-heading {
         font-family: var(--emsp-font-display) !important;
-        font-weight: 600 !important;
+        font-weight: 500 !important;
         font-size: clamp(1.95rem, 2.3vw, 2.5rem) !important;
-        letter-spacing: -.025em !important;
+        letter-spacing: -.015em !important;
         line-height: 1.06 !important;
         color: var(--emsp-ink) !important;
     }
@@ -475,14 +475,14 @@
 
     .fi-breadcrumbs {
         font-size: .66rem !important;
-        font-weight: 700;
-        letter-spacing: .1em;
-        text-transform: uppercase;
+        font-weight: 500;
+        letter-spacing: .03em;
+        text-transform: none;
     }
 
     .fi-breadcrumbs-item-label {
         font-size: .66rem !important;
-        font-weight: 700 !important;
+        font-weight: 500 !important;
         color: #9b816d !important;
     }
 
@@ -512,7 +512,7 @@
     .fi-section-header-heading,
     .fi-modal-heading {
         font-family: var(--emsp-font-display) !important;
-        font-weight: 600 !important;
+        font-weight: 500 !important;
         letter-spacing: -.015em;
         font-size: 1.22rem !important;
         color: var(--emsp-ink) !important;
@@ -563,17 +563,17 @@
 
     .fi-wi-stats-overview-stat-label {
         text-transform: uppercase;
-        letter-spacing: .09em;
+        letter-spacing: .05em;
         font-size: .65rem !important;
-        font-weight: 800 !important;
+        font-weight: 600 !important;
         color: #8f7258 !important;
     }
 
     .fi-wi-stats-overview-stat-value {
         font-family: var(--emsp-font-sans) !important;
-        font-size: 2.05rem !important;
-        font-weight: 800 !important;
-        letter-spacing: -.03em;
+        font-size: 1.9rem !important;
+        font-weight: 600 !important;
+        letter-spacing: -.02em;
         line-height: 1.12 !important;
         color: var(--emsp-ink) !important;
         font-variant-numeric: tabular-nums;
@@ -587,7 +587,7 @@
     /* Buttons */
     .fi-btn {
         border-radius: .7rem !important;
-        font-weight: 700 !important;
+        font-weight: 600 !important;
         letter-spacing: .01em;
         transition: transform .15s ease, box-shadow .18s ease, filter .15s ease, background-color .15s ease;
     }
@@ -631,7 +631,7 @@
     }
 
     .fi-fo-field-wrp-label {
-        font-weight: 700 !important;
+        font-weight: 600 !important;
         color: #5b4437;
         letter-spacing: .005em;
     }
@@ -645,8 +645,8 @@
         background: #fbf5e9 !important;
         color: #7f654e !important;
         font-size: .65rem !important;
-        font-weight: 800 !important;
-        letter-spacing: .09em;
+        font-weight: 600 !important;
+        letter-spacing: .05em;
         text-transform: uppercase;
         padding-top: .78rem !important;
         padding-bottom: .78rem !important;
@@ -668,7 +668,7 @@
 
     .fi-badge {
         border-radius: 9999px !important;
-        font-weight: 700 !important;
+        font-weight: 600 !important;
         letter-spacing: .01em;
     }
 
@@ -753,8 +753,8 @@
         body:has(.emsp-auth-showcase) .fi-simple-header-heading {
             font-family: var(--emsp-font-display);
             font-size: 2.35rem;
-            font-weight: 600;
-            letter-spacing: -.03em;
+            font-weight: 500;
+            letter-spacing: -.02em;
             color: var(--emsp-ink);
         }
 
@@ -825,7 +825,7 @@
         .emsp-auth-word {
             font-family: var(--emsp-font-display);
             font-size: 1.35rem;
-            font-weight: 600;
+            font-weight: 500;
             letter-spacing: -.01em;
             color: #fff7ea;
         }
@@ -833,8 +833,8 @@
         .emsp-auth-smallcaps {
             margin-top: .15rem;
             font-size: .62rem;
-            font-weight: 800;
-            letter-spacing: .19em;
+            font-weight: 600;
+            letter-spacing: .13em;
             text-transform: uppercase;
             color: #d7ac64;
         }
@@ -848,8 +848,8 @@
         .emsp-auth-kicker {
             margin-bottom: 1rem;
             font-size: .65rem;
-            font-weight: 800;
-            letter-spacing: .22em;
+            font-weight: 600;
+            letter-spacing: .16em;
             text-transform: uppercase;
             color: #d7ac64;
         }
@@ -858,9 +858,9 @@
             margin: 0;
             font-family: var(--emsp-font-display);
             font-size: clamp(2.5rem, 3.5vw, 3.3rem);
-            font-weight: 600;
+            font-weight: 500;
             line-height: 1.03;
-            letter-spacing: -.03em;
+            letter-spacing: -.02em;
             color: #fff6e8;
         }
 
@@ -908,8 +908,8 @@
             position: relative;
             z-index: 1;
             font-size: .64rem;
-            font-weight: 700;
-            letter-spacing: .16em;
+            font-weight: 500;
+            letter-spacing: .12em;
             text-transform: uppercase;
             color: rgba(255, 244, 226, .5);
         }
