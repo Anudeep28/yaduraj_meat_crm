@@ -104,7 +104,7 @@
 
     /* ============================================================
        Premium page-surface refinements (Animal Stock, reports, etc.)
-       Matches the Filament panel theme: Fraunces / Manrope, wine & brass.
+       Matches the Filament panel theme: Instrument Serif / Instrument Sans, wine & brass.
        ============================================================ */
     .emsp-hero {
         border-radius: 1.15rem;
@@ -114,7 +114,7 @@
         border: 1px solid rgba(230, 196, 132, .18);
         box-shadow: 0 26px 46px -28px rgba(61, 13, 22, .65);
     }
-    .emsp-hero-title { font-family: var(--emsp-font-display); font-size: 1.65rem; font-weight: 500; letter-spacing: -.015em; }
+    .emsp-hero-title { font-family: var(--emsp-font-display); font-size: 1.65rem; font-weight: 400; letter-spacing: -.01em; }
     .emsp-hero-eyebrow { letter-spacing: .16em; color: #e2bd7d; }
     .emsp-card {
         border-radius: 1rem;
@@ -122,7 +122,8 @@
         background: rgba(255, 253, 248, .93);
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 20px 48px -36px rgba(61, 13, 22, .5);
     }
-    .emsp-card div[style*="font-weight:700"] { font-family: var(--emsp-font-display); font-size: 1.15rem; font-weight: 500 !important; }
+    .emsp-card div[style*="font-weight:700"] { font-family: var(--emsp-font-sans); font-size: 1.05rem; font-weight: 600 !important; letter-spacing: -.01em; }
+    .emsp-field label { text-transform: none; letter-spacing: 0; font-weight: 600; font-size: .8rem; }
     .emsp-kpi {
         border-radius: 1rem;
         padding: 1rem 1.1rem 1rem 1.2rem;
@@ -142,12 +143,12 @@
         background: linear-gradient(180deg, var(--emsp-wine-700), var(--emsp-brass-500));
         opacity: .85;
     }
-    .emsp-kpi-label { font-size: .63rem; letter-spacing: .05em; font-weight: 600; color: #8f7258; }
-    .emsp-kpi-value { font-family: var(--emsp-font-display); font-size: 1.5rem; font-weight: 500; letter-spacing: -.015em; color: var(--emsp-ink); }
+    .emsp-kpi-label { font-size: .72rem; letter-spacing: 0; font-weight: 500; color: #806a59; text-transform: none; }
+    .emsp-kpi-value { font-family: var(--emsp-font-display); font-size: 1.55rem; font-weight: 400; letter-spacing: -.005em; color: var(--emsp-ink); }
     .emsp-kpi-sub { color: #8b7666; }
     .emsp-dot { box-shadow: 0 0 0 3px rgba(166, 134, 94, .12); }
-    .emsp-section-title { font-family: var(--emsp-font-display); font-size: 1.08rem; font-weight: 500; letter-spacing: -.01em; }
-    .emsp-table th { background: #fbf5e9; color: #7f654e; font-size: .65rem; letter-spacing: .05em; font-weight: 600; }
+    .emsp-section-title { font-family: var(--emsp-font-sans); font-size: 1rem; font-weight: 600; letter-spacing: -.01em; }
+    .emsp-table th { background: #fbf5e9; color: #7f654e; font-size: .72rem; letter-spacing: 0; font-weight: 600; text-transform: none; }
     .emsp-table td { padding-top: .8rem; padding-bottom: .8rem; }
     .emsp-table tbody tr:hover { background-color: #fdf8f0; }
     .emsp-btn {

@@ -296,24 +296,41 @@
     }
 
     /* ============================================================
-       Premium refinement — Fraunces display serif + Manrope sans
-       Deep burgundy, warm brass, paper-cream. Layered on the base.
+       Refined type system — Instrument Serif (display, one weight)
+       + Instrument Sans (UI text, variable). Deep burgundy, warm brass,
+       paper-cream. Layered on the base theme.
        ============================================================ */
 
     @font-face {
-        font-family: 'Fraunces';
+        font-family: 'Instrument Serif';
         font-style: normal;
-        font-weight: 500 700;
+        font-weight: 400;
         font-display: swap;
-        src: url('/fonts/fraunces-latin.woff2') format('woff2');
+        src: url('/fonts/instrument-serif-latin.woff2') format('woff2');
     }
 
     @font-face {
-        font-family: 'Manrope';
-        font-style: normal;
-        font-weight: 400 800;
+        font-family: 'Instrument Serif';
+        font-style: italic;
+        font-weight: 400;
         font-display: swap;
-        src: url('/fonts/manrope-latin.woff2') format('woff2');
+        src: url('/fonts/instrument-serif-italic-latin.woff2') format('woff2');
+    }
+
+    @font-face {
+        font-family: 'Instrument Sans';
+        font-style: normal;
+        font-weight: 400 700;
+        font-display: swap;
+        src: url('/fonts/instrument-sans-latin.woff2') format('woff2');
+    }
+
+    @font-face {
+        font-family: 'Instrument Sans';
+        font-style: italic;
+        font-weight: 400 700;
+        font-display: swap;
+        src: url('/fonts/instrument-sans-italic-latin.woff2') format('woff2');
     }
 
     :root {
@@ -328,8 +345,8 @@
         --emsp-line: rgba(166, 134, 94, .30);
         --emsp-ink: #2c1b1d;
         --emsp-ink-soft: #8b7566;
-        --emsp-font-display: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
-        --emsp-font-sans: 'Manrope', 'Inter', ui-sans-serif, system-ui, sans-serif;
+        --emsp-font-display: 'Instrument Serif', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+        --emsp-font-sans: 'Instrument Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
     }
 
     body.fi-body {
@@ -456,10 +473,10 @@
     /* Page headers & breadcrumbs */
     .fi-header-heading {
         font-family: var(--emsp-font-display) !important;
-        font-weight: 500 !important;
-        font-size: clamp(1.95rem, 2.3vw, 2.5rem) !important;
-        letter-spacing: -.015em !important;
-        line-height: 1.06 !important;
+        font-weight: 400 !important;
+        font-size: clamp(2.05rem, 2.4vw, 2.55rem) !important;
+        letter-spacing: -.01em !important;
+        line-height: 1.05 !important;
         color: var(--emsp-ink) !important;
     }
 
@@ -511,10 +528,10 @@
 
     .fi-section-header-heading,
     .fi-modal-heading {
-        font-family: var(--emsp-font-display) !important;
-        font-weight: 500 !important;
-        letter-spacing: -.015em;
-        font-size: 1.22rem !important;
+        font-family: var(--emsp-font-sans) !important;
+        font-weight: 600 !important;
+        letter-spacing: -.01em;
+        font-size: 1.05rem !important;
         color: var(--emsp-ink) !important;
     }
 
@@ -562,11 +579,11 @@
     }
 
     .fi-wi-stats-overview-stat-label {
-        text-transform: uppercase;
-        letter-spacing: .05em;
-        font-size: .65rem !important;
-        font-weight: 600 !important;
-        color: #8f7258 !important;
+        text-transform: none;
+        letter-spacing: 0;
+        font-size: .75rem !important;
+        font-weight: 500 !important;
+        color: #806a59 !important;
     }
 
     .fi-wi-stats-overview-stat-value {
@@ -631,7 +648,7 @@
     }
 
     .fi-fo-field-wrp-label {
-        font-weight: 600 !important;
+        font-weight: 550 !important;
         color: #5b4437;
         letter-spacing: .005em;
     }
@@ -644,10 +661,10 @@
     .fi-ta-header-cell {
         background: #fbf5e9 !important;
         color: #7f654e !important;
-        font-size: .65rem !important;
+        font-size: .72rem !important;
         font-weight: 600 !important;
-        letter-spacing: .05em;
-        text-transform: uppercase;
+        letter-spacing: 0;
+        text-transform: none;
         padding-top: .78rem !important;
         padding-bottom: .78rem !important;
         border-bottom: 1px solid rgba(166, 134, 94, .25) !important;
@@ -668,7 +685,7 @@
 
     .fi-badge {
         border-radius: 9999px !important;
-        font-weight: 600 !important;
+        font-weight: 550 !important;
         letter-spacing: .01em;
     }
 
@@ -753,8 +770,8 @@
         body:has(.emsp-auth-showcase) .fi-simple-header-heading {
             font-family: var(--emsp-font-display);
             font-size: 2.35rem;
-            font-weight: 500;
-            letter-spacing: -.02em;
+            font-weight: 400;
+            letter-spacing: -.01em;
             color: var(--emsp-ink);
         }
 
@@ -825,7 +842,7 @@
         .emsp-auth-word {
             font-family: var(--emsp-font-display);
             font-size: 1.35rem;
-            font-weight: 500;
+            font-weight: 400;
             letter-spacing: -.01em;
             color: #fff7ea;
         }
@@ -857,10 +874,10 @@
         .emsp-auth-title {
             margin: 0;
             font-family: var(--emsp-font-display);
-            font-size: clamp(2.5rem, 3.5vw, 3.3rem);
-            font-weight: 500;
-            line-height: 1.03;
-            letter-spacing: -.02em;
+            font-size: clamp(2.6rem, 3.6vw, 3.4rem);
+            font-weight: 400;
+            line-height: 1.04;
+            letter-spacing: -.01em;
             color: #fff6e8;
         }
 
