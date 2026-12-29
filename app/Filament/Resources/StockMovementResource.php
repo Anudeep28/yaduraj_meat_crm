@@ -48,7 +48,7 @@ class StockMovementResource extends Resource
                     'adjust' => 'warning',
                     default => 'gray',
                 }),
-                Tables\Columns\TextColumn::make('quantity')->numeric(3)->sortable(),
+                Tables\Columns\TextColumn::make('quantity')->numeric(3)->sortable()->alignEnd(),
                 Tables\Columns\TextColumn::make('unit'),
                 Tables\Columns\TextColumn::make('expiry_date')->date()->label('Expiry')->sortable()->toggleable(),
                 Tables\Columns\TextColumn::make('lot.code')->placeholder('—')->label('Animal lot'),

@@ -139,8 +139,8 @@ class DistributionResource extends Resource
                     ->toggleable(),
                 Tables\Columns\TextColumn::make('toStore.name')->searchable()->label('To store'),
                 Tables\Columns\TextColumn::make('vehicle_number')->toggleable(),
-                Tables\Columns\TextColumn::make('temperature_c')->label('Temp (°C)')->toggleable(),
-                Tables\Columns\TextColumn::make('items_count')->counts('items')->label('Items'),
+                Tables\Columns\TextColumn::make('temperature_c')->label('Temp (°C)')->toggleable()->alignEnd(),
+                Tables\Columns\TextColumn::make('items_count')->counts('items')->label('Items')->alignEnd(),
                 Tables\Columns\TextColumn::make('status')
                     ->formatStateUsing(fn (?string $state): string => Distribution::STATUSES[$state] ?? ucfirst((string) $state))
                     ->badge()

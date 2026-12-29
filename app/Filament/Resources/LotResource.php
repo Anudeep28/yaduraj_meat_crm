@@ -116,39 +116,45 @@ class LotResource extends Resource
                         default => 'gray',
                     })
                     ->toggleable(),
-                Tables\Columns\TextColumn::make('animal_count')->label('Animals')->sortable(),
+                Tables\Columns\TextColumn::make('animal_count')->label('Animals')->sortable()->alignEnd(),
                 Tables\Columns\TextColumn::make('to_cut')
                     ->label('To cut')
                     ->getStateUsing(fn (Lot $record): int => $record->toCut())
+                    ->alignEnd()
                     ->toggleable(),
                 Tables\Columns\TextColumn::make('animals_cut')
                     ->label('Cut')
                     ->getStateUsing(fn (Lot $record): int => $record->animalsCut())
+                    ->alignEnd()
                     ->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('dead_animals')
                     ->label('Dead (deadstock)')
                     ->getStateUsing(fn (Lot $record): int => $record->deadAnimals())
+                    ->alignEnd()
                     ->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('remaining_animals')
                     ->label('Live animals')
                     ->getStateUsing(fn (Lot $record): int => $record->remainingAnimals())
                     ->badge()
-                    ->color(fn ($state): string => $state > 0 ? 'success' : 'gray'),
+                    ->color(fn ($state): string => $state > 0 ? 'success' : 'gray')
+                    ->alignEnd(),
                 Tables\Columns\TextColumn::make('produced_kg')
                     ->label('Produced (kg)')
                     ->getStateUsing(fn (Lot $record): float => $record->producedKg())
-                    ->numeric(3),
+                    ->numeric(3)
+                    ->alignEnd(),
                 Tables\Columns\TextColumn::make('yield')
                     ->label('Yield %')
                     ->getStateUsing(fn (Lot $record): ?float => $record->yieldPercent())
                     ->formatStateUsing(fn ($state): string => $state === null ? '—' : number_format((float) $state, 1).'%')
+                    ->alignEnd()
                     ->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('cuts')
                     ->label('Cuts / parts')
                     ->getStateUsing(fn (Lot $record): string => implode(', ', $record->cutPartLabels()) ?: '—')
                     ->wrap()
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('live_weight_kg')->label('Live wt (kg)')->numeric(3)->toggleable(isToggledHiddenByDefault: true),
+                Tables\Columns\TextColumn::make('live_weight_kg')->label('Live wt (kg)')->numeric(3)->toggleable(isToggledHiddenByDefault: true)->alignEnd(),
                 Tables\Columns\TextColumn::make('state')
                     ->label('State')
                     ->getStateUsing(fn (Lot $record): string => $record->stateLabel())

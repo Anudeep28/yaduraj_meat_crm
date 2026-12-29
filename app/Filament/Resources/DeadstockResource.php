@@ -120,8 +120,8 @@ class DeadstockResource extends Resource
                     ->label('Species')
                     ->formatStateUsing(fn (?string $state): string => Lot::SPECIES[$state] ?? ucfirst((string) $state))
                     ->toggleable(),
-                Tables\Columns\TextColumn::make('animal_count')->label('Animals')->sortable(),
-                Tables\Columns\TextColumn::make('weight_kg')->label('Weight (kg)')->numeric(3)->toggleable(),
+                Tables\Columns\TextColumn::make('animal_count')->label('Animals')->sortable()->alignEnd(),
+                Tables\Columns\TextColumn::make('weight_kg')->label('Weight (kg)')->numeric(3)->toggleable()->alignEnd(),
                 Tables\Columns\TextColumn::make('reason')
                     ->formatStateUsing(fn (?string $state): string => Deadstock::REASONS[$state] ?? ucfirst((string) $state))
                     ->badge()

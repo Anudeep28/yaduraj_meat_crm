@@ -77,7 +77,7 @@ class RestockRequestResource extends Resource
         }
 
         $columns[] = Tables\Columns\TextColumn::make('product.name')->searchable();
-        $columns[] = Tables\Columns\TextColumn::make('quantity_kg')->label('Qty (kg)')->numeric(3);
+        $columns[] = Tables\Columns\TextColumn::make('quantity_kg')->label('Qty (kg)')->numeric(3)->alignEnd();
         $columns[] = Tables\Columns\TextColumn::make('status')
             ->badge()
             ->formatStateUsing(fn ($state) => RestockRequest::STATUSES[$state] ?? $state)

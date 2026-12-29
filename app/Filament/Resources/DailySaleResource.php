@@ -175,9 +175,9 @@ class DailySaleResource extends Resource
             ->badge()
             ->color('gray')
             ->toggleable();
-        $columns[] = Tables\Columns\TextColumn::make('quantity_kg')->label('Qty (kg)')->numeric(3)->sortable();
-        $columns[] = Tables\Columns\TextColumn::make('rate_per_kg')->label('Rate (₹/kg)')->money(config('app.currency', 'INR'))->sortable();
-        $columns[] = Tables\Columns\TextColumn::make('amount')->label('Amount')->money(config('app.currency', 'INR'))->sortable();
+        $columns[] = Tables\Columns\TextColumn::make('quantity_kg')->label('Qty (kg)')->numeric(3)->sortable()->alignEnd();
+        $columns[] = Tables\Columns\TextColumn::make('rate_per_kg')->label('Rate (₹/kg)')->money(config('app.currency', 'INR'))->sortable()->alignEnd();
+        $columns[] = Tables\Columns\TextColumn::make('amount')->label('Amount')->money(config('app.currency', 'INR'))->sortable()->alignEnd();
         $columns[] = Tables\Columns\TextColumn::make('payment_mode')->badge()->toggleable();
         $columns[] = Tables\Columns\TextColumn::make('creator.name')->label('Recorded by')->toggleable();
 

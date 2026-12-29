@@ -71,11 +71,11 @@ class ManufacturingBatchResource extends Resource
             ->columns([
                 Tables\Columns\TextColumn::make('code')->searchable()->sortable(),
                 Tables\Columns\TextColumn::make('product.name')->searchable()->sortable()->label('Product'),
-                Tables\Columns\TextColumn::make('quantity')->numeric(3)->sortable(),
+                Tables\Columns\TextColumn::make('quantity')->numeric(3)->sortable()->alignEnd(),
                 Tables\Columns\TextColumn::make('unit')->toggleable(),
                 Tables\Columns\TextColumn::make('produced_at')->dateTime()->sortable()->toggleable(),
                 Tables\Columns\TextColumn::make('expiry_date')->date()->toggleable(),
-                Tables\Columns\TextColumn::make('cutBatches_count')->counts('cutBatches')->label('Cuts'),
+                Tables\Columns\TextColumn::make('cutBatches_count')->counts('cutBatches')->label('Cuts')->alignEnd(),
             ])
             ->actions([
                 Tables\Actions\Action::make('trace')

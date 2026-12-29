@@ -54,7 +54,7 @@ class TemperatureLogResource extends Resource
                 Tables\Columns\TextColumn::make('logged_at')->dateTime()->sortable(),
                 Tables\Columns\TextColumn::make('location')->badge(),
                 Tables\Columns\TextColumn::make('temperature_c')->label('Temp (°C)')->sortable()
-                    ->color(fn (float $state): string => $state > 7 ? 'danger' : ($state < -1 ? 'warning' : 'success')),
+                    ->color(fn (float $state): string => $state > 7 ? 'danger' : ($state < -1 ? 'warning' : 'success'))->alignEnd(),
                 Tables\Columns\TextColumn::make('recorder.name')->label('Recorded by')->toggleable(),
                 Tables\Columns\TextColumn::make('notes')->limit(40)->toggleable(),
             ])

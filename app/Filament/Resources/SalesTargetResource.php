@@ -80,7 +80,8 @@ class SalesTargetResource extends Resource
         $columns[] = Tables\Columns\TextColumn::make('target_amount')
             ->label('Target (₹)')
             ->formatStateUsing(fn ($state) => '₹'.number_format((float) $state, 2))
-            ->sortable();
+            ->sortable()
+            ->alignEnd();
 
         return $table
             ->columns($columns)

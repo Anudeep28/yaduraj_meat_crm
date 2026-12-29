@@ -28,16 +28,16 @@
                     <div style="flex:1;min-width:0">
                         <div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap">
                             <div style="font-weight:700;color:#2a1a1b;font-size:.92rem">{{ $note['title'] }}</div>
-                            <div class="emsp-muted" style="font-size:.72rem;white-space:nowrap" title="{{ $note['created_full'] }}">{{ $note['created_at'] }}</div>
+                            <div class="emsp-muted" style="font-size:.75rem;white-space:nowrap" title="{{ $note['created_full'] }}">{{ $note['created_at'] }}</div>
                         </div>
                         @if ($note['body'])
                             <div style="font-size:.82rem;color:#4a3f36;margin-top:.25rem;line-height:1.5">{{ $note['body'] }}</div>
                         @endif
                         <div style="display:flex;gap:.5rem;margin-top:.55rem;flex-wrap:wrap">
                             @if (! $note['read'])
-                                <button type="button" wire:click="markRead('{{ $note['id'] }}')" class="emsp-btn" style="height:1.9rem;padding:0 .65rem;font-size:.72rem">Mark as read<x-emsp-info tip="Mark this notification as read. It stays in your list but is no longer highlighted or counted on the bell." /></button>
+                                <button type="button" wire:click="markRead('{{ $note['id'] }}')" class="emsp-btn" style="height:1.9rem;padding:0 .65rem;font-size:.75rem">Mark as read<x-emsp-info tip="Mark this notification as read. It stays in your list but is no longer highlighted or counted on the bell." /></button>
                             @endif
-                            <button type="button" wire:click="deleteNotification('{{ $note['id'] }}')" class="emsp-btn emsp-btn-light" style="height:1.9rem;padding:0 .65rem;font-size:.72rem">Dismiss<x-emsp-info tip="Remove this notification from your list permanently. It cannot be restored." /></button>
+                            <button type="button" wire:click="deleteNotification('{{ $note['id'] }}')" class="emsp-btn emsp-btn-light" style="height:1.9rem;padding:0 .65rem;font-size:.75rem">Dismiss<x-emsp-info tip="Remove this notification from your list permanently. It cannot be restored." /></button>
                         </div>
                     </div>
                 </div>

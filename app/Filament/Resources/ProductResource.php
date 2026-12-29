@@ -78,9 +78,9 @@ class ProductResource extends Resource
                 Tables\Columns\TextColumn::make('name')->searchable()->sortable(),
                 Tables\Columns\TextColumn::make('category')->badge()->toggleable(),
                 Tables\Columns\TextColumn::make('unit')->toggleable(),
-                Tables\Columns\TextColumn::make('default_price')->money(config('app.currency', 'INR'))->sortable(),
-                Tables\Columns\TextColumn::make('reorder_level')->label('Reorder level')->numeric(3)->toggleable(),
-                Tables\Columns\TextColumn::make('shelf_life_days')->label('Shelf life (days)')->toggleable(),
+                Tables\Columns\TextColumn::make('default_price')->money(config('app.currency', 'INR'))->sortable()->alignEnd(),
+                Tables\Columns\TextColumn::make('reorder_level')->label('Reorder level')->numeric(3)->toggleable()->alignEnd(),
+                Tables\Columns\TextColumn::make('shelf_life_days')->label('Shelf life (days)')->toggleable()->alignEnd(),
                 Tables\Columns\IconColumn::make('is_active')->boolean(),
             ])
             ->actions([

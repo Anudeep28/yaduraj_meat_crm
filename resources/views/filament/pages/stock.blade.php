@@ -118,7 +118,7 @@
                             <td class="num" data-label="In stock">
                                 <div>{{ number_format($row['balance'], 3) }} {{ $row['unit'] }}</div>
                                 <div class="emsp-bar"><div class="emsp-bar-fill {{ $barClass }}" style="width: {{ $pct }}%"></div></div>
-                                <div style="font-size:.7rem;color:#6b7280;margin-top:.15rem">Reorder: {{ number_format($reorder, 3) }}</div>
+                                <div style="font-size:.75rem;color:#6b7280;margin-top:.15rem">Reorder: {{ number_format($reorder, 3) }}</div>
                             </td>
                             <td data-label="Status">
                                 @if ($row['status'] === 'out')
@@ -147,7 +147,7 @@
                                 {{ $row['restock_qty'] > 0 ? number_format($row['restock_qty'], 3).' '.$row['unit'] : '—' }}
                                 @if ($locked && $row['restock_qty'] > 0)
                                     <div style="margin-top:.4rem">
-                                        <a href="{{ \App\Filament\Resources\RestockRequestResource::getUrl('create', ['product_id' => $row['product_id'], 'quantity' => $row['restock_qty']]) }}" class="emsp-btn" style="height:1.9rem;padding:0 .65rem;font-size:.72rem">Request restock<x-emsp-info tip="Open a restock request for this product with the suggested quantity pre-filled. The plant/admin team is notified; stock is added only after they create and deliver a distribution." /></a>
+                                        <a href="{{ \App\Filament\Resources\RestockRequestResource::getUrl('create', ['product_id' => $row['product_id'], 'quantity' => $row['restock_qty']]) }}" class="emsp-btn" style="height:1.9rem;padding:0 .65rem;font-size:.75rem">Request restock<x-emsp-info tip="Open a restock request for this product with the suggested quantity pre-filled. The plant/admin team is notified; stock is added only after they create and deliver a distribution." /></a>
                                     </div>
                                 @endif
                             </td>

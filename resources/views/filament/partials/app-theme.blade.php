@@ -296,41 +296,25 @@
     }
 
     /* ============================================================
-       Refined type system — Instrument Serif (display, one weight)
-       + Instrument Sans (UI text, variable). Deep burgundy, warm brass,
-       paper-cream. Layered on the base theme.
+       Readable data-first type system — Inter (one variable sans for the
+       whole app, normal + italic). Deep burgundy, warm brass, paper-cream.
+       Layered on the base theme. No decorative serif in working screens.
        ============================================================ */
 
     @font-face {
-        font-family: 'Instrument Serif';
-        font-style: normal;
-        font-weight: 400;
-        font-display: swap;
-        src: url('/fonts/instrument-serif-latin.woff2') format('woff2');
-    }
-
-    @font-face {
-        font-family: 'Instrument Serif';
-        font-style: italic;
-        font-weight: 400;
-        font-display: swap;
-        src: url('/fonts/instrument-serif-italic-latin.woff2') format('woff2');
-    }
-
-    @font-face {
-        font-family: 'Instrument Sans';
+        font-family: 'Inter';
         font-style: normal;
         font-weight: 400 700;
         font-display: swap;
-        src: url('/fonts/instrument-sans-latin.woff2') format('woff2');
+        src: url('/fonts/inter-latin.woff2') format('woff2');
     }
 
     @font-face {
-        font-family: 'Instrument Sans';
+        font-family: 'Inter';
         font-style: italic;
         font-weight: 400 700;
         font-display: swap;
-        src: url('/fonts/instrument-sans-italic-latin.woff2') format('woff2');
+        src: url('/fonts/inter-italic-latin.woff2') format('woff2');
     }
 
     :root {
@@ -345,8 +329,8 @@
         --emsp-line: rgba(166, 134, 94, .30);
         --emsp-ink: #2c1b1d;
         --emsp-ink-soft: #8b7566;
-        --emsp-font-display: 'Instrument Serif', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
-        --emsp-font-sans: 'Instrument Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
+        --emsp-font-display: 'Inter', ui-sans-serif, system-ui, sans-serif;
+        --emsp-font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
     }
 
     body.fi-body {
@@ -356,6 +340,7 @@
         -moz-osx-font-smoothing: grayscale;
         text-rendering: optimizeLegibility;
         letter-spacing: -.002em;
+        font-variant-numeric: tabular-nums lining-nums;
     }
 
     body.fi-body button,
@@ -393,10 +378,10 @@
 
     .fi-sidebar-group-label {
         color: #9c7f60 !important;
-        font-size: .62rem !important;
+        font-size: .75rem !important;
         font-weight: 600 !important;
-        letter-spacing: .11em !important;
-        text-transform: uppercase;
+        letter-spacing: .01em !important;
+        text-transform: none;
         opacity: 1 !important;
     }
 
@@ -473,10 +458,10 @@
     /* Page headers & breadcrumbs */
     .fi-header-heading {
         font-family: var(--emsp-font-display) !important;
-        font-weight: 400 !important;
-        font-size: clamp(2.05rem, 2.4vw, 2.55rem) !important;
-        letter-spacing: -.01em !important;
-        line-height: 1.05 !important;
+        font-weight: 600 !important;
+        font-size: clamp(1.75rem, 2vw, 2.05rem) !important;
+        letter-spacing: -.02em !important;
+        line-height: 1.15 !important;
         color: var(--emsp-ink) !important;
     }
 
@@ -491,14 +476,14 @@
     }
 
     .fi-breadcrumbs {
-        font-size: .66rem !important;
+        font-size: .8125rem !important;
         font-weight: 500;
-        letter-spacing: .03em;
+        letter-spacing: .01em;
         text-transform: none;
     }
 
     .fi-breadcrumbs-item-label {
-        font-size: .66rem !important;
+        font-size: .8125rem !important;
         font-weight: 500 !important;
         color: #9b816d !important;
     }
@@ -581,7 +566,7 @@
     .fi-wi-stats-overview-stat-label {
         text-transform: none;
         letter-spacing: 0;
-        font-size: .75rem !important;
+        font-size: .8125rem !important;
         font-weight: 500 !important;
         color: #806a59 !important;
     }
@@ -661,7 +646,7 @@
     .fi-ta-header-cell {
         background: #fbf5e9 !important;
         color: #7f654e !important;
-        font-size: .72rem !important;
+        font-size: .8125rem !important;
         font-weight: 600 !important;
         letter-spacing: 0;
         text-transform: none;
@@ -686,6 +671,7 @@
     .fi-badge {
         border-radius: 9999px !important;
         font-weight: 550 !important;
+        font-size: .75rem !important;
         letter-spacing: .01em;
     }
 
@@ -769,9 +755,9 @@
 
         body:has(.emsp-auth-showcase) .fi-simple-header-heading {
             font-family: var(--emsp-font-display);
-            font-size: 2.35rem;
-            font-weight: 400;
-            letter-spacing: -.01em;
+            font-size: 2rem;
+            font-weight: 600;
+            letter-spacing: -.03em;
             color: var(--emsp-ink);
         }
 
@@ -842,14 +828,14 @@
         .emsp-auth-word {
             font-family: var(--emsp-font-display);
             font-size: 1.35rem;
-            font-weight: 400;
-            letter-spacing: -.01em;
+            font-weight: 600;
+            letter-spacing: -.02em;
             color: #fff7ea;
         }
 
         .emsp-auth-smallcaps {
             margin-top: .15rem;
-            font-size: .62rem;
+            font-size: .75rem;
             font-weight: 600;
             letter-spacing: .13em;
             text-transform: uppercase;
@@ -864,20 +850,20 @@
 
         .emsp-auth-kicker {
             margin-bottom: 1rem;
-            font-size: .65rem;
+            font-size: .8125rem;
             font-weight: 600;
-            letter-spacing: .16em;
-            text-transform: uppercase;
+            letter-spacing: .01em;
+            text-transform: none;
             color: #d7ac64;
         }
 
         .emsp-auth-title {
             margin: 0;
             font-family: var(--emsp-font-display);
-            font-size: clamp(2.6rem, 3.6vw, 3.4rem);
-            font-weight: 400;
-            line-height: 1.04;
-            letter-spacing: -.01em;
+            font-size: clamp(2.4rem, 3vw, 3rem);
+            font-weight: 500;
+            line-height: 1.08;
+            letter-spacing: -.035em;
             color: #fff6e8;
         }
 
@@ -906,7 +892,7 @@
             display: flex;
             align-items: center;
             gap: .7rem;
-            font-size: .82rem;
+            font-size: .875rem;
             letter-spacing: .01em;
             color: #f4e4cf;
         }
@@ -924,10 +910,10 @@
         .emsp-auth-foot {
             position: relative;
             z-index: 1;
-            font-size: .64rem;
+            font-size: .75rem;
             font-weight: 500;
-            letter-spacing: .12em;
-            text-transform: uppercase;
+            letter-spacing: .04em;
+            text-transform: none;
             color: rgba(255, 244, 226, .5);
         }
     }

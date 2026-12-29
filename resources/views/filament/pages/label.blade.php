@@ -19,7 +19,7 @@
 
             @if ($expiry)
                 <div style="margin-top:.4rem;font-size:.85rem">
-                    <span class="emsp-kpi-label" style="font-size:.65rem">Expiry</span>
+                    <span class="emsp-kpi-label" style="font-size:.75rem">Expiry</span>
                     <div style="font-weight:700;color:{{ \Carbon\Carbon::parse($expiry)->isPast() ? '#c0392b' : '#2a1a1b' }}">{{ \Carbon\Carbon::parse($expiry)->format('d M Y') }}</div>
                 </div>
             @endif

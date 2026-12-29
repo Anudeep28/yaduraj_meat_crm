@@ -360,8 +360,8 @@ class CutBatchResource extends Resource
                     ->label('Butchering / cuts')
                     ->getStateUsing(fn (CutBatch $record): string => $record->cutSummary(false))
                     ->wrap(),
-                Tables\Columns\TextColumn::make('animals_cut')->label('Animals cut')->sortable(),
-                Tables\Columns\TextColumn::make('quantity_kg')->numeric(3)->sortable()->label('Produced (kg)'),
+                Tables\Columns\TextColumn::make('animals_cut')->label('Animals cut')->sortable()->alignEnd(),
+                Tables\Columns\TextColumn::make('quantity_kg')->numeric(3)->sortable()->label('Produced (kg)')->alignEnd(),
                 Tables\Columns\TextColumn::make('cut_at')->dateTime()->sortable()->toggleable(),
                 Tables\Columns\TextColumn::make('expiry_date')->date()->toggleable(),
             ])

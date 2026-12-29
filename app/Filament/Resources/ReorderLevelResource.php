@@ -77,7 +77,7 @@ class ReorderLevelResource extends Resource
         }
 
         $columns[] = Tables\Columns\TextColumn::make('product.name')->searchable()->sortable();
-        $columns[] = Tables\Columns\TextColumn::make('reorder_level')->label('Reorder level (kg)')->numeric(3);
+        $columns[] = Tables\Columns\TextColumn::make('reorder_level')->label('Reorder level (kg)')->numeric(3)->alignEnd();
         $columns[] = Tables\Columns\TextColumn::make('updated_at')->dateTime()->toggleable(isToggledHiddenByDefault: true);
 
         return $table

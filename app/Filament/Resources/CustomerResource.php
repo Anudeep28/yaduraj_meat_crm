@@ -55,7 +55,7 @@ class CustomerResource extends Resource
                 Tables\Columns\TextColumn::make('contact_person')->toggleable(),
                 Tables\Columns\TextColumn::make('phone')->toggleable(),
                 Tables\Columns\IconColumn::make('is_active')->boolean(),
-                Tables\Columns\TextColumn::make('orders_count')->counts('orders')->label('Orders'),
+                Tables\Columns\TextColumn::make('orders_count')->counts('orders')->label('Orders')->alignEnd(),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),

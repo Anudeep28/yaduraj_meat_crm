@@ -178,11 +178,11 @@
                                     </td>
                                     <td class="num" data-label="Projected month-end">
                                         ₹{{ number_format($row['projected'], 2) }}
-                                        <div class="emsp-muted" style="font-size:.7rem">{{ number_format($row['projected_pct'], 1) }}% of target</div>
+                                        <div class="emsp-muted" style="font-size:.75rem">{{ number_format($row['projected_pct'], 1) }}% of target</div>
                                     </td>
                                     <td class="num" data-label="Needed/day">
                                         {{ $row['needed_per_day'] > 0 ? '₹'.number_format($row['needed_per_day'], 2) : '—' }}
-                                        <div class="emsp-muted" style="font-size:.7rem">{{ $row['days_remaining'] }} day(s) left</div>
+                                        <div class="emsp-muted" style="font-size:.75rem">{{ $row['days_remaining'] }} day(s) left</div>
                                     </td>
                                     <td data-label="Status"><span class="emsp-badge {{ $badge }}">{{ $label }}</span></td>
                                 </tr>

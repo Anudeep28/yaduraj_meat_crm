@@ -33,7 +33,7 @@
             <div style="text-align:right;font-size:.85rem;line-height:1.7">
                 <div><strong>Date:</strong> {{ \Carbon\Carbon::parse($date)->format('d M Y') }}</div>
                 <div><strong>Shop:</strong> {{ $scopeLabel }}</div>
-                <div class="emsp-muted" style="font-size:.72rem">Generated {{ $generatedAt }}</div>
+                <div class="emsp-muted" style="font-size:.75rem">Generated {{ $generatedAt }}</div>
             </div>
         </div>
 

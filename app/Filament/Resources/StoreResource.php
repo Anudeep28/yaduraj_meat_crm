@@ -67,7 +67,7 @@ class StoreResource extends Resource
                 Tables\Columns\TextColumn::make('manager_name')->toggleable(),
                 Tables\Columns\TextColumn::make('phone')->toggleable(),
                 Tables\Columns\IconColumn::make('is_active')->boolean(),
-                Tables\Columns\TextColumn::make('orders_count')->counts('orders')->label('Orders'),
+                Tables\Columns\TextColumn::make('orders_count')->counts('orders')->label('Orders')->alignEnd(),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),

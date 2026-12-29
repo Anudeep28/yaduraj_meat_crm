@@ -132,8 +132,8 @@ class OrderResource extends Resource
                 Tables\Columns\TextColumn::make('store.name')->searchable(),
                 Tables\Columns\TextColumn::make('customer.name')->searchable()->toggleable(),
                 Tables\Columns\TextColumn::make('type')->badge()->toggleable(),
-                Tables\Columns\TextColumn::make('items_count')->counts('items')->label('Items'),
-                Tables\Columns\TextColumn::make('total')->money(config('app.currency', 'INR'))->sortable(),
+                Tables\Columns\TextColumn::make('items_count')->counts('items')->label('Items')->alignEnd(),
+                Tables\Columns\TextColumn::make('total')->money(config('app.currency', 'INR'))->sortable()->alignEnd(),
                 Tables\Columns\TextColumn::make('status')->badge()->color(fn (string $state): string => match ($state) {
                     'draft' => 'gray',
                     'confirmed' => 'info',

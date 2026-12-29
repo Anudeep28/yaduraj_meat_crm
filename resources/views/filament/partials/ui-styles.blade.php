@@ -1,6 +1,6 @@
 <style>
     .emsp-hero{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;padding:1.25rem 1.5rem;border-radius:.9rem;background:linear-gradient(120deg,#5e1620 0%,#7a1e2b 45%,#2a0f14 100%);color:#fff;box-shadow:0 14px 30px -16px rgba(94,22,32,.65)}
-    .emsp-hero-eyebrow{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;font-weight:500;color:#e9c27a}
+    .emsp-hero-eyebrow{font-size:.8125rem;letter-spacing:.01em;text-transform:none;font-weight:600;color:#e9c27a}
     .emsp-hero-title{font-size:1.35rem;font-weight:500;line-height:1.2;margin-top:.15rem}
     .emsp-hero-sub{font-size:.8rem;color:#e7d6c4;margin-top:.2rem}
     .emsp-hero-actions{display:flex;flex-wrap:wrap;gap:.5rem}
@@ -16,7 +16,7 @@
 
     .emsp-card{background:#fffdfb;border:1px solid #eadfd2;border-radius:.75rem;padding:1.1rem 1.25rem;box-shadow:0 12px 26px -24px rgba(94,22,32,.45)}
     .emsp-filter-bar{display:flex;flex-wrap:wrap;gap:.75rem;align-items:flex-end}
-    .emsp-field label{display:block;font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:#8a6a4f;margin-bottom:.3rem}
+    .emsp-field label{display:block;font-size:.8125rem;font-weight:600;text-transform:none;letter-spacing:.01em;color:#8a6a4f;margin-bottom:.3rem}
     .emsp-input{height:2.4rem;border:1px solid #ddc9b2;border-radius:.5rem;padding:0 .75rem;font-size:.875rem;background:#fff;color:#2a1a1b}
     .emsp-input:focus{outline:none;border-color:#c9963c;box-shadow:0 0 0 2px rgba(201,150,60,.28)}
     /* Filament adds a chevron background-image to non-Choices selects; the `background`
@@ -28,12 +28,12 @@
     .emsp-kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:1.25rem}
     .emsp-kpi{background:#fffdfb;border:1px solid #eadfd2;border-radius:.75rem;padding:.9rem 1.1rem;display:flex;gap:.75rem;align-items:center;box-shadow:0 12px 24px -24px rgba(94,22,32,.5);transition:transform .2s ease,box-shadow .2s ease}
     .emsp-kpi:hover{transform:translateY(-2px);box-shadow:0 16px 28px -18px rgba(94,22,32,.38)}
-    .emsp-kpi-label{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#8a6a4f}
+    .emsp-kpi-label{font-size:.8125rem;font-weight:600;text-transform:none;letter-spacing:.01em;color:#8a6a4f}
     .emsp-kpi-value{font-size:1.35rem;font-weight:500;color:#2a1a1b;line-height:1.25;margin-top:.1rem}
     .emsp-kpi-sub{font-size:.75rem;color:#8a7a6a;margin-top:.1rem}
     .emsp-dot{width:.65rem;height:.65rem;border-radius:9999px;display:inline-block;flex:0 0 auto}
 
-    .emsp-badge{display:inline-flex;align-items:center;gap:.35rem;padding:.2rem .6rem;border-radius:9999px;font-size:.72rem;font-weight:600;line-height:1.4;white-space:nowrap}
+    .emsp-badge{display:inline-flex;align-items:center;gap:.35rem;padding:.2rem .6rem;border-radius:9999px;font-size:.75rem;font-weight:600;line-height:1.4;white-space:nowrap}
     .emsp-badge-success{background:#d9efe4;color:#1f5c42}
     .emsp-badge-warning{background:#f7e8c8;color:#7a5410}
     .emsp-badge-danger{background:#fbe0dd;color:#8f241d}
@@ -48,7 +48,7 @@
     .emsp-bar-primary{background:#7a1e2b}
 
     .emsp-table{width:100%;border-collapse:collapse;font-size:.875rem}
-    .emsp-table th{text-align:left;font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:#7a5a3f;font-weight:600;padding:.6rem .75rem;background:#fbf7f2;border-bottom:1px solid #eadfd2;white-space:nowrap}
+    .emsp-table th{text-align:left;font-size:.8125rem;text-transform:none;letter-spacing:.01em;color:#7a5a3f;font-weight:600;padding:.6rem .75rem;background:#fbf7f2;border-bottom:1px solid #eadfd2;white-space:nowrap}
     .emsp-table td{padding:.7rem .75rem;border-bottom:1px solid #f3ece4;vertical-align:middle;color:#2a1a1b}
     .emsp-table tr:last-child td{border-bottom:0}
     .emsp-table tbody tr{transition:background-color .15s ease}
@@ -62,8 +62,8 @@
     /* Daily register (print-friendly) */
     .emsp-register{background:#fff;border:1px solid #eadfd2;border-radius:.75rem;padding:1.25rem;box-shadow:0 12px 26px -24px rgba(94,22,32,.45)}
     .emsp-register-head{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-bottom:2px solid #7a1e2b;padding-bottom:.75rem;margin-bottom:1rem}
-    .emsp-register-brand{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:#8a6a4f;font-weight:600}
-    .emsp-register-title{font-size:1.3rem;font-weight:500;color:#3a1a1f;margin-top:.1rem}
+    .emsp-register-brand{font-size:.8125rem;text-transform:none;letter-spacing:.01em;color:#8a6a4f;font-weight:600}
+    .emsp-register-title{font-size:1.3rem;font-weight:600;color:#3a1a1f;margin-top:.1rem}
     .emsp-sign{display:flex;gap:2rem;justify-content:space-between;margin-top:2.25rem;flex-wrap:wrap}
     .emsp-sign > div{flex:1;min-width:160px;font-size:.75rem;color:#6b5a4a}
     .emsp-sign-line{border-bottom:1px solid #9a8a7a;height:2rem;margin-top:.25rem}
@@ -78,7 +78,7 @@
         .emsp-table-responsive tr { border: 1px solid #eadfd2; border-radius: .65rem; margin-bottom: .7rem; padding: .35rem .7rem; background: #fff; box-shadow: 0 8px 18px -18px rgba(94, 22, 32, .45); }
         .emsp-table-responsive td { display: flex; justify-content: space-between; align-items: center; gap: 1rem; border-bottom: 1px solid #f3ece4; padding: .42rem 0; text-align: right; }
         .emsp-table-responsive tr td:last-child { border-bottom: 0; }
-        .emsp-table-responsive td::before { content: attr(data-label); flex: 0 0 auto; font-size: .66rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: #8a6a4f; text-align: left; }
+        .emsp-table-responsive td::before { content: attr(data-label); flex: 0 0 auto; font-size: .8125rem; font-weight: 600; text-transform: none; letter-spacing: .01em; color: #8a6a4f; text-align: left; }
         .emsp-table-responsive td > div { flex: 1; min-width: 0; }
         .emsp-table-responsive td.emsp-empty { display: block; text-align: center; }
         .emsp-table-responsive td.emsp-empty::before { display: none; }
@@ -114,8 +114,8 @@
         border: 1px solid rgba(230, 196, 132, .18);
         box-shadow: 0 26px 46px -28px rgba(61, 13, 22, .65);
     }
-    .emsp-hero-title { font-family: var(--emsp-font-display); font-size: 1.65rem; font-weight: 400; letter-spacing: -.01em; }
-    .emsp-hero-eyebrow { letter-spacing: .16em; color: #e2bd7d; }
+    .emsp-hero-title { font-family: var(--emsp-font-display); font-size: 1.5rem; font-weight: 600; letter-spacing: -.02em; }
+    .emsp-hero-eyebrow { letter-spacing: .01em; color: #e2bd7d; }
     .emsp-card {
         border-radius: 1rem;
         border: 1px solid rgba(166, 134, 94, .28);
@@ -123,7 +123,7 @@
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 20px 48px -36px rgba(61, 13, 22, .5);
     }
     .emsp-card div[style*="font-weight:700"] { font-family: var(--emsp-font-sans); font-size: 1.05rem; font-weight: 600 !important; letter-spacing: -.01em; }
-    .emsp-field label { text-transform: none; letter-spacing: 0; font-weight: 600; font-size: .8rem; }
+    .emsp-field label { text-transform: none; letter-spacing: 0; font-weight: 600; font-size: .8125rem; }
     .emsp-kpi {
         border-radius: 1rem;
         padding: 1rem 1.1rem 1rem 1.2rem;
@@ -143,12 +143,12 @@
         background: linear-gradient(180deg, var(--emsp-wine-700), var(--emsp-brass-500));
         opacity: .85;
     }
-    .emsp-kpi-label { font-size: .72rem; letter-spacing: 0; font-weight: 500; color: #806a59; text-transform: none; }
-    .emsp-kpi-value { font-family: var(--emsp-font-display); font-size: 1.55rem; font-weight: 400; letter-spacing: -.005em; color: var(--emsp-ink); }
+    .emsp-kpi-label { font-size: .8125rem; letter-spacing: 0; font-weight: 500; color: #806a59; text-transform: none; }
+    .emsp-kpi-value { font-family: var(--emsp-font-display); font-size: 1.55rem; font-weight: 600; letter-spacing: -.02em; color: var(--emsp-ink); font-variant-numeric: tabular-nums; }
     .emsp-kpi-sub { color: #8b7666; }
     .emsp-dot { box-shadow: 0 0 0 3px rgba(166, 134, 94, .12); }
     .emsp-section-title { font-family: var(--emsp-font-sans); font-size: 1rem; font-weight: 600; letter-spacing: -.01em; }
-    .emsp-table th { background: #fbf5e9; color: #7f654e; font-size: .72rem; letter-spacing: 0; font-weight: 600; text-transform: none; }
+    .emsp-table th { background: #fbf5e9; color: #7f654e; font-size: .8125rem; letter-spacing: 0; font-weight: 600; text-transform: none; }
     .emsp-table td { padding-top: .8rem; padding-bottom: .8rem; }
     .emsp-table tbody tr:hover { background-color: #fdf8f0; }
     .emsp-btn {
