@@ -3,13 +3,13 @@
 namespace App\Filament\Widgets;
 
 use App\Models\DailySale;
+use App\Support\ChartTheme;
 use App\Support\StoreScope;
+use Filament\Support\RawJs;
 use Filament\Widgets\ChartWidget;
 
 class SalesTrendChart extends ChartWidget
 {
-    protected static ?string $heading = 'Sales trend — last 14 days';
-
     protected static ?string $description = 'Daily sales value (₹) for the selected scope.';
 
     protected static ?string $maxHeight = '260px';
@@ -18,6 +18,27 @@ class SalesTrendChart extends ChartWidget
 
     protected static ?int $sort = 2;
 
+    public ?string $filter = '14d';
+
+    public function getHeading(): ?string
+    {
+        return 'Sales trend — last '.$this->rangeDays().' days';
+    }
+
+    protected function getFilters(): ?array
+    {
+        return [
+            '7d' => 'Last 7 days',
+            '14d' => 'Last 14 days',
+            '30d' => 'Last 30 days',
+        ];
+    }
+
+    protected function getOptions(): RawJs
+    {
+        return ChartTheme::currencyLine();
+    }
+
     protected function getType(): string
     {
         return 'line';
@@ -25,9 +46,12 @@ class SalesTrendChart extends ChartWidget
 
     protected function getData(): array
     {
+        $days = $this->rangeDays();
+        $today = now()->startOfDay();
+
         $query = DailySale::query()
-            ->whereDate('sale_date', '>=', now()->subDays(13)->toDateString())
-            ->whereDate('sale_date', '<=', now()->toDateString());
+            ->whereDate('sale_date', '>=', $today->copy()->subDays($days - 1)->toDateString())
+            ->whereDate('sale_date', '<=', $today->toDateString());
 
         if ($storeId = StoreScope::lockedStoreId()) {
             $query->where('store_id', $storeId);
@@ -42,8 +66,8 @@ class SalesTrendChart extends ChartWidget
         $labels = [];
         $values = [];
 
-        for ($i = 13; $i >= 0; $i--) {
-            $day = now()->subDays($i);
+        for ($i = $days - 1; $i >= 0; $i--) {
+            $day = $today->copy()->subDays($i);
             $labels[] = $day->format('d M');
             $values[] = round((float) ($sums[$day->toDateString()] ?? 0), 2);
         }
@@ -60,9 +84,20 @@ class SalesTrendChart extends ChartWidget
                     'pointBackgroundColor' => '#c9963c',
                     'pointBorderColor' => '#7a1e2b',
                     'pointRadius' => 3,
+                    'pointHoverRadius' => 5,
+                    'pointBorderWidth' => 2,
                 ],
             ],
             'labels' => $labels,
         ];
+    }
+
+    protected function rangeDays(): int
+    {
+        return match ($this->filter) {
+            '7d' => 7,
+            '30d' => 30,
+            default => 14,
+        };
     }
 }

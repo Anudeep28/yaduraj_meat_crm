@@ -36,32 +36,41 @@ class ManufacturingBatchResource extends Resource
     public static function form(Form $form): Form
     {
         return $form->schema([
-            Forms\Components\TextInput::make('code')
-                ->default(fn () => CodeGenerator::make('MFG', ManufacturingBatch::class))
-                ->required()
-                ->maxLength(32)
-                ->unique(ignoreRecord: true),
-            Forms\Components\Select::make('product_id')
-                ->relationship('product', 'name')
-                ->searchable()
-                ->preload()
-                ->required(),
-            Forms\Components\TextInput::make('quantity')
-                ->numeric()
-                ->inputMode('decimal')
-                ->required(),
-            Forms\Components\Select::make('unit')
-                ->options(['kg' => 'Kilogram', 'piece' => 'Piece', 'pack' => 'Pack'])
-                ->default('kg')
-                ->required(),
-            Forms\Components\Select::make('cutBatches')
-                ->relationship('cutBatches', 'code')
-                ->multiple()
-                ->preload()
-                ->label('Source cut batches'),
-            Forms\Components\DateTimePicker::make('produced_at')->default(now()),
-            Forms\Components\DatePicker::make('expiry_date'),
-            Forms\Components\Textarea::make('notes')->columnSpanFull(),
+            Forms\Components\Section::make('Batch details')
+                ->schema([
+                    Forms\Components\TextInput::make('code')
+                        ->default(fn () => CodeGenerator::make('MFG', ManufacturingBatch::class))
+                        ->required()
+                        ->maxLength(32)
+                        ->unique(ignoreRecord: true),
+                    Forms\Components\Select::make('product_id')
+                        ->relationship('product', 'name')
+                        ->searchable()
+                        ->preload()
+                        ->required(),
+                    Forms\Components\TextInput::make('quantity')
+                        ->numeric()
+                        ->inputMode('decimal')
+                        ->required(),
+                    Forms\Components\Select::make('unit')
+                        ->options(['kg' => 'Kilogram', 'piece' => 'Piece', 'pack' => 'Pack'])
+                        ->default('kg')
+                        ->required(),
+                ])
+                ->columns(2),
+            Forms\Components\Section::make('Production')
+                ->schema([
+                    Forms\Components\Select::make('cutBatches')
+                        ->relationship('cutBatches', 'code')
+                        ->multiple()
+                        ->preload()
+                        ->label('Source cut batches')
+                        ->columnSpanFull(),
+                    Forms\Components\DateTimePicker::make('produced_at')->default(now()),
+                    Forms\Components\DatePicker::make('expiry_date'),
+                    Forms\Components\Textarea::make('notes')->columnSpanFull(),
+                ])
+                ->columns(2),
         ]);
     }
 

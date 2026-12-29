@@ -44,27 +44,31 @@ class SalesTargetResource extends Resource
     public static function form(Form $form): Form
     {
         return $form->schema([
-            Forms\Components\Select::make('store_id')
-                ->relationship('store', 'name')
-                ->searchable()
-                ->preload()
-                ->default(fn () => auth()->user()?->store_id)
-                ->required(fn () => ! StoreScope::isLocked())
-                ->visible(fn () => ! StoreScope::isLocked()),
-            Forms\Components\Select::make('month')
-                ->options(fn () => collect(range(-6, 6))->mapWithKeys(function ($offset) {
-                    $date = now()->startOfMonth()->addMonths($offset);
+            Forms\Components\Section::make('Target details')
+                ->schema([
+                    Forms\Components\Select::make('store_id')
+                        ->relationship('store', 'name')
+                        ->searchable()
+                        ->preload()
+                        ->default(fn () => auth()->user()?->store_id)
+                        ->required(fn () => ! StoreScope::isLocked())
+                        ->visible(fn () => ! StoreScope::isLocked()),
+                    Forms\Components\Select::make('month')
+                        ->options(fn () => collect(range(-6, 6))->mapWithKeys(function ($offset) {
+                            $date = now()->startOfMonth()->addMonths($offset);
 
-                    return [$date->toDateString() => $date->format('F Y')];
-                })->all())
-                ->default(now()->startOfMonth()->toDateString())
-                ->required(),
-            Forms\Components\TextInput::make('target_amount')
-                ->label('Monthly target (₹)')
-                ->numeric()
-                ->inputMode('decimal')
-                ->step('0.01')
-                ->required(),
+                            return [$date->toDateString() => $date->format('F Y')];
+                        })->all())
+                        ->default(now()->startOfMonth()->toDateString())
+                        ->required(),
+                    Forms\Components\TextInput::make('target_amount')
+                        ->label('Monthly target (₹)')
+                        ->numeric()
+                        ->inputMode('decimal')
+                        ->step('0.01')
+                        ->required(),
+                ])
+                ->columns(2),
         ]);
     }
 

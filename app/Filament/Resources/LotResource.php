@@ -62,54 +62,61 @@ class LotResource extends Resource
     public static function form(Form $form): Form
     {
         return $form->schema([
-            Forms\Components\Placeholder::make('intake_note')
-                ->hiddenLabel()
-                ->content('An Animal Lot adds live animals to the plant\'s livestock stock. When animals are cut, record the butchering rows, weight and expiry on a Cut Batch — use "Record cutting" on the Animal Lots list. Its state is automatic: Live at Plant → Partly Cut → Fully Cut as Cut Batches are recorded (a recall marks it Recalled).')
-                ->columnSpanFull(),
-            Forms\Components\TextInput::make('code')
-                ->default(fn () => CodeGenerator::make('LOT', Lot::class))
-                ->required()
-                ->maxLength(32)
-                ->unique(ignoreRecord: true),
-            Forms\Components\Select::make('species')
-                ->options(Lot::SPECIES)
-                ->required()
-                ->live()
-                ->native(false),
-            Forms\Components\Select::make('purpose')
-                ->label('Purpose')
-                ->options(Lot::PURPOSES)
-                ->default('cutting')
-                ->required()
-                ->native(false)
-                ->helperText('Why are these animals being added to the plant? "For cutting" animals count as animals to be cut; breeding / rearing lots stay as live animals and are not counted as to-cut.'),
-            Forms\Components\TextInput::make('animal_count')
-                ->label('Number of animals added')
-                ->numeric()
-                ->step(1)
-                ->minValue(1)
-                ->rule('integer')
-                ->required()
-                ->live(onBlur: true)
-                ->helperText(function (Forms\Get $get): string {
-                    $base = 'How many live animals are being added to the plant\'s livestock stock in this lot?';
-                    $species = $get('species');
+            Forms\Components\Section::make('Animal lot')
+                ->description('Live animals added to the plant\'s livestock stock. State moves Live at Plant → Partly Cut → Fully Cut automatically as Cut Batches are recorded (a recall marks it Recalled). Record cutting from the Animal Lots list.')
+                ->schema([
+                    Forms\Components\TextInput::make('code')
+                        ->default(fn () => CodeGenerator::make('LOT', Lot::class))
+                        ->required()
+                        ->maxLength(32)
+                        ->unique(ignoreRecord: true),
+                    Forms\Components\Select::make('species')
+                        ->options(Lot::SPECIES)
+                        ->required()
+                        ->live()
+                        ->native(false),
+                    Forms\Components\Select::make('purpose')
+                        ->label('Purpose')
+                        ->options(Lot::PURPOSES)
+                        ->default('cutting')
+                        ->required()
+                        ->native(false)
+                        ->helperText('"For cutting" animals count as animals to be cut; breeding / rearing lots stay as live stock and are not counted.'),
+                    Forms\Components\TextInput::make('animal_count')
+                        ->label('Number of animals added')
+                        ->numeric()
+                        ->step(1)
+                        ->minValue(1)
+                        ->rule('integer')
+                        ->required()
+                        ->live(onBlur: true)
+                        ->helperText(function (Forms\Get $get): string {
+                            $base = 'Live animals added to stock in this lot.';
+                            $species = $get('species');
 
-                    if (! $species) {
-                        return $base.' Select a species to see how many of that species are already live at the plant.';
-                    }
+                            if (! $species) {
+                                return $base.' Select a species to see how many of that species are already live at the plant.';
+                            }
 
-                    $live = Lot::query()->withAnimalStock()->where('species', $species)->get()->sum(fn (Lot $lot) => $lot->remainingAnimals());
+                            $live = Lot::query()->withAnimalStock()->where('species', $species)->get()->sum(fn (Lot $lot) => $lot->remainingAnimals());
 
-                    return $base.' Currently '.number_format($live).' '.strtolower(Lot::SPECIES[$species] ?? $species).' live at the plant.';
-                }),
-            Forms\Components\TextInput::make('live_weight_kg')
-                ->label('Live weight (kg)')
-                ->numeric()
-                ->inputMode('decimal')
-                ->step('0.001')
-                ->helperText('Optional total live weight of this lot. Used to calculate yield % for the animals actually cut.'),
-            Forms\Components\Textarea::make('notes')->columnSpanFull(),
+                            return $base.' Currently '.number_format($live).' '.strtolower(Lot::SPECIES[$species] ?? $species).' live at the plant.';
+                        }),
+                    Forms\Components\TextInput::make('live_weight_kg')
+                        ->label('Live weight (kg)')
+                        ->numeric()
+                        ->inputMode('decimal')
+                        ->step('0.001')
+                        ->helperText('Optional total live weight — used to calculate yield % for the animals actually cut.'),
+                ])
+                ->columns(2),
+            Forms\Components\Section::make('Notes')
+                ->schema([
+                    Forms\Components\Textarea::make('notes')
+                        ->hiddenLabel()
+                        ->rows(3)
+                        ->columnSpanFull(),
+                ]),
         ]);
     }
 

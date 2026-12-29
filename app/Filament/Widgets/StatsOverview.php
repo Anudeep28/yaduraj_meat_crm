@@ -11,6 +11,7 @@ use App\Models\Recall;
 use App\Models\SalesTarget;
 use App\Models\Store;
 use App\Services\InventoryService;
+use App\Support\DailySalesSeries;
 use App\Support\StoreScope;
 use Filament\Widgets\StatsOverviewWidget as BaseWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
@@ -38,6 +39,7 @@ class StatsOverview extends BaseWidget
             ->whereDate('sale_date', '<=', $monthStart->copy()->endOfMonth()->toDateString())
             ->sum('amount');
         $targetAchievement = $monthTarget > 0 ? ($monthSales / $monthTarget) * 100 : 0.0;
+        $monthSparkline = DailySalesSeries::totals(null, $monthStart, now());
 
         $animalLots = Lot::query()->withAnimalStock()->get();
         $liveAnimals = (int) $animalLots->sum(fn (Lot $lot) => $lot->remainingAnimals());
@@ -46,10 +48,12 @@ class StatsOverview extends BaseWidget
         $openRecalls = Recall::whereIn('status', ['open', 'investigating'])->count();
 
         return [
-            Stat::make('Month target', $monthTarget > 0 ? '₹'.number_format($monthSales, 0).' / ₹'.number_format($monthTarget, 0) : 'No target set')
-                ->description($monthTarget > 0 ? number_format($targetAchievement, 1).'% achieved' : 'Set targets in Sales → Sales Targets')
+            Stat::make('Month target', $monthTarget > 0 ? number_format($targetAchievement, 1).'%' : 'No target set')
+                ->description($monthTarget > 0 ? '₹'.number_format($monthSales, 0).' of ₹'.number_format($monthTarget, 0).' target' : 'Set targets in Sales → Sales Targets')
                 ->color($monthTarget > 0 && $targetAchievement >= 100 ? 'success' : 'gray')
-                ->icon('heroicon-m-flag'),
+                ->icon('heroicon-m-flag')
+                ->chart($monthSparkline)
+                ->chartColor('primary'),
             Stat::make('Live animals', number_format($liveAnimals))
                 ->description($activeAnimalLots.' active animal lot(s) · '.$animalsToCut.' to cut')
                 ->color($liveAnimals > 0 ? 'success' : 'gray')

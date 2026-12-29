@@ -145,16 +145,89 @@ class CutBatchResource extends Resource
         $max = self::maxPiecesForRow($get);
 
         if (! $part) {
-            return 'Select a Butchering type first — max '.$animals.' per cut type (animals cut).';
+            return 'Pick a cut type first — max '.$animals.' per type.';
         }
 
         $label = CutBatch::CUT_TYPES[$part] ?? $part;
 
         if ($max < 1) {
-            return 'No pieces left for '.$label.' — already fully used in the other rows.';
+            return 'No '.$label.' left in the other rows.';
         }
 
-        return 'Required — max '.$max.' for '.$label.' (animals cut: '.$animals.'; other rows already use '.self::usedPiecesElsewhere($get, $part).').';
+        $usedElsewhere = self::usedPiecesElsewhere($get, $part);
+
+        if ($usedElsewhere === 0) {
+            return 'Max '.$max.' × '.$label.' (animals cut: '.$animals.').';
+        }
+
+        return 'Max '.$max.' × '.$label.' — '.$usedElsewhere.' of '.$animals.' used in other rows.';
+    }
+
+    /**
+     * Live per-cut-type usage for the "remaining pieces" chips above the
+     * butchering rows: allowed = Animals cut, used = pieces recorded in
+     * cut_rows, remaining = allowed − used.
+     *
+     * @return array{waiting: bool, message: ?string, animals: int, chips: array<int, array{value: string, label: string, used: int, allowed: int, remaining: int, over: int, state: string}>}
+     */
+    public static function pieceUsageChips(Forms\Get $get): array
+    {
+        return self::pieceChipSummary(
+            $get('lot_id'),
+            $get('animals_cut'),
+            (array) ($get('cut_rows') ?? []),
+        );
+    }
+
+    /**
+     * @param  array<int|string, mixed>  $rows
+     * @return array{waiting: bool, message: ?string, animals: int, chips: array<int, array{value: string, label: string, used: int, allowed: int, remaining: int, over: int, state: string}>}
+     */
+    public static function pieceChipSummary(mixed $lotId, mixed $rawAnimals, array $rows): array
+    {
+        $animals = is_numeric($rawAnimals) ? max(0, (int) $rawAnimals) : 0;
+
+        $message = null;
+
+        if (blank($lotId)) {
+            $message = 'Choose an Animal Lot and enter Animals cut to see the remaining pieces per cut type.';
+        } elseif ($animals < 1) {
+            $message = 'Enter how many animals are being cut to see the remaining pieces per cut type.';
+        }
+
+        $used = [];
+
+        foreach ($rows as $row) {
+            if (is_array($row) && ! empty($row['part'])) {
+                $used[$row['part']] = ($used[$row['part']] ?? 0) + (int) ($row['pieces'] ?? 0);
+            }
+        }
+
+        $chips = [];
+
+        foreach (CutBatch::CUT_TYPES as $value => $label) {
+            $usedPieces = $used[$value] ?? 0;
+            $remaining = $animals - $usedPieces;
+
+            $chips[] = [
+                'value' => $value,
+                'label' => $label,
+                'used' => $usedPieces,
+                'allowed' => $animals,
+                'remaining' => max(0, $remaining),
+                'over' => max(0, -$remaining),
+                'state' => $message !== null
+                    ? 'waiting'
+                    : ($remaining < 0 ? 'over' : ($remaining === 0 ? 'full' : 'available')),
+            ];
+        }
+
+        return [
+            'waiting' => $message !== null,
+            'message' => $message,
+            'animals' => $animals,
+            'chips' => $chips,
+        ];
     }
 
     /**
@@ -193,156 +266,179 @@ class CutBatchResource extends Resource
     public static function form(Form $form): Form
     {
         return $form->schema([
-            Forms\Components\TextInput::make('code')
-                ->default(fn () => CodeGenerator::make('CUT', CutBatch::class))
-                ->required()
-                ->maxLength(32)
-                ->unique(ignoreRecord: true),
-            Forms\Components\Select::make('lot_id')
-                ->label('Animal Lot')
-                ->options(fn (?CutBatch $record): array => Lot::selectionOptions($record?->lot_id, (int) ($record?->animals_cut ?? 0)))
-                ->searchable()
-                ->required()
-                ->live()
-                ->default(fn () => request()->integer('lot_id') ?: null)
-                ->rule('exists:lots,id'),
-            Forms\Components\TextInput::make('animals_cut')
-                ->label('Animals cut')
-                ->numeric()
-                ->step(1)
-                ->minValue(1)
-                ->rule('integer')
-                ->required()
-                ->default(1)
-                ->live(debounce: 500)
-                ->afterStateUpdated(function (Forms\Get $get, $state): void {
-                    self::warnIfPiecesExceedAnimals($get, (int) $state);
-                })
-                ->maxValue(fn (Forms\Get $get, ?CutBatch $record) => self::availableAnimals($get('lot_id'), $record))
-                ->helperText(function (Forms\Get $get, ?CutBatch $record): string {
-                    $available = self::availableAnimals($get('lot_id'), $record);
-
-                    if ($available === null) {
-                        return 'Choose an Animal Lot to see how many animals are available to cut. The lot label shows the species, live count and purpose.';
-                    }
-
-                    return $available.' live animal(s) available in this lot — enter how many are being cut now. Recording a cut reduces the plant\'s live animal stock.';
-                }),
-            Forms\Components\Repeater::make('cut_rows')
-                ->label('Cuts / butchering rows')
-                ->helperText('Add one row for each type of butchering — e.g. Animals cut 2 → Leg piece: 2 pcs, 12 kg; then Head: 2 pcs, 3 kg. The total Pieces of a cut type across rows cannot exceed Animals cut — once a type is fully used it disappears from the other rows. The total kg produced is the sum of the row weights. Use “Add cut row” for more parts.')
+            Forms\Components\Section::make('Batch & animal lot')
+                ->description('Pick the Animal Lot and how many of its live animals are being cut. Recording a cut reduces the plant\'s live animal stock.')
                 ->schema([
-                    Forms\Components\Select::make('part')
-                        ->label('Butchering type / cut')
-                        ->options(fn (Forms\Get $get, $state): array => self::partOptions($get, $state))
-                        ->live()
+                    Forms\Components\Select::make('lot_id')
+                        ->label('Animal Lot')
+                        ->options(fn (?CutBatch $record): array => Lot::selectionOptions($record?->lot_id, (int) ($record?->animals_cut ?? 0)))
+                        ->searchable()
                         ->required()
-                        ->afterStateUpdated(function (Forms\Set $set, Forms\Get $get, $state): void {
-                            $row = $get('..');
-                            $pieces = is_array($row) ? (int) ($row['pieces'] ?? 0) : 0;
-
-                            if ($pieces <= 0) {
-                                return;
-                            }
-
-                            $max = self::maxPiecesForRow($get);
-
-                            if ($pieces > $max) {
-                                $label = CutBatch::CUT_TYPES[$state] ?? (string) $state;
-
-                                if ($max >= 1) {
-                                    $set('pieces', $max);
-                                }
-
-                                Notification::make()
-                                    ->title('Pieces / qty over the limit')
-                                    ->body($max >= 1
-                                        ? 'Only '.$max.' × '.$label.' can be cut (animals cut: '.self::animalsCutValue($get).'). Pieces / qty adjusted to '.$max.'.'
-                                        : $label.' is already fully used in the other rows — reduce those or raise Animals cut.')
-                                    ->danger()
-                                    ->send();
-                            }
-                        }),
-                    Forms\Components\TextInput::make('pieces')
-                        ->label('Pieces / qty')
+                        ->live()
+                        ->default(fn () => request()->integer('lot_id') ?: null)
+                        ->rule('exists:lots,id')
+                        ->columnSpanFull(),
+                    Forms\Components\TextInput::make('code')
+                        ->default(fn () => CodeGenerator::make('CUT', CutBatch::class))
+                        ->required()
+                        ->maxLength(32)
+                        ->unique(ignoreRecord: true),
+                    Forms\Components\TextInput::make('animals_cut')
+                        ->label('Animals cut')
                         ->numeric()
                         ->step(1)
                         ->minValue(1)
                         ->rule('integer')
                         ->required()
+                        ->default(1)
                         ->live(debounce: 500)
-                        ->maxValue(fn (Forms\Get $get): int => self::maxPiecesForRow($get))
-                        ->helperText(fn (Forms\Get $get): string => self::piecesHelperText($get))
-                        ->afterStateUpdated(function (Forms\Set $set, Forms\Get $get, $state): void {
-                            if ($state === null || $state === '') {
-                                return;
+                        ->afterStateUpdated(function (Forms\Get $get, $state): void {
+                            self::warnIfPiecesExceedAnimals($get, (int) $state);
+                        })
+                        ->maxValue(fn (Forms\Get $get, ?CutBatch $record) => self::availableAnimals($get('lot_id'), $record))
+                        ->helperText(function (Forms\Get $get, ?CutBatch $record): string {
+                            $available = self::availableAnimals($get('lot_id'), $record);
+
+                            if ($available === null) {
+                                return 'Choose an Animal Lot to see how many animals are available to cut.';
                             }
 
-                            $max = self::maxPiecesForRow($get);
+                            return $available.' live animal(s) available in this lot — enter how many are cut now.';
+                        }),
+                ])
+                ->columns(2),
+            Forms\Components\Section::make('Butchering rows')
+                ->description('One row per cut type — e.g. 2 animals cut → Leg piece 2 pcs / 12 kg, then Head 2 pcs / 3 kg. Pieces of a cut type across rows cannot exceed Animals cut; a fully used type leaves the other rows\' dropdowns. Total kg is the sum of the row weights.')
+                ->schema([
+                    Forms\Components\Placeholder::make('piece_usage_chips')
+                        ->hiddenLabel()
+                        ->content(fn (Forms\Get $get) => view('filament.forms.cut-remaining-chips', [
+                            'usage' => self::pieceUsageChips($get),
+                        ]))
+                        ->columnSpanFull(),
+                    Forms\Components\Repeater::make('cut_rows')
+                        ->label('Cuts / butchering rows')
+                        ->schema([
+                            Forms\Components\Select::make('part')
+                                ->label('Butchering type / cut')
+                                ->options(fn (Forms\Get $get, $state): array => self::partOptions($get, $state))
+                                ->live()
+                                ->required()
+                                ->afterStateUpdated(function (Forms\Set $set, Forms\Get $get, $state): void {
+                                    $row = $get('..');
+                                    $pieces = is_array($row) ? (int) ($row['pieces'] ?? 0) : 0;
 
-                            if ((int) $state > $max) {
-                                $row = $get('..');
-                                $part = is_array($row) ? ($row['part'] ?? null) : null;
-                                $label = $part ? (CutBatch::CUT_TYPES[$part] ?? $part) : 'this cut';
+                                    if ($pieces <= 0) {
+                                        return;
+                                    }
 
-                                if ($max >= 1) {
-                                    $set('pieces', $max);
+                                    $max = self::maxPiecesForRow($get);
+
+                                    if ($pieces > $max) {
+                                        $label = CutBatch::CUT_TYPES[$state] ?? (string) $state;
+
+                                        if ($max >= 1) {
+                                            $set('pieces', $max);
+                                        }
+
+                                        Notification::make()
+                                            ->title('Pieces / qty over the limit')
+                                            ->body($max >= 1
+                                                ? 'Only '.$max.' × '.$label.' can be cut (animals cut: '.self::animalsCutValue($get).'). Pieces / qty adjusted to '.$max.'.'
+                                                : $label.' is already fully used in the other rows — reduce those or raise Animals cut.')
+                                            ->danger()
+                                            ->send();
+                                    }
+                                }),
+                            Forms\Components\TextInput::make('pieces')
+                                ->label('Pieces / qty')
+                                ->numeric()
+                                ->step(1)
+                                ->minValue(1)
+                                ->rule('integer')
+                                ->required()
+                                ->live(debounce: 500)
+                                ->maxValue(fn (Forms\Get $get): int => self::maxPiecesForRow($get))
+                                ->helperText(fn (Forms\Get $get): string => self::piecesHelperText($get))
+                                ->afterStateUpdated(function (Forms\Set $set, Forms\Get $get, $state): void {
+                                    if ($state === null || $state === '') {
+                                        return;
+                                    }
+
+                                    $max = self::maxPiecesForRow($get);
+
+                                    if ((int) $state > $max) {
+                                        $row = $get('..');
+                                        $part = is_array($row) ? ($row['part'] ?? null) : null;
+                                        $label = $part ? (CutBatch::CUT_TYPES[$part] ?? $part) : 'this cut';
+
+                                        if ($max >= 1) {
+                                            $set('pieces', $max);
+                                        }
+
+                                        Notification::make()
+                                            ->title('Pieces / qty over the limit')
+                                            ->body($max >= 1
+                                                ? 'Only '.$max.' × '.$label.' can be cut (animals cut: '.self::animalsCutValue($get).'). Pieces / qty set to '.$max.'.'
+                                                : $label.' is already fully used in the other rows — reduce those or raise Animals cut.')
+                                            ->danger()
+                                            ->send();
+                                    }
+                                }),
+                            Forms\Components\TextInput::make('weight_kg')
+                                ->label('Weight (kg)')
+                                ->numeric()
+                                ->inputMode('decimal')
+                                ->step('0.001')
+                                ->minValue(0)
+                                ->required(),
+                        ])
+                        ->columns(3)
+                        ->defaultItems(1)
+                        ->minItems(1)
+                        ->addActionLabel('Add cut row')
+                        ->reorderable(false)
+                        ->live()
+                        ->columnSpanFull(),
+                    Forms\Components\Placeholder::make('cut_totals')
+                        ->label('Calculated from the butchering rows')
+                        ->content(function (Forms\Get $get): string {
+                            $rows = is_array($get('cut_rows')) ? $get('cut_rows') : [];
+                            $count = 0;
+                            $pieces = 0;
+                            $weight = 0.0;
+
+                            foreach ($rows as $row) {
+                                if (! is_array($row) || empty($row['part'])) {
+                                    continue;
                                 }
 
-                                Notification::make()
-                                    ->title('Pieces / qty over the limit')
-                                    ->body($max >= 1
-                                        ? 'Only '.$max.' × '.$label.' can be cut (animals cut: '.self::animalsCutValue($get).'). Pieces / qty set to '.$max.'.'
-                                        : $label.' is already fully used in the other rows — reduce those or raise Animals cut.')
-                                    ->danger()
-                                    ->send();
+                                $count++;
+                                $pieces += (int) ($row['pieces'] ?? 0);
+                                $weight += (float) ($row['weight_kg'] ?? 0);
                             }
-                        }),
-                    Forms\Components\TextInput::make('weight_kg')
-                        ->label('Weight (kg)')
-                        ->numeric()
-                        ->inputMode('decimal')
-                        ->step('0.001')
-                        ->minValue(0)
-                        ->required(),
+
+                            if ($count === 0) {
+                                return 'Add at least one butchering row — the total kg produced is calculated from the row weights.';
+                            }
+
+                            return 'Rows: '.$count.' · Total produced: '.number_format($weight, 3).' kg'.($pieces > 0 ? ' · Pieces: '.$pieces : '');
+                        })
+                        ->columnSpanFull(),
+                ]),
+            Forms\Components\Section::make('Dates & notes')
+                ->description('When the batch was cut and how long the meat keeps.')
+                ->schema([
+                    Forms\Components\DateTimePicker::make('cut_at')
+                        ->label('Cut date / time')
+                        ->default(now()),
+                    Forms\Components\DatePicker::make('expiry_date')
+                        ->helperText('Expiry date for the meat produced in this batch (e.g. mince 3 days, sausage 5 days).'),
+                    Forms\Components\Textarea::make('notes')
+                        ->rows(3)
+                        ->columnSpanFull(),
                 ])
-                ->columns(3)
-                ->defaultItems(1)
-                ->minItems(1)
-                ->addActionLabel('Add cut row')
-                ->reorderable(false)
-                ->live()
-                ->columnSpanFull(),
-            Forms\Components\Placeholder::make('cut_totals')
-                ->label('Calculated from the butchering rows')
-                ->content(function (Forms\Get $get): string {
-                    $rows = is_array($get('cut_rows')) ? $get('cut_rows') : [];
-                    $count = 0;
-                    $pieces = 0;
-                    $weight = 0.0;
-
-                    foreach ($rows as $row) {
-                        if (! is_array($row) || empty($row['part'])) {
-                            continue;
-                        }
-
-                        $count++;
-                        $pieces += (int) ($row['pieces'] ?? 0);
-                        $weight += (float) ($row['weight_kg'] ?? 0);
-                    }
-
-                    if ($count === 0) {
-                        return 'Add at least one butchering row — the total kg produced is calculated from the row weights.';
-                    }
-
-                    return 'Rows: '.$count.' · Total produced: '.number_format($weight, 3).' kg'.($pieces > 0 ? ' · Pieces: '.$pieces : '');
-                }),
-            Forms\Components\DateTimePicker::make('cut_at')
-                ->label('Cut date / time')
-                ->default(now()),
-            Forms\Components\DatePicker::make('expiry_date')
-                ->helperText('Expiry date for the meat produced in this batch (e.g. mince 3 days, sausage 5 days).'),
-            Forms\Components\Textarea::make('notes')->columnSpanFull(),
+                ->columns(2),
         ]);
     }
 

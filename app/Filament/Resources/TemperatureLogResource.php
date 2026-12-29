@@ -28,22 +28,20 @@ class TemperatureLogResource extends Resource
     public static function form(Form $form): Form
     {
         return $form->schema([
-            Forms\Components\Select::make('location')
-                ->options([
-                    'cold_room' => 'Cold Room',
-                    'plant_chiller' => 'Plant Chiller',
-                    'vehicle' => 'Vehicle / Transport',
-                    'store_chiller' => 'Store Chiller',
-                    'other' => 'Other',
+            Forms\Components\Section::make('Temperature reading')
+                ->schema([
+                    Forms\Components\Select::make('location')
+                        ->options(TemperatureLog::LOCATIONS)
+                        ->required(),
+                    Forms\Components\TextInput::make('temperature_c')
+                        ->label('Temperature (°C)')
+                        ->numeric()
+                        ->inputMode('decimal')
+                        ->required(),
+                    Forms\Components\DateTimePicker::make('logged_at')->default(now())->required(),
+                    Forms\Components\Textarea::make('notes')->columnSpanFull(),
                 ])
-                ->required(),
-            Forms\Components\TextInput::make('temperature_c')
-                ->label('Temperature (°C)')
-                ->numeric()
-                ->inputMode('decimal')
-                ->required(),
-            Forms\Components\DateTimePicker::make('logged_at')->default(now())->required(),
-            Forms\Components\Textarea::make('notes')->columnSpanFull(),
+                ->columns(2),
         ]);
     }
 
@@ -52,10 +50,16 @@ class TemperatureLogResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('logged_at')->dateTime()->sortable(),
-                Tables\Columns\TextColumn::make('location')->badge()->color('info'),
+                Tables\Columns\TextColumn::make('location')
+                    ->formatStateUsing(fn (?string $state): string => TemperatureLog::locationLabelFor($state))
+                    ->badge()
+                    ->color('info'),
                 Tables\Columns\TextColumn::make('temperature_c')->label('Temp (°C)')->sortable()
-                    ->color(fn (float $state): string => ($state > 7 || $state < -1) ? 'danger' : 'info')
-                    ->icon(fn (float $state): ?string => ($state > 7 || $state < -1) ? 'heroicon-m-exclamation-triangle' : null)
+                    ->color(fn (TemperatureLog $record): string => $record->isExcursion() ? 'danger' : 'info')
+                    ->icon(fn (TemperatureLog $record): ?string => $record->isExcursion() ? 'heroicon-m-exclamation-triangle' : null)
+                    ->tooltip(fn (TemperatureLog $record): ?string => $record->isExcursion()
+                        ? 'Outside the safe cold-chain range ('.TemperatureLog::SAFE_MIN_C.'°C to '.TemperatureLog::SAFE_MAX_C.'°C).'
+                        : null)
                     ->alignEnd(),
                 Tables\Columns\TextColumn::make('recorder.name')->label('Recorded by')->toggleable(),
                 Tables\Columns\TextColumn::make('notes')->limit(40)->toggleable(),

@@ -49,32 +49,40 @@ class RecallResource extends Resource
     public static function form(Form $form): Form
     {
         return $form->schema([
-            Forms\Components\TextInput::make('code')
-                ->default(fn () => CodeGenerator::make('RCL', Recall::class))
-                ->required()
-                ->maxLength(32)
-                ->unique(ignoreRecord: true),
-            Forms\Components\Select::make('lot_id')
-                ->relationship('lot', 'code')
-                ->getOptionLabelFromRecordUsing(fn (Lot $record): string => $record->selectLabel())
-                ->searchable()
-                ->preload()
-                ->nullable()
-                ->label('Affected animal lot'),
-            Forms\Components\Select::make('product_id')
-                ->relationship('product', 'name')
-                ->searchable()
-                ->preload()
-                ->nullable()
-                ->label('Affected product'),
-            Forms\Components\Textarea::make('reason')->required()->columnSpanFull(),
-            Forms\Components\Select::make('status')
-                ->options(Recall::STATUSES)
-                ->default('open')
-                ->required(),
-            Forms\Components\DateTimePicker::make('initiated_at')->default(now()),
-            Forms\Components\DateTimePicker::make('completed_at'),
-            Forms\Components\Textarea::make('notes')->columnSpanFull(),
+            Forms\Components\Section::make('Details')
+                ->schema([
+                    Forms\Components\TextInput::make('code')
+                        ->default(fn () => CodeGenerator::make('RCL', Recall::class))
+                        ->required()
+                        ->maxLength(32)
+                        ->unique(ignoreRecord: true),
+                    Forms\Components\Select::make('status')
+                        ->options(Recall::STATUSES)
+                        ->default('open')
+                        ->required(),
+                    Forms\Components\Select::make('lot_id')
+                        ->relationship('lot', 'code')
+                        ->getOptionLabelFromRecordUsing(fn (Lot $record): string => $record->selectLabel())
+                        ->searchable()
+                        ->preload()
+                        ->nullable()
+                        ->label('Affected animal lot'),
+                    Forms\Components\Select::make('product_id')
+                        ->relationship('product', 'name')
+                        ->searchable()
+                        ->preload()
+                        ->nullable()
+                        ->label('Affected product'),
+                    Forms\Components\Textarea::make('reason')->required()->columnSpanFull(),
+                ])
+                ->columns(2),
+            Forms\Components\Section::make('Timeline')
+                ->schema([
+                    Forms\Components\DateTimePicker::make('initiated_at')->default(now()),
+                    Forms\Components\DateTimePicker::make('completed_at'),
+                    Forms\Components\Textarea::make('notes')->columnSpanFull(),
+                ])
+                ->columns(2),
         ]);
     }
 

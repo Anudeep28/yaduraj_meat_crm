@@ -29,6 +29,14 @@ class DailyRegisterPage extends Page
 
     public array $totals = ['kg' => 0.0, 'amount' => 0.0];
 
+    /**
+     * Per-payment-mode subtotals, keyed by mode (cash, upi, card, credit; plus
+     * an "other" bucket only when rows have a null/unknown mode).
+     *
+     * @var array<string, array{label: string, count: int, kg: float, amount: float}>
+     */
+    public array $paymentSummary = [];
+
     public array $shopOptions = [];
 
     public string $date = '';
@@ -102,6 +110,60 @@ class DailyRegisterPage extends Page
             'amount' => round((float) $sales->sum('amount'), 2),
         ];
 
+        $this->paymentSummary = $this->summarisePaymentModes($this->rows);
+
         $this->generatedAt = now()->format('d M Y, h:i A');
+    }
+
+    /**
+     * Build payment-mode subtotals from the same rows the register table shows.
+     *
+     * Cash, UPI, Card and Credit are always present (even at zero). Any row
+     * whose mode is null, blank or not one of those four is gathered under
+     * "other", which is only included when it has entries — so the subtotals
+     * always reconcile with the table's amount total.
+     *
+     * @param  array<int, array<string, mixed>>  $rows
+     * @return array<string, array{label: string, count: int, kg: float, amount: float}>
+     */
+    private function summarisePaymentModes(array $rows): array
+    {
+        $summary = [
+            'cash' => ['label' => 'Cash', 'count' => 0, 'kg' => 0.0, 'amount' => 0.0],
+            'upi' => ['label' => 'UPI', 'count' => 0, 'kg' => 0.0, 'amount' => 0.0],
+            'card' => ['label' => 'Card', 'count' => 0, 'kg' => 0.0, 'amount' => 0.0],
+            'credit' => ['label' => 'Credit', 'count' => 0, 'kg' => 0.0, 'amount' => 0.0],
+        ];
+
+        $other = ['label' => 'Other', 'count' => 0, 'kg' => 0.0, 'amount' => 0.0];
+
+        foreach ($rows as $row) {
+            $mode = strtolower(trim((string) ($row['payment_mode'] ?? '')));
+
+            if (! array_key_exists($mode, $summary)) {
+                $other['count']++;
+                $other['kg'] += (float) ($row['quantity_kg'] ?? 0);
+                $other['amount'] += (float) ($row['amount'] ?? 0);
+
+                continue;
+            }
+
+            $summary[$mode]['count']++;
+            $summary[$mode]['kg'] += (float) ($row['quantity_kg'] ?? 0);
+            $summary[$mode]['amount'] += (float) ($row['amount'] ?? 0);
+        }
+
+        foreach ($summary as $mode => $totals) {
+            $summary[$mode]['kg'] = round($totals['kg'], 3);
+            $summary[$mode]['amount'] = round($totals['amount'], 2);
+        }
+
+        if ($other['count'] > 0) {
+            $other['kg'] = round($other['kg'], 3);
+            $other['amount'] = round($other['amount'], 2);
+            $summary['other'] = $other;
+        }
+
+        return $summary;
     }
 }

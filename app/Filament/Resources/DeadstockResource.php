@@ -62,50 +62,59 @@ class DeadstockResource extends Resource
     public static function form(Form $form): Form
     {
         return $form->schema([
-            Forms\Components\TextInput::make('code')
-                ->default(fn () => CodeGenerator::make('DS', Deadstock::class))
-                ->required()
-                ->maxLength(32)
-                ->unique(ignoreRecord: true),
-            Forms\Components\Select::make('lot_id')
-                ->label('Animal Lot')
-                ->options(fn (?Deadstock $record): array => Lot::selectionOptions($record?->lot_id, (int) ($record?->animal_count ?? 0)))
-                ->searchable()
-                ->required()
-                ->live()
-                ->default(fn () => request()->integer('lot_id') ?: null)
-                ->rule('exists:lots,id')
-                ->helperText(function (Forms\Get $get, ?Deadstock $record): string {
-                    $available = self::availableAnimals($get('lot_id'), $record);
+            Forms\Components\Section::make('Record details')
+                ->schema([
+                    Forms\Components\TextInput::make('code')
+                        ->default(fn () => CodeGenerator::make('DS', Deadstock::class))
+                        ->required()
+                        ->maxLength(32)
+                        ->unique(ignoreRecord: true),
+                    Forms\Components\DateTimePicker::make('recorded_at')->default(now())->required(),
+                ])
+                ->columns(2),
+            Forms\Components\Section::make('Loss details')
+                ->schema([
+                    Forms\Components\Select::make('lot_id')
+                        ->label('Animal Lot')
+                        ->options(fn (?Deadstock $record): array => Lot::selectionOptions($record?->lot_id, (int) ($record?->animal_count ?? 0)))
+                        ->searchable()
+                        ->required()
+                        ->live()
+                        ->default(fn () => request()->integer('lot_id') ?: null)
+                        ->rule('exists:lots,id')
+                        ->columnSpanFull()
+                        ->helperText(function (Forms\Get $get, ?Deadstock $record): string {
+                            $available = self::availableAnimals($get('lot_id'), $record);
 
-                    if ($available === null) {
-                        return 'Choose the animal lot the animals belonged to — each option shows the code, species and live count.';
-                    }
+                            if ($available === null) {
+                                return 'Choose the animal lot the animals belonged to — each option shows the code, species and live count.';
+                            }
 
-                    $lot = Lot::query()->withAnimalStock()->find($get('lot_id'));
+                            $lot = Lot::query()->withAnimalStock()->find($get('lot_id'));
 
-                    return ($lot ? $lot->selectLabel().' — ' : '').$available.' live animal(s) can be recorded as deadstock.';
-                }),
-            Forms\Components\TextInput::make('animal_count')
-                ->label('Animals died')
-                ->numeric()
-                ->step(1)
-                ->minValue(1)
-                ->rule('integer')
-                ->required()
-                ->maxValue(fn (Forms\Get $get, ?Deadstock $record) => self::availableAnimals($get('lot_id'), $record))
-                ->helperText('Number of animals from this lot that died before cutting.'),
-            Forms\Components\TextInput::make('weight_kg')
-                ->label('Approx. weight (kg)')
-                ->numeric()
-                ->inputMode('decimal')
-                ->step('0.001')
-                ->helperText('Optional — approximate live weight lost.'),
-            Forms\Components\Select::make('reason')
-                ->options(Deadstock::REASONS)
-                ->required(),
-            Forms\Components\DateTimePicker::make('recorded_at')->default(now())->required(),
-            Forms\Components\Textarea::make('notes')->columnSpanFull(),
+                            return ($lot ? $lot->selectLabel().' — ' : '').$available.' live animal(s) can be recorded as deadstock.';
+                        }),
+                    Forms\Components\TextInput::make('animal_count')
+                        ->label('Animals died')
+                        ->numeric()
+                        ->step(1)
+                        ->minValue(1)
+                        ->rule('integer')
+                        ->required()
+                        ->maxValue(fn (Forms\Get $get, ?Deadstock $record) => self::availableAnimals($get('lot_id'), $record))
+                        ->helperText('Number of animals from this lot that died before cutting.'),
+                    Forms\Components\TextInput::make('weight_kg')
+                        ->label('Approx. weight (kg)')
+                        ->numeric()
+                        ->inputMode('decimal')
+                        ->step('0.001')
+                        ->helperText('Optional — approximate live weight lost.'),
+                    Forms\Components\Select::make('reason')
+                        ->options(Deadstock::REASONS)
+                        ->required(),
+                    Forms\Components\Textarea::make('notes')->columnSpanFull(),
+                ])
+                ->columns(2),
         ]);
     }
 

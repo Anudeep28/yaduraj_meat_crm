@@ -32,30 +32,38 @@ class UserResource extends Resource
     {
         return $form
             ->schema([
-                Forms\Components\TextInput::make('name')
-                    ->required()
-                    ->maxLength(255),
-                Forms\Components\TextInput::make('email')
-                    ->email()
-                    ->required()
-                    ->unique(ignoreRecord: true)
-                    ->maxLength(255),
-                Forms\Components\TextInput::make('password')
-                    ->password()
-                    ->dehydrated(fn ($state) => filled($state))
-                    ->required(fn (string $context) => $context === 'create')
-                    ->revealable()
-                    ->helperText('Leave blank to keep the current password.'),
-                Forms\Components\Select::make('roles')
-                    ->relationship('roles', 'name')
-                    ->multiple()
-                    ->preload(),
-                Forms\Components\Select::make('store_id')
-                    ->relationship('store', 'name')
-                    ->searchable()
-                    ->preload()
-                    ->placeholder('Not assigned')
-                    ->helperText('Assign a shop to shop managers / shop staff.'),
+                Forms\Components\Section::make('Account')
+                    ->schema([
+                        Forms\Components\TextInput::make('name')
+                            ->required()
+                            ->maxLength(255),
+                        Forms\Components\TextInput::make('email')
+                            ->email()
+                            ->required()
+                            ->unique(ignoreRecord: true)
+                            ->maxLength(255),
+                        Forms\Components\TextInput::make('password')
+                            ->password()
+                            ->dehydrated(fn ($state) => filled($state))
+                            ->required(fn (string $context) => $context === 'create')
+                            ->revealable()
+                            ->helperText('Leave blank to keep the current password.'),
+                    ])
+                    ->columns(2),
+                Forms\Components\Section::make('Access')
+                    ->schema([
+                        Forms\Components\Select::make('roles')
+                            ->relationship('roles', 'name')
+                            ->multiple()
+                            ->preload(),
+                        Forms\Components\Select::make('store_id')
+                            ->relationship('store', 'name')
+                            ->searchable()
+                            ->preload()
+                            ->placeholder('Not assigned')
+                            ->helperText('Assign a shop to shop managers / shop staff.'),
+                    ])
+                    ->columns(2),
             ]);
     }
 

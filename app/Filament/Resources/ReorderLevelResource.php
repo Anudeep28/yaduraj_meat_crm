@@ -46,25 +46,29 @@ class ReorderLevelResource extends Resource
     public static function form(Form $form): Form
     {
         return $form->schema([
-            Forms\Components\Select::make('store_id')
-                ->relationship('store', 'name')
-                ->searchable()
-                ->preload()
-                ->default(fn () => auth()->user()?->store_id)
-                ->required(fn () => ! StoreScope::isLocked())
-                ->visible(fn () => ! StoreScope::isLocked()),
-            Forms\Components\Select::make('product_id')
-                ->relationship('product', 'name')
-                ->searchable()
-                ->preload()
-                ->required(),
-            Forms\Components\TextInput::make('reorder_level')
-                ->label('Reorder level (kg)')
-                ->numeric()
-                ->inputMode('decimal')
-                ->step('0.001')
-                ->required()
-                ->helperText('Stock below this level is flagged Low for this shop. This overrides the product-level reorder level.'),
+            Forms\Components\Section::make('Reorder level')
+                ->schema([
+                    Forms\Components\Select::make('store_id')
+                        ->relationship('store', 'name')
+                        ->searchable()
+                        ->preload()
+                        ->default(fn () => auth()->user()?->store_id)
+                        ->required(fn () => ! StoreScope::isLocked())
+                        ->visible(fn () => ! StoreScope::isLocked()),
+                    Forms\Components\Select::make('product_id')
+                        ->relationship('product', 'name')
+                        ->searchable()
+                        ->preload()
+                        ->required(),
+                    Forms\Components\TextInput::make('reorder_level')
+                        ->label('Reorder level (kg)')
+                        ->numeric()
+                        ->inputMode('decimal')
+                        ->step('0.001')
+                        ->required()
+                        ->helperText('Stock below this level is flagged Low for this shop. This overrides the product-level reorder level.'),
+                ])
+                ->columns(2),
         ]);
     }
 

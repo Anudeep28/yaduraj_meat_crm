@@ -45,16 +45,24 @@ class StoreResource extends Resource
     public static function form(Form $form): Form
     {
         return $form->schema([
-            Forms\Components\TextInput::make('name')->required()->maxLength(255),
-            Forms\Components\TextInput::make('code')
-                ->default(fn () => CodeGenerator::make('STO', Store::class))
-                ->required()
-                ->maxLength(32)
-                ->unique(ignoreRecord: true),
-            Forms\Components\TextInput::make('manager_name')->maxLength(255),
-            Forms\Components\TextInput::make('phone')->tel()->maxLength(64),
-            Forms\Components\Textarea::make('address')->columnSpanFull(),
-            Forms\Components\Toggle::make('is_active')->default(true),
+            Forms\Components\Section::make('Details')
+                ->schema([
+                    Forms\Components\TextInput::make('name')->required()->maxLength(255),
+                    Forms\Components\TextInput::make('code')
+                        ->default(fn () => CodeGenerator::make('STO', Store::class))
+                        ->required()
+                        ->maxLength(32)
+                        ->unique(ignoreRecord: true),
+                    Forms\Components\TextInput::make('manager_name')->maxLength(255),
+                    Forms\Components\TextInput::make('phone')->tel()->maxLength(64),
+                ])
+                ->columns(2),
+            Forms\Components\Section::make('Location & status')
+                ->schema([
+                    Forms\Components\Textarea::make('address')->columnSpanFull(),
+                    Forms\Components\Toggle::make('is_active')->default(true),
+                ])
+                ->columns(2),
         ]);
     }
 

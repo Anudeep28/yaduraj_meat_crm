@@ -23,10 +23,20 @@
     </div>
 
     <div class="emsp-register">
-        <div class="emsp-register-head">
-            <div>
-                <div class="emsp-register-brand">English Meat Shop</div>
-                <div class="emsp-register-title">Daily Sales Register</div>
+        <div class="emsp-register-head" style="-webkit-print-color-adjust:exact;print-color-adjust:exact">
+            <div style="display:flex;align-items:center;gap:.75rem;min-width:0">
+                <img
+                    src="{{ asset('images/logo.png') }}"
+                    alt="English Meat Shop emblem"
+                    width="390"
+                    height="384"
+                    decoding="async"
+                    style="display:block;flex:none;width:auto;height:3.25rem;object-fit:contain"
+                >
+                <div>
+                    <div class="emsp-register-brand">English Meat Shop</div>
+                    <div class="emsp-register-title">Daily Sales Register</div>
+                </div>
             </div>
             <div style="text-align:right;font-size:.85rem;line-height:1.7">
                 <div><strong>Date:</strong> {{ \Carbon\Carbon::parse($date)->format('d M Y') }}</div>
@@ -87,6 +97,28 @@
                 </tfoot>
             @endif
         </table>
+
+        <div class="emsp-payment-summary" style="margin-top:1.25rem;padding:.75rem .85rem;border:1px solid #eadfd2;border-radius:.65rem;background:#fffaf3;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid;page-break-inside:avoid">
+            <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.35rem .75rem;margin-bottom:.55rem">
+                <div style="font-size:.72rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#7a1e2b">Payment Mode Summary</div>
+                <div class="emsp-muted" style="font-size:.72rem">{{ count($rows) }} {{ count($rows) === 1 ? 'sale' : 'sales' }} · total ₹{{ number_format($totals['amount'], 2) }}</div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(7.75rem,1fr));gap:.5rem">
+                @foreach ($paymentSummary as $mode)
+                    <div style="border:1px solid #eadfd2;border-radius:.55rem;padding:.5rem .6rem;background:#fff;break-inside:avoid;page-break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact">
+                        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:.35rem">
+                            <span style="font-size:.68rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#8a6a4f">{{ $mode['label'] }}</span>
+                            <span class="emsp-muted" style="font-size:.66rem;white-space:nowrap">{{ $mode['count'] }} {{ $mode['count'] === 1 ? 'entry' : 'entries' }}</span>
+                        </div>
+                        <div style="margin-top:.15rem;font-size:1rem;font-weight:700;line-height:1.25;color:#3a1a1f;font-variant-numeric:tabular-nums;white-space:nowrap">₹{{ number_format($mode['amount'], 2) }}</div>
+                        <div class="emsp-muted" style="font-size:.66rem;font-variant-numeric:tabular-nums">{{ number_format($mode['kg'], 3) }} kg</div>
+                    </div>
+                @endforeach
+            </div>
+            @isset($paymentSummary['other'])
+                <div class="emsp-muted" style="margin-top:.45rem;font-size:.66rem;line-height:1.45">Other covers sales with no payment mode or an unrecognised mode, so every rupee in the table total is accounted for.</div>
+            @endisset
+        </div>
 
         <div class="emsp-sign">
             <div>

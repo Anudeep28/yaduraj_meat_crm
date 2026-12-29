@@ -353,14 +353,35 @@ class DemoDataSeeder extends Seeder
             ['target_amount' => 45000]
         );
 
-        TemperatureLog::firstOrCreate(
-            ['notes' => 'Demo cold-room reading'],
-            [
-                'location' => 'cold_room',
-                'temperature_c' => 2.5,
-                'logged_at' => now()->subHours(4),
-            ]
-        );
+        // Seven days of demo cold-chain readings, including a few excursions,
+        // so the temperature chart and safe-zone band have something to show.
+        $temperatureAnchor = now()->subHours(2)->startOfMinute();
+        $temperatureSeries = [
+            'cold_room' => [3.1, 2.8, 3.4, 2.6, -1.8, 2.7, 2.5],
+            'plant_chiller' => [3.8, 4.1, 3.6, 4.0, 8.8, 3.9, 4.2],
+            'vehicle' => [3.0, 4.5, 5.2, 3.9, 4.3, 9.6, 4.1],
+            'store_chiller' => [4.0, 3.7, 4.4, 3.9, 4.1, 3.8, 2.9],
+        ];
+
+        foreach ($temperatureSeries as $location => $temperatures) {
+            $lastIndex = count($temperatures) - 1;
+
+            foreach ($temperatures as $index => $temperature) {
+                $daysAgo = $lastIndex - $index;
+                $note = ($location === 'cold_room' && $daysAgo === 0)
+                    ? 'Demo cold-room reading'
+                    : 'Demo cold-chain log: '.$location.' day '.$daysAgo;
+
+                TemperatureLog::updateOrCreate(
+                    ['notes' => $note],
+                    [
+                        'location' => $location,
+                        'temperature_c' => $temperature,
+                        'logged_at' => $temperatureAnchor->copy()->subDays($daysAgo),
+                    ]
+                );
+            }
+        }
 
         $this->command->info('English Meat Shop demo data seeded (idempotent).');
     }

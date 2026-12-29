@@ -31,42 +31,50 @@ class ProductResource extends Resource
     public static function form(Form $form): Form
     {
         return $form->schema([
-            Forms\Components\TextInput::make('name')->required()->maxLength(255),
-            Forms\Components\TextInput::make('sku')
-                ->label('SKU')
-                ->required()
-                ->maxLength(64)
-                ->unique(ignoreRecord: true),
-            Forms\Components\Select::make('category')
-                ->options([
-                    'primal' => 'Primal Cut',
-                    'mince' => 'Minced',
-                    'burger' => 'Burger',
-                    'sausage' => 'Sausage',
-                    'kofta' => 'Kofta',
-                    'other' => 'Other',
-                ]),
-            Forms\Components\Select::make('unit')
-                ->options(['kg' => 'Kilogram', 'piece' => 'Piece', 'pack' => 'Pack'])
-                ->default('kg')
-                ->required(),
-            Forms\Components\TextInput::make('default_price')
-                ->numeric()
-                ->prefix(config('app.currency_symbol', '₹'))
-                ->inputMode('decimal'),
-            Forms\Components\TextInput::make('reorder_level')
-                ->label('Reorder level (min stock)')
-                ->numeric()
-                ->inputMode('decimal')
-                ->default(0)
-                ->helperText('When a shop’s stock falls below this, it is flagged for restock.'),
-            Forms\Components\TextInput::make('shelf_life_days')
-                ->label('Shelf life (days)')
-                ->numeric()
-                ->step(1)
-                ->minValue(0)
-                ->helperText('Used to auto-calculate expiry dates for new manufacturing batches.'),
-            Forms\Components\Toggle::make('is_active')->default(true),
+            Forms\Components\Section::make('Details')
+                ->schema([
+                    Forms\Components\TextInput::make('name')->required()->maxLength(255),
+                    Forms\Components\TextInput::make('sku')
+                        ->label('SKU')
+                        ->required()
+                        ->maxLength(64)
+                        ->unique(ignoreRecord: true),
+                    Forms\Components\Select::make('category')
+                        ->options([
+                            'primal' => 'Primal Cut',
+                            'mince' => 'Minced',
+                            'burger' => 'Burger',
+                            'sausage' => 'Sausage',
+                            'kofta' => 'Kofta',
+                            'other' => 'Other',
+                        ]),
+                    Forms\Components\Select::make('unit')
+                        ->options(['kg' => 'Kilogram', 'piece' => 'Piece', 'pack' => 'Pack'])
+                        ->default('kg')
+                        ->required(),
+                ])
+                ->columns(2),
+            Forms\Components\Section::make('Pricing & stock')
+                ->schema([
+                    Forms\Components\TextInput::make('default_price')
+                        ->numeric()
+                        ->prefix(config('app.currency_symbol', '₹'))
+                        ->inputMode('decimal'),
+                    Forms\Components\TextInput::make('reorder_level')
+                        ->label('Reorder level (min stock)')
+                        ->numeric()
+                        ->inputMode('decimal')
+                        ->default(0)
+                        ->helperText('When a shop’s stock falls below this, it is flagged for restock.'),
+                    Forms\Components\TextInput::make('shelf_life_days')
+                        ->label('Shelf life (days)')
+                        ->numeric()
+                        ->step(1)
+                        ->minValue(0)
+                        ->helperText('Used to auto-calculate expiry dates for new manufacturing batches.'),
+                    Forms\Components\Toggle::make('is_active')->default(true),
+                ])
+                ->columns(2),
         ]);
     }
 

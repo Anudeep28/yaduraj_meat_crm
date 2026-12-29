@@ -66,7 +66,7 @@ class TraceService
                 'cut_batches' => $cutBatches,
                 'manufacturing_batches' => $manufacturingBatches,
             ],
-            'downstream' => $this->downstream($lot->id, $cutIds, $mfgIds),
+            'downstream' => $this->downstream([$lot->id], $cutIds, $mfgIds),
         ];
     }
 
@@ -91,7 +91,7 @@ class TraceService
                     ? collect()
                     : ManufacturingBatch::with('product')->whereIn('id', $mfgIds)->get(),
             ],
-            'downstream' => $this->downstream($cut->lot_id, [$cut->id], $mfgIds),
+            'downstream' => $this->downstream($cut->lot_id ? [$cut->lot_id] : [], [$cut->id], $mfgIds),
         ];
     }
 
@@ -111,7 +111,7 @@ class TraceService
                 'manufacturing_batches' => collect([$mfg]),
             ],
             'downstream' => $this->downstream(
-                null,
+                $lots->pluck('id')->all(),
                 $cuts->pluck('id')->all(),
                 [$mfg->id]
             ),
@@ -139,7 +139,7 @@ class TraceService
                 'manufacturing_batches' => $mfgs,
             ],
             'downstream' => $this->downstream(
-                null,
+                [],
                 $cutIds,
                 $mfgs->pluck('id')->all(),
                 $product->id
@@ -149,22 +149,59 @@ class TraceService
 
     public function traceOrder(Order $order): array
     {
+        $items = $order->items()->with(['product', 'lot', 'cutBatch.lot', 'manufacturingBatch.product'])->get();
+
+        $lotIds = $items->pluck('lot_id')->filter()->unique()->values()->all();
+        $cutIds = $items->pluck('cut_batch_id')->filter()->unique()->values()->all();
+        $mfgIds = $items->pluck('manufacturing_batch_id')->filter()->unique()->values()->all();
+
+        // Walk one step upstream from every link on the order lines:
+        //   manufacturing batch → the cut batches it consumed
+        //   animal lot          → the cut batches cut from it
+        //   cut batch           → the manufacturing batches that used it
+        // This makes an order trace show the processing and origin behind what
+        // was sold, instead of an empty upstream / processing section.
+        if ($mfgIds !== []) {
+            $cutIds = array_merge($cutIds, DB::table('manufacturing_batch_cut_batch')
+                ->whereIn('manufacturing_batch_id', $mfgIds)
+                ->pluck('cut_batch_id')
+                ->all());
+        }
+
+        if ($lotIds !== []) {
+            $cutIds = array_merge($cutIds, CutBatch::whereIn('lot_id', $lotIds)->pluck('id')->all());
+        }
+
+        $cutIds = array_values(array_unique(array_map('intval', $cutIds)));
+
+        if ($cutIds !== []) {
+            $mfgIds = array_merge($mfgIds, $this->manufacturingIdsForCuts($cutIds));
+            $lotIds = array_merge($lotIds, CutBatch::whereIn('id', $cutIds)->whereNotNull('lot_id')->pluck('lot_id')->all());
+        }
+
+        $lotIds = array_values(array_unique(array_map('intval', $lotIds)));
+        $mfgIds = array_values(array_unique(array_map('intval', $mfgIds)));
+
+        $lots = $lotIds === [] ? collect() : Lot::whereIn('id', $lotIds)->orderBy('code')->get();
+        $cutBatches = $cutIds === [] ? collect() : CutBatch::with('lot')->whereIn('id', $cutIds)->orderBy('cut_at')->get();
+        $manufacturingBatches = $mfgIds === [] ? collect() : ManufacturingBatch::with('product')->whereIn('id', $mfgIds)->get();
+
         return [
             'found' => true,
             'type' => 'Order',
             'code' => $order->order_number,
             'model' => $order,
-            'upstream' => [],
+            'upstream' => $this->upstreamFromLots($lots),
             'processing' => [
-                'cut_batches' => collect(),
-                'manufacturing_batches' => collect(),
+                'cut_batches' => $cutBatches,
+                'manufacturing_batches' => $manufacturingBatches,
             ],
             'downstream' => [
                 'distributions' => collect(),
                 'orders' => collect([$order]),
                 'stock' => collect(),
             ],
-            'items' => $order->items()->with(['product', 'lot', 'cutBatch.lot', 'manufacturingBatch.product'])->get(),
+            'items' => $items,
         ];
     }
 
@@ -210,15 +247,17 @@ class TraceService
      * Find every downstream distribution, order and stock movement that
      * carries the given lineage (lot / cut batches / manufacturing batches).
      */
-    protected function downstream(?int $lotId, array $cutIds, array $mfgIds, ?int $productId = null): array
+    protected function downstream(array $lotIds, array $cutIds, array $mfgIds, ?int $productId = null): array
     {
-        $lineage = function ($q) use ($lotId, $cutIds, $mfgIds, $productId) {
-            $q->where(function ($qq) use ($lotId, $cutIds, $mfgIds, $productId) {
+        $lotIds = array_values(array_unique(array_map('intval', $lotIds)));
+
+        $lineage = function ($q) use ($lotIds, $cutIds, $mfgIds, $productId) {
+            $q->where(function ($qq) use ($lotIds, $cutIds, $mfgIds, $productId) {
                 if ($productId !== null) {
                     $qq->where('product_id', $productId);
                 }
-                if ($lotId !== null) {
-                    $qq->orWhere('lot_id', $lotId);
+                if ($lotIds !== []) {
+                    $qq->orWhereIn('lot_id', $lotIds);
                 }
                 if ($cutIds !== []) {
                     $qq->orWhereIn('cut_batch_id', $cutIds);

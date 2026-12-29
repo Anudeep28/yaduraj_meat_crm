@@ -4,7 +4,9 @@ namespace App\Filament\Widgets;
 
 use App\Models\DailySale;
 use App\Models\Store;
+use App\Support\ChartTheme;
 use App\Support\StoreScope;
+use Filament\Support\RawJs;
 use Filament\Widgets\ChartWidget;
 
 class SalesByShopChart extends ChartWidget
@@ -22,6 +24,11 @@ class SalesByShopChart extends ChartWidget
     public static function canView(): bool
     {
         return ! StoreScope::isLocked();
+    }
+
+    protected function getOptions(): RawJs
+    {
+        return ChartTheme::currencyDoughnut();
     }
 
     protected function getType(): string
@@ -51,9 +58,10 @@ class SalesByShopChart extends ChartWidget
                 [
                     'label' => 'Sales (₹)',
                     'data' => $values,
-                    'backgroundColor' => ['#7a1e2b', '#c9963c', '#2f7d5b', '#6d4c3d', '#a1625a'],
-                    'borderColor' => '#ffffff',
-                    'borderWidth' => 2,
+                    'backgroundColor' => ChartTheme::PALETTE,
+                    'borderColor' => ChartTheme::PAPER,
+                    'borderWidth' => 3,
+                    'hoverOffset' => 6,
                 ],
             ],
             'labels' => $labels,

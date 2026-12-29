@@ -63,25 +63,29 @@ class RestockRequestResource extends Resource
     public static function form(Form $form): Form
     {
         return $form->schema([
-            Forms\Components\Select::make('store_id')
-                ->relationship('store', 'name')
-                ->searchable()
-                ->preload()
-                ->default(fn () => auth()->user()?->store_id)
-                ->required(fn () => ! StoreScope::isLocked())
-                ->visible(fn () => ! StoreScope::isLocked()),
-            Forms\Components\Select::make('product_id')
-                ->relationship('product', 'name')
-                ->searchable()
-                ->preload()
-                ->required(),
-            Forms\Components\TextInput::make('quantity_kg')
-                ->label('Quantity requested (kg)')
-                ->numeric()
-                ->inputMode('decimal')
-                ->step('0.001')
-                ->required(),
-            Forms\Components\Textarea::make('notes')->columnSpanFull(),
+            Forms\Components\Section::make('Request details')
+                ->schema([
+                    Forms\Components\Select::make('store_id')
+                        ->relationship('store', 'name')
+                        ->searchable()
+                        ->preload()
+                        ->default(fn () => auth()->user()?->store_id)
+                        ->required(fn () => ! StoreScope::isLocked())
+                        ->visible(fn () => ! StoreScope::isLocked()),
+                    Forms\Components\Select::make('product_id')
+                        ->relationship('product', 'name')
+                        ->searchable()
+                        ->preload()
+                        ->required(),
+                    Forms\Components\TextInput::make('quantity_kg')
+                        ->label('Quantity requested (kg)')
+                        ->numeric()
+                        ->inputMode('decimal')
+                        ->step('0.001')
+                        ->required(),
+                    Forms\Components\Textarea::make('notes')->columnSpanFull(),
+                ])
+                ->columns(2),
         ]);
     }
 

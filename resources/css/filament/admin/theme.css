@@ -437,6 +437,14 @@ body.fi-body textarea {
     font-size: .75rem;
 }
 
+.fi-wi-stats-overview-stat:has(.fi-wi-stats-overview-stat-chart) {
+    padding-bottom: 2.65rem;
+}
+
+.fi-wi-stats-overview-stat-chart {
+    opacity: .9;
+}
+
 /* ==========================================================================
    3. Filament controls
    ========================================================================== */
@@ -1616,5 +1624,949 @@ select.emsp-input {
         animation-duration: .001ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: .001ms !important;
+    }
+}
+
+/* ==========================================================================
+   9. QR label page (LabelPage) — brand sticker, thermal roll & A4 sheet
+   Everything below is scoped to .emsp-label-* (plus the two named @page rules,
+   which only apply to elements that opt in with the `page` property). Sizes use
+   physical units (mm / pt) so the thermal sticker is exactly 50 × 30 mm and
+   the A4 sheet is exactly 210 × 297 mm when printed at 100%.
+   ========================================================================== */
+
+@page emsp-label-thermal {
+    size: 50mm 30mm;
+    margin: 0;
+}
+
+@page emsp-label-a4 {
+    size: A4 portrait;
+    margin: 0;
+}
+
+.emsp-label-page {
+    --emsp-label-w: 50mm;
+    --emsp-label-h: 30mm;
+    --emsp-label-wine: #6d1726;
+    --emsp-label-wine-deep: #3c0d16;
+    --emsp-label-brass: #b08642;
+    --emsp-label-ink: #2c1b1d;
+    --emsp-label-soft: #75604f;
+    --emsp-label-paper: #fffdf8;
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    width: 100%;
+    max-width: 68rem;
+    margin: 0 auto;
+}
+
+/* --- Screen-only toolbar: record summary, format selector, print button --- */
+
+.emsp-label-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .9rem 1.5rem;
+    padding: 1.1rem 1.25rem;
+    border: 1px solid rgba(166, 134, 94, .28);
+    border-radius: 1rem;
+    background: rgba(255, 253, 248, .93);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 20px 48px -36px rgba(61, 13, 22, .5);
+}
+
+.emsp-label-toolbar__intro {
+    min-width: 0;
+}
+
+.emsp-label-toolbar__eyebrow {
+    color: #8a6a4f;
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .14em;
+    line-height: 1.2;
+    text-transform: uppercase;
+}
+
+.emsp-label-toolbar__code {
+    margin-top: .2rem;
+    color: var(--emsp-label-wine-deep);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.emsp-label-toolbar__item {
+    margin-top: .15rem;
+    color: #5d4a3c;
+    font-size: .8625rem;
+    line-height: 1.45;
+}
+
+.emsp-label-toolbar__note {
+    margin: .35rem 0 0;
+    color: #8b7566;
+    font-size: .75rem;
+    line-height: 1.5;
+}
+
+.emsp-label-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: .75rem;
+    min-width: 0;
+}
+
+.emsp-label-formats {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.emsp-label-formats__legend {
+    margin-bottom: .35rem;
+    padding: 0;
+    color: #6b5645;
+    font-size: .75rem;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.emsp-label-formats__grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.emsp-label-format {
+    position: relative;
+    display: block;
+    margin: 0;
+    cursor: pointer;
+}
+
+.emsp-label-format__input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.emsp-label-format__card {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    min-height: 2.9rem;
+    padding: .42rem .65rem;
+    border: 1px solid rgba(136, 102, 66, .24);
+    border-radius: .75rem;
+    background: #fffaf3;
+    color: var(--emsp-label-ink);
+    transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease;
+}
+
+.emsp-label-format:hover .emsp-label-format__card {
+    border-color: rgba(176, 134, 66, .6);
+    background: #fffdf9;
+}
+
+.emsp-label-format__input:checked + .emsp-label-format__card {
+    border-color: var(--emsp-label-wine);
+    background: linear-gradient(180deg, #fffdf8 0%, #fbf1e5 100%);
+    box-shadow: 0 0 0 1px rgba(109, 23, 38, .55), 0 10px 18px -16px rgba(61, 13, 22, .55);
+}
+
+.emsp-label-format__input:focus-visible + .emsp-label-format__card {
+    outline: 2px solid var(--emsp-label-brass);
+    outline-offset: 2px;
+}
+
+.emsp-label-format__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: .5rem;
+    background: rgba(109, 23, 38, .08);
+    color: var(--emsp-label-wine);
+}
+
+.emsp-label-format__icon svg {
+    width: 1.05rem;
+    height: 1.05rem;
+}
+
+.emsp-label-format__copy {
+    display: flex;
+    flex-direction: column;
+    gap: .12rem;
+    line-height: 1.15;
+    white-space: nowrap;
+}
+
+.emsp-label-format__title {
+    color: #3a1a1f;
+    font-size: .82rem;
+    font-weight: 650;
+}
+
+.emsp-label-format__desc {
+    color: #7a6353;
+    font-size: .69rem;
+}
+
+.emsp-label-format__check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 1rem;
+    height: 1rem;
+    margin-left: .1rem;
+    border: 1.5px solid #c9b49a;
+    border-radius: 9999px;
+    transition: border-color .16s ease, background-color .16s ease;
+}
+
+.emsp-label-format__input:checked + .emsp-label-format__card .emsp-label-format__check {
+    border-color: var(--emsp-label-wine);
+    background: var(--emsp-label-wine);
+}
+
+.emsp-label-format__input:checked + .emsp-label-format__card .emsp-label-format__check::after {
+    content: '';
+    width: .36rem;
+    height: .36rem;
+    border-radius: 9999px;
+    background: #fff8ee;
+}
+
+.emsp-label-print {
+    height: 2.9rem;
+    padding-inline: 1.15rem;
+    white-space: nowrap;
+}
+
+.emsp-label-print__icon {
+    flex: 0 0 auto;
+    width: 1.05rem;
+    height: 1.05rem;
+}
+
+.emsp-label-toolbar__status {
+    display: flex;
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .25rem .9rem;
+    margin: 0;
+    padding-top: .7rem;
+    border-top: 1px dashed rgba(166, 134, 94, .35);
+    color: #6b5645;
+    font-size: .78rem;
+    line-height: 1.45;
+}
+
+.emsp-label-toolbar__mode {
+    color: var(--emsp-label-wine);
+    font-weight: 600;
+}
+
+.emsp-label-toolbar__hint {
+    color: #8b7566;
+}
+
+/* --- Empty / unknown-code state --- */
+
+.emsp-label-empty {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    max-width: 44rem;
+    margin: 0 auto;
+    padding: 1.5rem 1.6rem;
+}
+
+.emsp-label-empty__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: .85rem;
+    background: #f4ece0;
+    color: var(--emsp-label-wine);
+}
+
+.emsp-label-empty__icon svg {
+    width: 1.4rem;
+    height: 1.4rem;
+}
+
+.emsp-label-empty__icon--warn {
+    background: #fbead0;
+    color: #8a5a12;
+}
+
+.emsp-label-empty__body {
+    min-width: 0;
+}
+
+.emsp-label-empty__title {
+    margin: 0;
+    color: var(--emsp-label-ink);
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: -.01em;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.emsp-label-empty__text {
+    margin: .35rem 0 .9rem;
+    color: #6b5645;
+    font-size: .875rem;
+    line-height: 1.6;
+}
+
+/* --- Preview stage, sheet and cut guides --- */
+
+.emsp-label-stage {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem;
+    overflow-x: auto;
+    border: 1px solid rgba(166, 134, 94, .22);
+    border-radius: 1rem;
+    background:
+        radial-gradient(620px 300px at 50% 0%, rgba(201, 154, 82, .16), transparent 70%),
+        repeating-linear-gradient(135deg, rgba(136, 102, 66, .035) 0 1px, transparent 1px 10px),
+        #f4ecdf;
+}
+
+.emsp-label-sheet {
+    box-sizing: border-box;
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    background: var(--emsp-label-paper);
+    color: var(--emsp-label-ink);
+}
+
+/* Thermal preview: one 50 × 30 mm sticker, enlarged on screen only. */
+.emsp-label-page[data-format="thermal"] .emsp-label-sheet {
+    width: var(--emsp-label-w);
+    height: var(--emsp-label-h);
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    zoom: 1.9;
+}
+
+.emsp-label-page[data-format="thermal"] .emsp-label-sheet__head,
+.emsp-label-page[data-format="thermal"] .emsp-label-sheet__foot {
+    display: none;
+}
+
+.emsp-label-page[data-format="thermal"] .emsp-label-deck {
+    display: block;
+    width: auto;
+    margin: 0;
+}
+
+.emsp-label-page[data-format="thermal"] .emsp-label-cell {
+    display: none;
+}
+
+.emsp-label-page[data-format="thermal"] .emsp-label-cell:first-child {
+    display: block;
+}
+
+/* A4 preview: a full 210 × 297 mm sheet with 10 labels. */
+.emsp-label-page[data-format="a4"] .emsp-label-sheet {
+    width: 210mm;
+    height: 297mm;
+    padding: 13mm 14mm 11mm;
+    border: 1px solid rgba(166, 134, 94, .3);
+    border-radius: 2px;
+    box-shadow: 0 28px 54px -34px rgba(61, 13, 22, .5);
+    zoom: .82;
+}
+
+.emsp-label-sheet__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 2mm;
+    border-bottom: .25mm solid rgba(109, 23, 38, .35);
+    color: #6b5645;
+    font-size: 6.8pt;
+    line-height: 1.3;
+}
+
+.emsp-label-sheet__title {
+    color: var(--emsp-label-wine-deep);
+    font-weight: 700;
+    letter-spacing: .01em;
+    white-space: nowrap;
+}
+
+.emsp-label-sheet__title span {
+    color: #8a6a4f;
+    font-weight: 500;
+}
+
+.emsp-label-sheet__meta {
+    color: #8a6a4f;
+    font-size: 6.2pt;
+    white-space: nowrap;
+}
+
+.emsp-label-sheet__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 2mm;
+    border-top: .25mm dashed rgba(176, 134, 66, .7);
+    color: #8a6a4f;
+    font-size: 6pt;
+    line-height: 1.3;
+}
+
+.emsp-label-sheet__cut {
+    display: inline-flex;
+    align-items: center;
+    gap: 1mm;
+    color: #7a5a3f;
+    font-weight: 600;
+}
+
+.emsp-label-sheet__cut svg {
+    flex: 0 0 auto;
+    width: 3.2mm;
+    height: 3.2mm;
+}
+
+.emsp-label-deck {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, var(--emsp-label-w));
+    column-gap: 6mm;
+    row-gap: 4.5mm;
+    justify-content: center;
+    width: 106mm;
+    margin: 0 auto;
+}
+
+.emsp-label-page[data-format="a4"] .emsp-label-deck {
+    margin-block: auto;
+}
+
+/* Vertical cut guide running down the column gap on A4. */
+.emsp-label-page[data-format="a4"] .emsp-label-deck::before {
+    content: '';
+    position: absolute;
+    top: -1.5mm;
+    bottom: -1.5mm;
+    left: calc(var(--emsp-label-w) + 3mm);
+    border-left: .25mm dashed rgba(176, 134, 66, .6);
+    pointer-events: none;
+}
+
+.emsp-label-cell {
+    position: relative;
+    width: var(--emsp-label-w);
+    height: var(--emsp-label-h);
+}
+
+/* Horizontal cut guides running through the row gaps on A4. */
+.emsp-label-page[data-format="a4"] .emsp-label-cell:not(:nth-last-child(-n + 2))::after {
+    content: '';
+    position: absolute;
+    right: -3mm;
+    bottom: -2.25mm;
+    left: -3mm;
+    border-bottom: .25mm dashed rgba(176, 134, 66, .6);
+    pointer-events: none;
+}
+
+/* --- The 50 × 30 mm sticker itself --- */
+
+.emsp-label {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: .5mm;
+    width: 50mm;
+    height: 30mm;
+    padding: 1.3mm 1.6mm 1.2mm;
+    overflow: hidden;
+    border: .3mm dashed #b98a52;
+    border-radius: .9mm;
+    background:
+        radial-gradient(120% 90% at 100% 0%, rgba(201, 154, 82, .16), transparent 58%),
+        #fffdf8;
+    color: var(--emsp-label-ink);
+    font-family: var(--emsp-font-sans, 'Inter', ui-sans-serif, system-ui, sans-serif);
+    font-size: 6pt;
+    font-variant-numeric: tabular-nums lining-nums;
+    line-height: 1.2;
+    letter-spacing: 0;
+    text-align: left;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+.emsp-label *,
+.emsp-label *::before,
+.emsp-label *::after {
+    box-sizing: border-box;
+}
+
+.emsp-label__top {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1mm;
+    min-width: 0;
+}
+
+.emsp-label__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 1mm;
+    min-width: 0;
+}
+
+.emsp-label__logo {
+    display: block;
+    flex: 0 0 auto;
+    width: auto;
+    height: 4.4mm;
+    object-fit: contain;
+}
+
+.emsp-label__lockup {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: .2mm;
+    min-width: 0;
+    line-height: 1;
+}
+
+.emsp-label__wordmark {
+    color: #52111d;
+    font-family: var(--emsp-font-display, 'Inter', ui-sans-serif, system-ui, sans-serif);
+    font-size: 6.2pt;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -.015em;
+    white-space: nowrap;
+}
+
+.emsp-label__tagline {
+    color: #9a7845;
+    font-size: 3.5pt;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.emsp-label__kind {
+    flex: 0 0 auto;
+    padding: .35mm 1mm;
+    border: .2mm solid rgba(109, 23, 38, .38);
+    border-radius: 9999px;
+    background: rgba(109, 23, 38, .06);
+    color: var(--emsp-label-wine);
+    font-size: 3.7pt;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.emsp-label__main {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: stretch;
+    gap: 1.2mm;
+    min-width: 0;
+    min-height: 0;
+}
+
+.emsp-label__qr {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .35mm;
+    width: 15.6mm;
+    margin: 0;
+}
+
+.emsp-label__qr-img {
+    display: block;
+    flex: 0 0 auto;
+    width: 15.6mm;
+    height: 15.6mm;
+}
+
+.emsp-label__qr figcaption {
+    color: #8a6a4f;
+    font-size: 3.7pt;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: .11em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.emsp-label__info {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    justify-content: center;
+    gap: .3mm;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.emsp-label__code {
+    color: var(--emsp-label-wine-deep);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+    font-size: 7.6pt;
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: .005em;
+    overflow-wrap: anywhere;
+}
+
+.emsp-label__item {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    color: var(--emsp-label-ink);
+    font-size: 6.6pt;
+    font-weight: 600;
+    line-height: 1.14;
+    letter-spacing: -.005em;
+    overflow-wrap: anywhere;
+}
+
+.emsp-label__meta {
+    display: flex;
+    flex-direction: column;
+    gap: .12mm;
+    color: #5d4a3c;
+    font-size: 5pt;
+    font-weight: 500;
+    line-height: 1.25;
+}
+
+.emsp-label__meta-line {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow-wrap: anywhere;
+}
+
+.emsp-label__expiry {
+    display: flex;
+    align-items: baseline;
+    gap: .9mm;
+    margin-top: .1mm;
+    white-space: nowrap;
+}
+
+.emsp-label__expiry-label {
+    color: #8a6a4f;
+    font-size: 4.2pt;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+.emsp-label__expiry-date {
+    color: var(--emsp-label-ink);
+    font-size: 6.6pt;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.emsp-label__expiry-date--past {
+    color: #b3261e;
+}
+
+/* --- Responsive preview scaling (screen only; print always uses 100%) --- */
+
+@media screen and (max-width: 1280px) {
+    .emsp-label-page[data-format="a4"] .emsp-label-sheet { zoom: .74; }
+}
+
+@media screen and (max-width: 1024px) {
+    .emsp-label-page[data-format="a4"] .emsp-label-sheet { zoom: .64; }
+    .emsp-label-page[data-format="thermal"] .emsp-label-sheet { zoom: 1.7; }
+}
+
+@media screen and (max-width: 900px) {
+    .emsp-label-toolbar { grid-template-columns: minmax(0, 1fr); }
+    .emsp-label-controls { justify-content: flex-start; }
+}
+
+@media screen and (max-width: 700px) {
+    .emsp-label-page[data-format="a4"] .emsp-label-sheet { zoom: .5; }
+    .emsp-label-page[data-format="thermal"] .emsp-label-sheet { zoom: 1.5; }
+    .emsp-label-stage { padding: 1.4rem .75rem; }
+}
+
+@media screen and (max-width: 440px) {
+    .emsp-label-page[data-format="a4"] .emsp-label-sheet { zoom: .38; }
+    .emsp-label-page[data-format="thermal"] .emsp-label-sheet { zoom: 1.35; }
+    .emsp-label-format__copy { white-space: normal; }
+}
+
+/* --- Printing: only the label sheet, exact paper size per format --- */
+
+@media print {
+    html:has(.emsp-label-page[data-format="thermal"]) {
+        page: emsp-label-thermal;
+    }
+
+    html:has(.emsp-label-page[data-format="a4"]) {
+        page: emsp-label-a4;
+    }
+
+    /* Filament chrome and the on-screen controls never print. */
+    body:has(.emsp-label-page) .fi-sidebar,
+    body:has(.emsp-label-page) .fi-sidebar-close-overlay,
+    body:has(.emsp-label-page) .fi-topbar,
+    body:has(.emsp-label-page) .fi-header,
+    body:has(.emsp-label-page) .emsp-label-toolbar {
+        display: none !important;
+    }
+
+    /* Remove the admin layout spacing so the sheet starts at the page origin. */
+    body:has(.emsp-label-page) .fi-layout {
+        display: block !important;
+        height: auto !important;
+        min-height: 0 !important;
+    }
+
+    /* Filament starts .fi-main-ctn at opacity-0 and reveals it from Alpine.
+       Force it visible for print so a label still prints if JS has not run. */
+    body:has(.emsp-label-page) .fi-main-ctn {
+        display: block !important;
+        width: auto !important;
+        max-width: none !important;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        opacity: 1 !important;
+    }
+
+    body:has(.emsp-label-page) .fi-main {
+        width: auto !important;
+        max-width: none !important;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    body:has(.emsp-label-page) .fi-page {
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        animation: none !important;
+    }
+
+    body:has(.emsp-label-page) .fi-page > section {
+        display: block !important;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        gap: 0 !important;
+    }
+
+    body:has(.emsp-label-page) .fi-page > section > div,
+    body:has(.emsp-label-page) .fi-page > section > div > div {
+        display: block !important;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        gap: 0 !important;
+    }
+
+    body:has(.emsp-label-page) .emsp-label-page {
+        display: block !important;
+        width: auto !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        gap: 0 !important;
+    }
+
+    .emsp-label-stage {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: none !important;
+    }
+
+    .emsp-label-page[data-format="thermal"] .emsp-label-sheet,
+    .emsp-label-page[data-format="a4"] .emsp-label-sheet {
+        margin: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        zoom: 1 !important;
+    }
+
+    .emsp-label-page[data-format="thermal"] .emsp-label-sheet {
+        width: 50mm !important;
+        height: 30mm !important;
+        border: 0 !important;
+        background: transparent !important;
+    }
+
+    .emsp-label-page[data-format="a4"] .emsp-label-sheet {
+        width: 210mm !important;
+        height: 297mm !important;
+        padding: 13mm 14mm 11mm !important;
+        overflow: hidden !important;
+        border: 0 !important;
+        background: #fffdf8 !important;
+        break-after: avoid;
+        break-inside: avoid;
+    }
+
+    .emsp-label-cell {
+        break-inside: avoid;
+    }
+}
+
+/* ==========================================================================
+   10. Builder credit
+   ========================================================================== */
+
+.emsp-credit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: .7rem;
+    width: 100%;
+    margin-top: auto;
+    padding: 1.5rem 1rem 1.25rem;
+    font-family: var(--emsp-font-sans);
+    font-size: .72rem;
+    line-height: 1.4;
+    letter-spacing: .035em;
+    color: #8a6a4f;
+    text-align: center;
+}
+
+.emsp-credit__line {
+    flex: 0 1 3.25rem;
+    height: 1px;
+    min-width: 1rem;
+    background: linear-gradient(90deg, transparent, rgba(166, 134, 94, .6));
+}
+
+.emsp-credit__line:last-child {
+    transform: scaleX(-1);
+}
+
+.emsp-credit__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    padding: .25rem .8rem .25rem .3rem;
+    border: 1px solid rgba(166, 134, 94, .28);
+    border-radius: 999px;
+    background: rgba(255, 253, 248, .78);
+    box-shadow: 0 10px 22px -18px rgba(61, 13, 22, .5), inset 0 1px 0 rgba(255, 255, 255, .8);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+}
+
+.emsp-credit__seal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.35rem;
+    height: 1.35rem;
+    border: 1px solid rgba(231, 202, 146, .8);
+    border-radius: 999px;
+    background: radial-gradient(circle at 32% 25%, #8b2436, #57121f 72%);
+    color: #f3d7a0;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: .74rem;
+    font-weight: 700;
+    line-height: 1;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2);
+}
+
+.emsp-credit__text {
+    white-space: nowrap;
+}
+
+.emsp-credit__name {
+    color: var(--emsp-wine-700);
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: .9rem;
+    font-weight: 700;
+    letter-spacing: .015em;
+}
+
+@media (max-width: 480px) {
+    .emsp-credit {
+        padding: 1.1rem .75rem 1rem;
+    }
+
+    .emsp-credit__line {
+        display: none;
+    }
+}
+
+@media print {
+    .emsp-credit {
+        display: none !important;
     }
 }

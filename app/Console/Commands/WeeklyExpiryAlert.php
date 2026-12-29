@@ -41,6 +41,19 @@ class WeeklyExpiryAlert extends Command
                 return $layer['product'].' — '.number_format($layer['remaining'], 3).' '.$layer['unit'].' · '.$layer['batch'].' · expires '.Carbon::parse($layer['expiry'])->format('d M Y').' ('.$when.')';
             })->all();
 
+            // Structured rows for the branded table in the expiry-alert email.
+            $items = $layers->map(function ($layer) {
+                return [
+                    'location' => $layer['location'],
+                    'product' => $layer['product'],
+                    'batch' => $layer['batch'],
+                    'remaining' => $layer['remaining'],
+                    'unit' => $layer['unit'],
+                    'expiry' => $layer['expiry'],
+                    'days' => (int) $layer['days'],
+                ];
+            })->all();
+
             $summary = $shop->name.': '.$layers->count().' stock layer(s), '.number_format((float) $layers->sum('remaining'), 3).' '.$layers->first()['unit'].' expiring within 7 days.';
 
             // In-panel notification for each manager of this shop.
@@ -56,7 +69,7 @@ class WeeklyExpiryAlert extends Command
                 $emails = $managers->pluck('email')->filter()->unique()->values()->all();
 
                 if ($emails !== []) {
-                    Mail::to($emails)->send(new ExpiryAlertMail($shop->name, $lines, $layers->count(), $summary));
+                    Mail::to($emails)->send(new ExpiryAlertMail($shop->name, $lines, $layers->count(), $summary, $items));
                     $sent++;
                 }
             } catch (\Throwable $e) {

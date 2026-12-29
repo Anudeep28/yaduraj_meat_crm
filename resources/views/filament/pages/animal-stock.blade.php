@@ -106,15 +106,24 @@
     </div>
 
     <x-filament::section heading="Animal stock by lot" description="Live animals, animals cut, deadstock and meat produced for each animal lot." icon="heroicon-m-identification">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .9rem;margin-bottom:.6rem;font-size:.75rem;color:#6b5441">
+            <span style="font-weight:600;color:#2a1a1b">Stock mix key</span>
+            <span style="display:inline-flex;align-items:center;gap:.3rem"><span aria-hidden="true" style="display:inline-block;width:.55rem;height:.55rem;border-radius:9999px;background:#2f7d5b"></span>Live</span>
+            <span style="display:inline-flex;align-items:center;gap:.3rem"><span aria-hidden="true" style="display:inline-block;width:.55rem;height:.55rem;border-radius:9999px;background:#b08642"></span>Cut</span>
+            <span style="display:inline-flex;align-items:center;gap:.3rem"><span aria-hidden="true" style="display:inline-block;width:.55rem;height:.55rem;border-radius:9999px;background:#c0392b"></span>Deadstock</span>
+            <span class="emsp-muted" style="font-size:.72rem">Each bar splits the animals received for that lot.</span>
+        </div>
         <div style="overflow-x:auto">
             <table class="emsp-table emsp-table-responsive">
                 <thead>
                     <tr>
                         <th>Animal Lot</th>
+                        <th>Actions</th>
                         <th>Species</th>
                         <th>Purpose</th>
                         <th>Cuts / parts produced</th>
                         <th class="num">Animals</th>
+                        <th>Stock mix</th>
                         <th class="num">To cut</th>
                         <th class="num">Cut</th>
                         <th class="num">Dead</th>
@@ -130,10 +139,43 @@
                             <td data-label="Animal Lot" style="font-weight:600;white-space:nowrap">
                                 <a href="{{ \App\Filament\Resources\LotResource::getUrl('edit', ['record' => $row['id']]) }}" style="color:#7a1e2b;text-decoration:underline">{{ $row['code'] }}</a>
                             </td>
+                            <td data-label="Actions">
+                                <div style="display:flex;flex-wrap:wrap;gap:.35rem;justify-content:flex-start">
+                                    @if ($row['live'] > 0)
+                                        <a href="{{ \App\Filament\Resources\CutBatchResource::getUrl('create', ['lot_id' => $row['id']]) }}" class="emsp-btn" style="height:1.9rem;padding:0 .65rem;font-size:.75rem;white-space:nowrap" aria-label="Record a cut batch for animal lot {{ $row['code'] }}" data-emsp-tip="Record a cut batch for {{ $row['code'] }} — the lot is pre-filled and {{ number_format($row['live']) }} live animal(s) are available.">Cut</a>
+                                        <a href="{{ \App\Filament\Resources\DeadstockResource::getUrl('create', ['lot_id' => $row['id']]) }}" class="emsp-btn emsp-btn-light" style="height:1.9rem;padding:0 .65rem;font-size:.75rem;white-space:nowrap" aria-label="Record deadstock for animal lot {{ $row['code'] }}" data-emsp-tip="Record deadstock for {{ $row['code'] }} — the lot is pre-filled and {{ number_format($row['live']) }} live animal(s) are available.">Deadstock</a>
+                                    @else
+                                        <span class="emsp-muted" style="font-size:.72rem;white-space:nowrap" data-emsp-tip="No live animals are left in this lot, so a cut batch or deadstock cannot be recorded.">No live stock</span>
+                                    @endif
+                                </div>
+                            </td>
                             <td data-label="Species">{{ $row['species'] }}</td>
                             <td data-label="Purpose" style="font-size:.76rem">{{ $row['purpose'] }}</td>
                             <td data-label="Cuts / parts" style="font-size:.78rem;max-width:16rem">{{ $row['parts'] }}</td>
                             <td class="num" data-label="Animals">{{ number_format($row['animals']) }}</td>
+                            <td data-label="Stock mix">
+                                <div style="min-width:9rem;max-width:15rem">
+                                    <div aria-hidden="true" style="display:flex;flex-wrap:wrap;gap:.1rem .55rem;font-size:.72rem;line-height:1.3;color:#4a3f36">
+                                        <span style="display:inline-flex;align-items:center;gap:.25rem;white-space:nowrap"><span style="display:inline-block;width:.5rem;height:.5rem;border-radius:9999px;background:#2f7d5b"></span>Live <strong>{{ number_format($row['live']) }}</strong></span>
+                                        <span style="display:inline-flex;align-items:center;gap:.25rem;white-space:nowrap"><span style="display:inline-block;width:.5rem;height:.5rem;border-radius:9999px;background:#b08642"></span>Cut <strong>{{ number_format($row['cut']) }}</strong></span>
+                                        <span style="display:inline-flex;align-items:center;gap:.25rem;white-space:nowrap"><span style="display:inline-block;width:.5rem;height:.5rem;border-radius:9999px;background:#c0392b"></span>Deadstock <strong>{{ number_format($row['dead']) }}</strong></span>
+                                    </div>
+                                    <div role="img" tabindex="0" aria-label="{{ $row['mix_label'] }}" data-emsp-tip="{{ $row['mix_tip'] }}" style="display:flex;height:.5rem;margin-top:.3rem;border-radius:9999px;background:#efe6da;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(136,102,66,.14)">
+                                        @if ($row['live'] > 0)
+                                            <span aria-hidden="true" style="width:{{ $row['live_pct'] }}%;background:#2f7d5b"></span>
+                                        @endif
+                                        @if ($row['cut'] > 0)
+                                            <span aria-hidden="true" style="width:{{ $row['cut_pct'] }}%;background:#b08642"></span>
+                                        @endif
+                                        @if ($row['dead'] > 0)
+                                            <span aria-hidden="true" style="width:{{ $row['dead_pct'] }}%;background:#c0392b"></span>
+                                        @endif
+                                    </div>
+                                    @if ($row['stock_overflow'] > 0)
+                                        <div style="font-size:.68rem;line-height:1.3;margin-top:.2rem;color:#8f241d" data-emsp-tip="Cut animals plus deadstock ({{ number_format($row['cut'] + $row['dead']) }}) exceed the {{ number_format($row['animals']) }} animals received for this lot by {{ number_format($row['stock_overflow']) }}. Check the lot's cut batches and deadstock records.">Recorded outcomes exceed received by {{ number_format($row['stock_overflow']) }}</div>
+                                    @endif
+                                </div>
+                            </td>
                             <td class="num" data-label="To cut">{{ number_format($row['to_cut']) }}</td>
                             <td class="num" data-label="Cut">{{ number_format($row['cut']) }}</td>
                             <td class="num" data-label="Dead">{{ number_format($row['dead']) }}</td>
@@ -148,7 +190,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="12" class="emsp-empty">No animal lots yet — create an Animal Lot to add live animals to the plant.</td>
+                            <td colspan="14" class="emsp-empty">No animal lots yet — create an Animal Lot to add live animals to the plant.</td>
                         </tr>
                     @endforelse
                 </tbody>

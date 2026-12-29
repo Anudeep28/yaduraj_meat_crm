@@ -27,21 +27,29 @@ class CustomerResource extends Resource
     public static function form(Form $form): Form
     {
         return $form->schema([
-            Forms\Components\TextInput::make('name')->required()->maxLength(255),
-            Forms\Components\TextInput::make('code')
-                ->default(fn () => CodeGenerator::make('CUS', Customer::class))
-                ->maxLength(32)
-                ->unique(ignoreRecord: true),
-            Forms\Components\Select::make('type')
-                ->options(['business' => 'Business', 'retail' => 'Retail'])
-                ->default('business')
-                ->required(),
-            Forms\Components\TextInput::make('contact_person')->maxLength(255),
-            Forms\Components\TextInput::make('email')->email()->maxLength(255),
-            Forms\Components\TextInput::make('phone')->tel()->maxLength(64),
-            Forms\Components\TextInput::make('tax_id')->label('Tax / GST ID')->maxLength(64),
-            Forms\Components\Textarea::make('address')->columnSpanFull(),
-            Forms\Components\Toggle::make('is_active')->default(true),
+            Forms\Components\Section::make('Details')
+                ->schema([
+                    Forms\Components\TextInput::make('name')->required()->maxLength(255),
+                    Forms\Components\TextInput::make('code')
+                        ->default(fn () => CodeGenerator::make('CUS', Customer::class))
+                        ->maxLength(32)
+                        ->unique(ignoreRecord: true),
+                    Forms\Components\Select::make('type')
+                        ->options(['business' => 'Business', 'retail' => 'Retail'])
+                        ->default('business')
+                        ->required(),
+                    Forms\Components\Toggle::make('is_active')->default(true),
+                ])
+                ->columns(2),
+            Forms\Components\Section::make('Contact')
+                ->schema([
+                    Forms\Components\TextInput::make('contact_person')->maxLength(255),
+                    Forms\Components\TextInput::make('email')->email()->maxLength(255),
+                    Forms\Components\TextInput::make('phone')->tel()->maxLength(64),
+                    Forms\Components\TextInput::make('tax_id')->label('Tax / GST ID')->maxLength(64),
+                    Forms\Components\Textarea::make('address')->columnSpanFull(),
+                ])
+                ->columns(2),
         ]);
     }
 

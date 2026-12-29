@@ -4,7 +4,9 @@ namespace App\Filament\Widgets;
 
 use App\Models\DailySale;
 use App\Models\Product;
+use App\Support\ChartTheme;
 use App\Support\StoreScope;
+use Filament\Support\RawJs;
 use Filament\Widgets\ChartWidget;
 
 class ProductSalesChart extends ChartWidget
@@ -18,6 +20,19 @@ class ProductSalesChart extends ChartWidget
     protected int|string|array $columnSpan = 1;
 
     protected static ?int $sort = 5;
+
+    public function getColumnSpan(): int|string|array
+    {
+        // Admin has the store-share doughnut beside Stock health; a full-width
+        // product bar chart closes that row. Shop managers get Stock health
+        // beside it instead, so both dashboards stay balanced.
+        return StoreScope::isLocked() ? 1 : 'full';
+    }
+
+    protected function getOptions(): RawJs
+    {
+        return ChartTheme::currencyBar();
+    }
 
     protected function getType(): string
     {
@@ -62,8 +77,10 @@ class ProductSalesChart extends ChartWidget
                 [
                     'label' => 'Sales (₹)',
                     'data' => $values,
-                    'backgroundColor' => ['#7a1e2b', '#c9963c', '#2f7d5b', '#6d4c3d', '#c0392b', '#386694'],
+                    'backgroundColor' => ChartTheme::PALETTE,
                     'borderRadius' => 6,
+                    'borderSkipped' => false,
+                    'maxBarThickness' => 38,
                 ],
             ],
             'labels' => $labels,

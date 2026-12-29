@@ -3,7 +3,9 @@
 namespace App\Filament\Widgets;
 
 use App\Services\InventoryService;
+use App\Support\ChartTheme;
 use App\Support\StoreScope;
+use Filament\Support\RawJs;
 use Filament\Widgets\ChartWidget;
 
 class StockHealthChart extends ChartWidget
@@ -17,6 +19,11 @@ class StockHealthChart extends ChartWidget
     protected int|string|array $columnSpan = 1;
 
     protected static ?int $sort = 4;
+
+    protected function getOptions(): RawJs
+    {
+        return ChartTheme::stockHealthDoughnut();
+    }
 
     protected function getType(): string
     {
@@ -40,8 +47,9 @@ class StockHealthChart extends ChartWidget
                     'label' => 'Products',
                     'data' => [$counts['ok'], $counts['low'], $counts['out']],
                     'backgroundColor' => ['#2f7d5b', '#c9963c', '#c0392b'],
-                    'borderColor' => '#ffffff',
-                    'borderWidth' => 2,
+                    'borderColor' => ChartTheme::PAPER,
+                    'borderWidth' => 3,
+                    'hoverOffset' => 6,
                 ],
             ],
             'labels' => ['Healthy', 'Low', 'Out of stock'],

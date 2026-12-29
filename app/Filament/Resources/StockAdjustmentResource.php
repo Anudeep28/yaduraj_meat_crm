@@ -40,33 +40,41 @@ class StockAdjustmentResource extends Resource
     public static function form(Form $form): Form
     {
         return $form->schema([
-            Forms\Components\Select::make('store_id')
-                ->relationship('store', 'name')
-                ->searchable()
-                ->preload()
-                ->placeholder('Plant / Warehouse')
-                ->default(fn () => auth()->user()?->store_id)
-                ->required(fn () => ! StoreScope::isLocked())
-                ->visible(fn () => ! StoreScope::isLocked())
-                ->helperText('Leave empty for the plant / warehouse.'),
-            Forms\Components\Select::make('product_id')
-                ->relationship('product', 'name')
-                ->searchable()
-                ->preload()
-                ->required(),
-            Forms\Components\Select::make('type')
-                ->options(StockAdjustment::TYPES)
-                ->default('wastage')
-                ->required()
-                ->helperText('Wastage, spoilage, damage and count decreases reduce stock; count increase and return add stock.'),
-            Forms\Components\TextInput::make('quantity_kg')
-                ->label('Quantity (kg)')
-                ->numeric()
-                ->inputMode('decimal')
-                ->step('0.001')
-                ->required(),
-            Forms\Components\DateTimePicker::make('adjusted_at')->default(now()),
-            Forms\Components\Textarea::make('notes')->columnSpanFull(),
+            Forms\Components\Section::make('Item & location')
+                ->schema([
+                    Forms\Components\Select::make('store_id')
+                        ->relationship('store', 'name')
+                        ->searchable()
+                        ->preload()
+                        ->placeholder('Plant / Warehouse')
+                        ->default(fn () => auth()->user()?->store_id)
+                        ->required(fn () => ! StoreScope::isLocked())
+                        ->visible(fn () => ! StoreScope::isLocked())
+                        ->helperText('Leave empty for the plant / warehouse.'),
+                    Forms\Components\Select::make('product_id')
+                        ->relationship('product', 'name')
+                        ->searchable()
+                        ->preload()
+                        ->required(),
+                ])
+                ->columns(2),
+            Forms\Components\Section::make('Adjustment details')
+                ->schema([
+                    Forms\Components\Select::make('type')
+                        ->options(StockAdjustment::TYPES)
+                        ->default('wastage')
+                        ->required()
+                        ->helperText('Wastage, spoilage, damage and count decreases reduce stock; count increase and return add stock.'),
+                    Forms\Components\TextInput::make('quantity_kg')
+                        ->label('Quantity (kg)')
+                        ->numeric()
+                        ->inputMode('decimal')
+                        ->step('0.001')
+                        ->required(),
+                    Forms\Components\DateTimePicker::make('adjusted_at')->default(now()),
+                    Forms\Components\Textarea::make('notes')->columnSpanFull(),
+                ])
+                ->columns(2),
         ]);
     }
 

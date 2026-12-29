@@ -14,6 +14,79 @@
     @endif
 
     @if ($trace)
+        @if (! empty($stages))
+            <section class="emsp-card" style="margin-bottom:1.25rem;padding:1rem 1.1rem" aria-label="Lineage journey">
+                <div class="mb-2.5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                    <h2 class="emsp-card-title">Lineage journey</h2>
+                    <p class="emsp-muted text-[.72rem]">Select a stage with data to jump to its details below.</p>
+                </div>
+
+                <ol class="flex items-stretch gap-1 overflow-x-auto pb-1.5" style="scrollbar-width:thin" aria-label="Trace lineage stages">
+                    @foreach ($stages as $stage)
+                        <li class="flex shrink-0 items-center gap-1 sm:flex-1" style="min-width:9.25rem">
+                            @if (! $loop->first)
+                                <x-filament::icon icon="heroicon-m-chevron-right" class="h-4 w-4 shrink-0 text-[#c9b59f]" aria-hidden="true" />
+                            @endif
+
+                            @if ($stage['active'])
+                                <a
+                                    href="#{{ $stage['anchor'] }}"
+                                    class="group flex min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-[#e3d1bb] bg-white/85 px-2.5 py-2 no-underline shadow-sm transition duration-150 hover:-translate-y-0.5 hover:border-[#c9a15a] hover:bg-white hover:shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7a1e2b]/40"
+                                    aria-label="Jump to {{ $stage['label'] }} details"
+                                    data-emsp-tip="Jump to the {{ $stage['label'] }} details below."
+                                >
+                                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#f4e4e7] text-[#7a1e2b] transition duration-150 group-hover:bg-[#7a1e2b] group-hover:text-white">
+                                        <x-filament::icon :icon="$stage['icon']" class="h-4 w-4" />
+                                    </span>
+                                    <span class="min-w-0 flex-1">
+                                        <span class="block text-[.68rem] font-semibold leading-4 text-[#8a6a4f]">{{ $stage['label'] }}</span>
+                                        <span class="block truncate font-mono text-[.78rem] font-semibold leading-5 text-[#2a1a1b]">{{ $stage['value'] }}</span>
+                                        <span class="block truncate text-[.68rem] leading-4 text-[#8f7d6d]">{{ $stage['hint'] }}</span>
+                                    </span>
+                                </a>
+                            @else
+                                <div
+                                    class="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-dashed border-[#e2d6c6] bg-[#fbf7f1]/70 px-2.5 py-2 opacity-80"
+                                    aria-disabled="true"
+                                    title="No data recorded at this stage"
+                                >
+                                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#f1e9df] text-[#b3a18d]">
+                                        <x-filament::icon :icon="$stage['icon']" class="h-4 w-4" />
+                                    </span>
+                                    <span class="min-w-0 flex-1">
+                                        <span class="block text-[.68rem] font-semibold leading-4 text-[#9c8b79]">{{ $stage['label'] }}</span>
+                                        <span class="block font-mono text-[.78rem] font-semibold leading-5 text-[#b3a18d]">—</span>
+                                        <span class="block truncate text-[.68rem] leading-4 text-[#b3a18d]">{{ $stage['hint'] }}</span>
+                                    </span>
+                                </div>
+                            @endif
+                        </li>
+                    @endforeach
+                </ol>
+
+                <p class="emsp-muted mt-1 text-[.7rem] sm:hidden">Swipe sideways to see every stage.</p>
+
+                @if (! empty($quickPrints))
+                    <div class="emsp-no-print mt-3 flex flex-wrap items-center gap-1.5 border-t border-[#efe4d6] pt-3">
+                        <span class="mr-1 inline-flex items-center gap-1.5 text-[.7rem] font-semibold text-[#8a6a4f]">
+                            <x-filament::icon icon="heroicon-m-printer" class="h-3.5 w-3.5" />
+                            Quick print labels
+                        </span>
+                        @foreach ($quickPrints as $print)
+                            <a
+                                href="{{ \App\Filament\Pages\LabelPage::getUrl(['code' => $print['code'], 'type' => $print['type']]) }}"
+                                class="inline-flex items-center gap-1.5 rounded-lg border border-[#dcc9b1] bg-white/80 px-2.5 py-1.5 text-[.72rem] font-semibold leading-none text-[#6d1726] no-underline shadow-sm transition duration-150 hover:-translate-y-0.5 hover:border-[#c9a15a] hover:bg-white hover:text-[#52111d] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7a1e2b]/35"
+                                data-emsp-tip="Open the {{ $print['label'] }} QR label for {{ $print['code'] }} — preview it and print a sticker or A4 sheet."
+                            >
+                                <x-filament::icon icon="heroicon-m-qr-code" class="h-3.5 w-3.5" />
+                                <span>{{ $print['short'] }} <span class="font-mono">{{ $print['code'] }}</span></span>
+                            </a>
+                        @endforeach
+                    </div>
+                @endif
+            </section>
+        @endif
+
         <div class="emsp-kpi-grid">
             <div class="emsp-kpi">
                 <x-emsp-kpi-icon icon="heroicon-o-document-magnifying-glass" tone="info" />
@@ -50,7 +123,7 @@
         </div>
 
         @if (! empty($trace['upstream']))
-            <div style="margin-bottom:1.25rem">
+            <div id="trace-upstream" style="margin-bottom:1.25rem">
                 <x-filament::section heading="Upstream (origin)" icon="heroicon-m-arrow-up-circle">
                     <table class="emsp-table">
                         <thead>
@@ -75,84 +148,92 @@
         @endif
 
         @if ($trace['processing']['cut_batches']->isNotEmpty() || $trace['processing']['manufacturing_batches']->isNotEmpty())
-            <div style="margin-bottom:1.25rem">
+            <div id="trace-processing" style="margin-bottom:1.25rem">
                 <x-filament::section heading="Processing" description="Cutting and manufacturing batches derived from this record." icon="heroicon-m-scissors">
                     @if ($trace['processing']['cut_batches']->isNotEmpty())
-                        <table class="emsp-table" style="margin-bottom:1rem">
-                            <thead>
-                                <tr><th>Cut batch</th><th>Butchering / cuts</th><th class="num">Qty (kg)</th><th>Cut at</th></tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($trace['processing']['cut_batches'] as $cut)
-                                    <tr>
-                                        <td style="font-family:ui-monospace,monospace;font-size:.78rem">{{ $cut->code }}</td>
-                                        <td>{{ $cut->cutSummary(false) }}</td>
-                                        <td class="num">{{ number_format((float) $cut->quantity_kg, 3) }}</td>
-                                        <td>{{ $cut->cut_at?->format('Y-m-d H:i') }}</td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
+                        <div id="trace-cut-batches">
+                            <table class="emsp-table" style="margin-bottom:1rem">
+                                <thead>
+                                    <tr><th>Cut batch</th><th>Butchering / cuts</th><th class="num">Qty (kg)</th><th>Cut at</th></tr>
+                                </thead>
+                                <tbody>
+                                    @foreach ($trace['processing']['cut_batches'] as $cut)
+                                        <tr>
+                                            <td style="font-family:ui-monospace,monospace;font-size:.78rem">{{ $cut->code }}</td>
+                                            <td>{{ $cut->cutSummary(false) }}</td>
+                                            <td class="num">{{ number_format((float) $cut->quantity_kg, 3) }}</td>
+                                            <td>{{ $cut->cut_at?->format('Y-m-d H:i') }}</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
                     @endif
 
                     @if ($trace['processing']['manufacturing_batches']->isNotEmpty())
-                        <table class="emsp-table">
-                            <thead>
-                                <tr><th>Manufacturing batch</th><th>Product</th><th class="num">Qty</th><th>Produced at</th></tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($trace['processing']['manufacturing_batches'] as $mfg)
-                                    <tr>
-                                        <td style="font-family:ui-monospace,monospace;font-size:.78rem">{{ $mfg->code }}</td>
-                                        <td>{{ $mfg->product?->name ?? '—' }}</td>
-                                        <td class="num">{{ $mfg->quantity }} {{ $mfg->unit }}</td>
-                                        <td>{{ $mfg->produced_at?->format('Y-m-d H:i') }}</td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
+                        <div id="trace-mfg-batches">
+                            <table class="emsp-table">
+                                <thead>
+                                    <tr><th>Manufacturing batch</th><th>Product</th><th class="num">Qty</th><th>Produced at</th></tr>
+                                </thead>
+                                <tbody>
+                                    @foreach ($trace['processing']['manufacturing_batches'] as $mfg)
+                                        <tr>
+                                            <td style="font-family:ui-monospace,monospace;font-size:.78rem">{{ $mfg->code }}</td>
+                                            <td>{{ $mfg->product?->name ?? '—' }}</td>
+                                            <td class="num">{{ $mfg->quantity }} {{ $mfg->unit }}</td>
+                                            <td>{{ $mfg->produced_at?->format('Y-m-d H:i') }}</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
                     @endif
                 </x-filament::section>
             </div>
         @endif
 
-        <div style="margin-bottom:1.25rem">
+        <div id="trace-downstream" style="margin-bottom:1.25rem">
             <x-filament::section heading="Downstream (distribution & sales)" icon="heroicon-m-arrow-down-circle">
                 @if ($trace['downstream']['distributions']->isNotEmpty())
-                    <table class="emsp-table" style="margin-bottom:1rem">
-                        <thead>
-                            <tr><th>Distribution</th><th>To store</th><th>Status</th><th>Dispatched</th></tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($trace['downstream']['distributions'] as $d)
-                                <tr>
-                                    <td style="font-family:ui-monospace,monospace;font-size:.78rem">{{ $d->code }}</td>
-                                    <td>{{ $d->toStore?->name ?? '—' }}</td>
-                                    <td><x-emsp-status-badge :color="$d->statusColor()">{{ $d->status }}</x-emsp-status-badge></td>
-                                    <td>{{ $d->dispatched_at?->format('Y-m-d H:i') }}</td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
+                    <div id="trace-distributions">
+                        <table class="emsp-table" style="margin-bottom:1rem">
+                            <thead>
+                                <tr><th>Distribution</th><th>To store</th><th>Status</th><th>Dispatched</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($trace['downstream']['distributions'] as $d)
+                                    <tr>
+                                        <td style="font-family:ui-monospace,monospace;font-size:.78rem">{{ $d->code }}</td>
+                                        <td>{{ $d->toStore?->name ?? '—' }}</td>
+                                        <td><x-emsp-status-badge :color="$d->statusColor()">{{ $d->status }}</x-emsp-status-badge></td>
+                                        <td>{{ $d->dispatched_at?->format('Y-m-d H:i') }}</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
                 @endif
 
                 @if ($trace['downstream']['orders']->isNotEmpty())
-                    <table class="emsp-table">
-                        <thead>
-                            <tr><th>Order</th><th>Store</th><th>Customer</th><th>Status</th><th class="num">Total</th></tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($trace['downstream']['orders'] as $o)
-                                <tr>
-                                    <td style="font-family:ui-monospace,monospace;font-size:.78rem">{{ $o->order_number }}</td>
-                                    <td>{{ $o->store?->name ?? '—' }}</td>
-                                    <td>{{ $o->customer?->name ?? 'Walk-in' }}</td>
-                                    <td><x-emsp-status-badge :color="$o->statusColor()">{{ $o->status }}</x-emsp-status-badge></td>
-                                    <td class="num">₹{{ number_format((float) $o->total, 2) }}</td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
+                    <div id="trace-orders">
+                        <table class="emsp-table">
+                            <thead>
+                                <tr><th>Order</th><th>Store</th><th>Customer</th><th>Status</th><th class="num">Total</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($trace['downstream']['orders'] as $o)
+                                    <tr>
+                                        <td style="font-family:ui-monospace,monospace;font-size:.78rem">{{ $o->order_number }}</td>
+                                        <td>{{ $o->store?->name ?? '—' }}</td>
+                                        <td>{{ $o->customer?->name ?? 'Walk-in' }}</td>
+                                        <td><x-emsp-status-badge :color="$o->statusColor()">{{ $o->status }}</x-emsp-status-badge></td>
+                                        <td class="num">₹{{ number_format((float) $o->total, 2) }}</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
                 @endif
 
                 @if ($trace['downstream']['distributions']->isEmpty() && $trace['downstream']['orders']->isEmpty())
@@ -184,8 +265,37 @@
             </x-filament::section>
         @endif
     @else
-        <div class="emsp-card emsp-empty">
-            Enter a code above to trace a product's full journey — from its animal lot at our own plant to the shop and customer.
+        @php
+            $demoExamples = $this->demoExamples();
+        @endphp
+
+        <div class="rounded-2xl border border-dashed border-[#d8c5ae] bg-[#fffdf8]/60 px-5 py-8 text-center">
+            <div class="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#f4e4e7] text-[#7a1e2b]">
+                <x-filament::icon icon="heroicon-o-magnifying-glass-circle" class="h-5 w-5" />
+            </div>
+            <p class="mt-3 text-sm font-semibold text-[#3c2a26]">Trace a product's full journey</p>
+            <p class="emsp-muted mx-auto mt-1 max-w-xl text-xs leading-relaxed">
+                Enter a code above to follow it from its animal lot at our own plant, through cutting and manufacturing, to the shop and customer.
+            </p>
+
+            @if (! empty($demoExamples))
+                <div class="mt-4 flex flex-wrap items-center justify-center gap-1.5">
+                    <span class="emsp-muted mr-1 text-[.72rem]">Try a demo record:</span>
+                    @foreach ($demoExamples as $example)
+                        <button
+                            type="button"
+                            wire:click="traceExample('{{ $example['code'] }}')"
+                            wire:loading.attr="disabled"
+                            class="inline-flex items-center gap-1.5 rounded-full border border-[#d8c5ae] bg-white/70 px-3 py-1.5 text-xs font-medium text-[#5c4534] shadow-sm transition duration-150 hover:-translate-y-0.5 hover:border-[#c9a15a] hover:bg-white hover:text-[#6d1726] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7a1e2b]/35 disabled:cursor-wait disabled:opacity-60"
+                            data-emsp-tip="Fill the trace box with {{ $example['code'] }} and trace it now."
+                        >
+                            <x-filament::icon :icon="$example['icon']" class="h-3.5 w-3.5 text-[#a58867]" />
+                            <span class="font-mono font-semibold">{{ $example['code'] }}</span>
+                            <span class="text-[.68rem] font-normal text-[#8b7566]">{{ $example['kind'] }}</span>
+                        </button>
+                    @endforeach
+                </div>
+            @endif
         </div>
     @endif
 </x-filament-panels::page>

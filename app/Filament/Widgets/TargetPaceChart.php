@@ -4,7 +4,9 @@ namespace App\Filament\Widgets;
 
 use App\Models\DailySale;
 use App\Models\SalesTarget;
+use App\Support\ChartTheme;
 use App\Support\StoreScope;
+use Filament\Support\RawJs;
 use Filament\Widgets\ChartWidget;
 
 class TargetPaceChart extends ChartWidget
@@ -18,6 +20,11 @@ class TargetPaceChart extends ChartWidget
     protected int|string|array $columnSpan = 'full';
 
     protected static ?int $sort = 8;
+
+    protected function getOptions(): RawJs
+    {
+        return ChartTheme::currencyLine(true);
+    }
 
     public static function canView(): bool
     {
