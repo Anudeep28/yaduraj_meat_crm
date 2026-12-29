@@ -1,12 +1,10 @@
 <x-filament-panels::page>
-    @include('filament.partials.ui-styles')
-
     <div class="emsp-card emsp-no-print" style="margin-bottom:1.25rem">
         <div class="emsp-filter-bar">
             @if (! $locked)
                 <div class="emsp-field">
-                    <label>Shop<x-emsp-info tip="Shop being counted. Admins can also choose Plant / Warehouse; managers are fixed to their own shop." /></label>
-                    <select wire:model.live="selectedShop" class="emsp-input">
+                    <label>Shop</label>
+                    <select wire:model.live="selectedShop" class="emsp-input" data-emsp-tip="Shop being counted. Admins can also choose Plant / Warehouse; managers are fixed to their own shop.">
                         @foreach ($shopOptions as $id => $name)
                             <option value="{{ $id }}" @selected($selectedShop === (string) $id)>{{ $name }}</option>
                         @endforeach
@@ -14,11 +12,11 @@
                 </div>
             @else
                 <div class="emsp-field">
-                    <label>Shop<x-emsp-info tip="Shop being counted. Admins can also choose Plant / Warehouse; managers are fixed to their own shop." /></label>
-                    <div class="emsp-input" style="display:flex;align-items:center">{{ $scopeLabel }}</div>
+                    <label>Shop</label>
+                    <div class="emsp-input" style="display:flex;align-items:center" data-emsp-tip="Shop being counted. Admins can also choose Plant / Warehouse; managers are fixed to their own shop.">{{ $scopeLabel }}</div>
                 </div>
             @endif
-            <button type="button" class="emsp-btn emsp-btn-light" onclick="window.print()">Print count sheet<x-emsp-info tip="Print the product list with system stock and blank count boxes (plus Counted by / Verified by lines) to take to the floor." /></button>
+            <button type="button" class="emsp-btn emsp-btn-light" onclick="window.print()" data-emsp-tip="Print the product list with system stock and blank count boxes (plus Counted by / Verified by lines) to take to the floor.">Print count sheet</button>
             <div class="emsp-muted" style="font-size:.78rem;max-width:560px;line-height:1.5">
                 Enter the physical count (kg) for the products you counted. Only rows with a count entered are adjusted; the difference posts as a stock-count adjustment. Print this sheet to count on the floor.
             </div>
@@ -76,7 +74,7 @@
         </div>
 
         <div class="emsp-no-print" style="display:flex;justify-content:flex-end;gap:.6rem;margin-top:1rem">
-            <button type="button" wire:click="save" class="emsp-btn">Post count adjustments<x-emsp-info tip="Post the differences as stock-count adjustments (count increase / count decrease). Rows left blank are ignored. The system stock then updates to your physical count." /></button>
+            <button type="button" wire:click="save" class="emsp-btn" data-emsp-tip="Post the differences as stock-count adjustments (count increase / count decrease). Rows left blank are ignored. The system stock then updates to your physical count.">Post count adjustments</button>
         </div>
     </x-filament::section>
 

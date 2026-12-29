@@ -1,0 +1,18 @@
+{
+    "name": "english-meat-shop",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "build": "npm run build:theme",
+        "build:theme": "tailwindcss --input ./resources/css/filament/admin/theme.css --output ./public/css/filament/admin/theme.css --config ./resources/css/filament/admin/tailwind.config.js --postcss ./postcss.config.js --minify"
+    },
+    "devDependencies": {
+        "@tailwindcss/forms": "^0.5.11",
+        "@tailwindcss/typography": "^0.5.20",
+        "autoprefixer": "^10.7.1",
+        "postcss": "^8.5.35",
+        "postcss-import": "^17.0.1",
+        "postcss-nesting": "^14.0.3",
+        "tailwindcss": "^3.4.19"
+    }
+}

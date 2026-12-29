@@ -1,9 +1,7 @@
 <x-filament-panels::page>
-    @include('filament.partials.ui-styles')
-
     <div class="emsp-kpi-grid">
         <div class="emsp-kpi">
-            <span class="emsp-dot" style="background:#c0392b"></span>
+            <x-emsp-kpi-icon icon="heroicon-o-exclamation-triangle" tone="danger" />
             <div>
                 <div class="emsp-kpi-label">Expired<x-emsp-info tip="Remaining stock layers whose expiry date has already passed. Do not sell these — record wastage or follow your disposal process." /></div>
                 <div class="emsp-kpi-value">{{ $summary['expired'] }}</div>
@@ -11,7 +9,7 @@
             </div>
         </div>
         <div class="emsp-kpi">
-            <span class="emsp-dot" style="background:#c9963c"></span>
+            <x-emsp-kpi-icon icon="heroicon-o-clock" tone="warning" />
             <div>
                 <div class="emsp-kpi-label">Expiring ≤ 3 days<x-emsp-info tip="Stock layers expiring within 3 days. Use these first; the Daily Sale form suggests 20–30% expiry discounts at these tiers." /></div>
                 <div class="emsp-kpi-value">{{ $summary['d3'] }}</div>
@@ -19,7 +17,7 @@
             </div>
         </div>
         <div class="emsp-kpi">
-            <span class="emsp-dot" style="background:#c9963c"></span>
+            <x-emsp-kpi-icon icon="heroicon-o-calendar-days" tone="warning" />
             <div>
                 <div class="emsp-kpi-label">Expiring ≤ 7 days<x-emsp-info tip="Stock layers expiring in 4–7 days. Plan to sell them first (FEFO), apply an expiry discount, or transfer them." /></div>
                 <div class="emsp-kpi-value">{{ $summary['d7'] }}</div>
@@ -27,7 +25,7 @@
             </div>
         </div>
         <div class="emsp-kpi">
-            <span class="emsp-dot" style="background:#7a1e2b"></span>
+            <x-emsp-kpi-icon icon="heroicon-o-building-storefront" tone="info" />
             <div>
                 <div class="emsp-kpi-label">Scope<x-emsp-info tip="The shop(s) included in this view. Managers see only their own shop; admin/plant see all shops and the plant." /></div>
                 <div class="emsp-kpi-value" style="font-size:1rem">{{ $scopeLabel }}</div>

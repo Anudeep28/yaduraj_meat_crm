@@ -1,16 +1,14 @@
 <x-filament-panels::page>
-    @include('filament.partials.ui-styles')
-
     <div class="emsp-card emsp-no-print" style="margin-bottom:1.25rem">
         <form method="GET" action="{{ url()->current() }}" class="emsp-filter-bar">
             <div class="emsp-field">
-                <label>Date<x-emsp-info tip="Pick the day to show the register for. Defaults to today." /></label>
-                <input type="date" name="date" value="{{ $date }}" class="emsp-input" />
+                <label>Date</label>
+                <input type="date" name="date" value="{{ $date }}" class="emsp-input" data-emsp-tip="Pick the day to show the register for. Defaults to today." />
             </div>
             @if (! $locked)
                 <div class="emsp-field">
-                    <label>Shop<x-emsp-info tip="Choose one shop or all shops. Managers only see their own shop." /></label>
-                    <select name="shop" class="emsp-input">
+                    <label>Shop</label>
+                    <select name="shop" class="emsp-input" data-emsp-tip="Choose one shop or all shops. Managers only see their own shop.">
                         <option value="all" @selected($selectedShop === 'all')>All shops</option>
                         @foreach ($shopOptions as $id => $name)
                             <option value="{{ $id }}" @selected($selectedShop === (string) $id)>{{ $name }}</option>
@@ -18,9 +16,9 @@
                     </select>
                 </div>
             @endif
-            <button type="submit" class="emsp-btn">Show register<x-emsp-info tip="Load the register for the chosen date (and shop, for admins)." /></button>
-            <button type="button" class="emsp-btn emsp-btn-light" onclick="window.print()">Print register<x-emsp-info tip="Print only the register sheet — menus, filters and buttons are hidden. Includes totals and Prepared / Verified lines." /></button>
-            <a href="{{ route('exports.register', array_filter(['date' => $date, 'shop' => $locked ? null : $selectedShop])) }}" class="emsp-btn emsp-btn-light">Export CSV<x-emsp-info tip="Download this day's register as a CSV file — includes Batch (FEFO) and Expiry columns." /></a>
+            <button type="submit" class="emsp-btn" data-emsp-tip="Load the register for the chosen date (and shop, for admins).">Show register</button>
+            <button type="button" class="emsp-btn emsp-btn-light" onclick="window.print()" data-emsp-tip="Print only the register sheet — menus, filters and buttons are hidden. Includes totals and Prepared / Verified lines.">Print register</button>
+            <a href="{{ route('exports.register', array_filter(['date' => $date, 'shop' => $locked ? null : $selectedShop])) }}" class="emsp-btn emsp-btn-light" data-emsp-tip="Download this day's register as a CSV file — includes Batch (FEFO) and Expiry columns.">Export CSV</a>
         </form>
     </div>
 

@@ -1,9 +1,7 @@
-@include('filament.partials.ui-styles')
-
 <div class="emsp-card" style="padding:1rem 1.25rem">
     <div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:center;margin-bottom:.6rem">
         <div>
-            <div style="font-weight:700;font-size:.95rem;color:#2a1a1b">Expiring within 7 days</div>
+            <div class="emsp-card-title" style="font-size:.95rem;color:#2a1a1b">Expiring within 7 days</div>
             <div class="emsp-muted" style="font-size:.78rem">Lots, cut batches and manufacturing batches · {{ count($items) }} item(s)</div>
         </div>
         <a href="{{ $this->getTrackerUrl() }}" class="emsp-btn emsp-btn-light" style="height:2rem;padding:0 .7rem;font-size:.75rem">Open expiry tracker</a>

@@ -9,6 +9,7 @@ use App\Models\Store;
 use App\Models\StoreReorderLevel;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 
 class InventoryService
 {
@@ -110,6 +111,17 @@ class InventoryService
             ->orderBy('id')
             ->get();
 
+        return static::layersFromMovements($movements);
+    }
+
+    /**
+     * Build FEFO stock layers from a chronologically ordered set of movements.
+     *
+     * @param  Collection<int, StockMovement>  $movements
+     * @return array<int, array<string, mixed>>
+     */
+    protected static function layersFromMovements(Collection $movements): array
+    {
         $outbound = 0.0;
         $layers = [];
 
@@ -184,17 +196,104 @@ class InventoryService
 
     /**
      * Remaining stock layers expiring within $days days (including expired)
-     * across all shops and the plant, sorted by expiry date.
+     * across the given scopes (defaults to all shops and the plant), sorted by
+     * expiry date.
      *
+     * @param  array<int, array{id: int|null, name: string}>|null  $scopes
      * @return array<int, array<string, mixed>>
      */
-    public static function expiringLayers(int $days = 7): array
+    public static function expiringLayers(int $days = 7, ?array $scopes = null): array
     {
+        $scopes ??= static::allStockScopes();
+
+        if ($scopes === []) {
+            return [];
+        }
+
+        $products = Product::query()
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get(['id', 'name', 'unit'])
+            ->keyBy('id');
+
+        if ($products->isEmpty()) {
+            return [];
+        }
+
+        $scopeIds = collect($scopes)->pluck('id');
+        $storeIds = $scopeIds->filter(fn ($id) => $id !== null)->values()->all();
+        $includePlant = $scopeIds->contains(fn ($id) => $id === null);
+
+        $movements = StockMovement::query()
+            ->with(['manufacturingBatch', 'cutBatch', 'lot'])
+            ->whereIn('product_id', $products->keys()->all())
+            ->where(function ($query) use ($storeIds, $includePlant) {
+                if ($includePlant) {
+                    $query->whereNull('store_id');
+                }
+
+                if ($storeIds !== []) {
+                    $includePlant
+                        ? $query->orWhereIn('store_id', $storeIds)
+                        : $query->whereIn('store_id', $storeIds);
+                }
+            })
+            ->orderBy('occurred_at')
+            ->orderBy('id')
+            ->get();
+
         $today = now()->startOfDay();
         $cutoff = $today->copy()->addDays($days)->toDateString();
+        $scopeNames = [];
 
-        $products = Product::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'unit']);
+        foreach ($scopes as $scope) {
+            $scopeNames[$scope['id'] === null ? 'plant' : (string) $scope['id']] = $scope['name'];
+        }
 
+        $grouped = $movements->groupBy(
+            fn (StockMovement $movement): string => ($movement->store_id === null ? 'plant' : (string) $movement->store_id).'|'.$movement->product_id
+        );
+
+        $rows = [];
+
+        foreach ($grouped as $key => $group) {
+            [$scopeKey, $productId] = explode('|', (string) $key, 2);
+            $product = $products->get((int) $productId);
+            $scopeName = $scopeNames[$scopeKey] ?? null;
+
+            if (! $product || $scopeName === null) {
+                continue;
+            }
+
+            foreach (static::layersFromMovements($group) as $layer) {
+                if ($layer['remaining'] <= 0.0005 || ! $layer['expiry_date'] || $layer['expiry_date'] > $cutoff) {
+                    continue;
+                }
+
+                $rows[] = [
+                    'location' => $scopeName,
+                    'product' => $product->name,
+                    'batch' => $layer['code'] ?? '—',
+                    'remaining' => $layer['remaining'],
+                    'unit' => $product->unit,
+                    'expiry' => $layer['expiry_date'],
+                    'days' => (int) $today->diffInDays(Carbon::parse($layer['expiry_date']), false),
+                ];
+            }
+        }
+
+        usort($rows, fn ($a, $b) => [$a['expiry'], $a['location'], $a['product']] <=> [$b['expiry'], $b['location'], $b['product']]);
+
+        return $rows;
+    }
+
+    /**
+     * Default stock scopes: every shop, then the plant / warehouse.
+     *
+     * @return array<int, array{id: int|null, name: string}>
+     */
+    public static function allStockScopes(): array
+    {
         $scopes = [];
 
         foreach (Store::shops()->orderBy('name')->get() as $shop) {
@@ -203,31 +302,7 @@ class InventoryService
 
         $scopes[] = ['id' => null, 'name' => 'Plant / Warehouse'];
 
-        $rows = [];
-
-        foreach ($scopes as $scope) {
-            foreach ($products as $product) {
-                foreach (self::stockLayers($scope['id'], $product->id) as $layer) {
-                    if ($layer['remaining'] <= 0.0005 || ! $layer['expiry_date'] || $layer['expiry_date'] > $cutoff) {
-                        continue;
-                    }
-
-                    $rows[] = [
-                        'location' => $scope['name'],
-                        'product' => $product->name,
-                        'batch' => $layer['code'] ?? '—',
-                        'remaining' => $layer['remaining'],
-                        'unit' => $product->unit,
-                        'expiry' => $layer['expiry_date'],
-                        'days' => (int) $today->diffInDays(Carbon::parse($layer['expiry_date']), false),
-                    ];
-                }
-            }
-        }
-
-        usort($rows, fn ($a, $b) => [$a['expiry'], $a['location'], $a['product']] <=> [$b['expiry'], $b['location'], $b['product']]);
-
-        return $rows;
+        return $scopes;
     }
 
     /**

@@ -278,6 +278,22 @@ php artisan test
 Alternatively, run the full stack with `./deploy.sh` (or `docker compose up -d --build`)
 and test against `http://localhost:8080`.
 
+### Admin theme
+
+Admin styling lives in `resources/css/filament/admin/theme.css`. It imports Filament's
+Tailwind theme and is compiled to `public/css/filament/admin/theme.css`; the compiled
+file is committed, so production does not need Node.js. After changing the source or
+any Blade/PHP markup that introduces Tailwind utility classes, rebuild it:
+
+```bash
+npm install
+npm run build:theme
+```
+
+Do not add new page-level `<style>` blocks or theme includes in Blade views. The one
+compiled stylesheet is registered for the admin panel and loaded on every page,
+including SPA visits, with responsive card-table behavior at 900px and below.
+
 ## License
 
 **Proprietary — © 2026 Anudeep Patil. All rights reserved.** This application was

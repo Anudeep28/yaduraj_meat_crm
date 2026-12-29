@@ -4,8 +4,6 @@
 @endphp
 
 <x-filament-widgets::widget>
-    @include('filament.partials.ui-styles')
-
     <div class="emsp-hero">
         <div>
             <div class="emsp-hero-eyebrow">Managing</div>

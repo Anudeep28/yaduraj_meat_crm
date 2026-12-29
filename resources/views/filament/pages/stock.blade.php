@@ -1,12 +1,10 @@
 <x-filament-panels::page>
-    @include('filament.partials.ui-styles')
-
     <div class="emsp-card" style="margin-bottom:1.25rem">
         <form method="GET" action="{{ url()->current() }}" class="emsp-filter-bar">
             @if (! $locked)
                 <div class="emsp-field">
-                    <label>Shop<x-emsp-info tip="Choose the shop or Plant / Warehouse to view. Managers only see their own shop." /></label>
-                    <select name="shop" class="emsp-input">
+                    <label>Shop</label>
+                    <select name="shop" class="emsp-input" data-emsp-tip="Choose the shop or Plant / Warehouse to view. Managers only see their own shop.">
                         <option value="all" @selected($selectedShop === 'all')>All shops</option>
                         @foreach ($shopOptions as $id => $name)
                             <option value="{{ $id }}" @selected($selectedShop === (string) $id)>{{ $name }}</option>
@@ -16,52 +14,51 @@
                 </div>
             @endif
 
-            <label class="emsp-check">
+            <label class="emsp-check" data-emsp-tip="Tick to show only products below their reorder level or out of stock. Untick to see all stock rows.">
                 <input type="checkbox" name="only_low" value="1" @checked($onlyLow) />
                 Only low / out of stock
-                <x-emsp-info tip="Tick to show only products below their reorder level or out of stock. Untick to see all stock rows." />
             </label>
 
-            <button type="submit" class="emsp-btn">Apply<x-emsp-info tip="Refresh the list using the chosen shop and the low-stock filter." /></button>
-            <a href="{{ route('exports.stock', array_filter(['shop' => $locked ? null : $selectedShop, 'only_low' => $onlyLow ? 1 : null])) }}" class="emsp-btn emsp-btn-light">Export CSV<x-emsp-info tip="Download the stock rows currently shown (shop + low-stock filter applied) as a CSV file that opens in Excel." /></a>
-            <a href="{{ \App\Filament\Pages\ExpiryTrackerPage::getUrl() }}" class="emsp-btn emsp-btn-light">Expiry tracker<x-emsp-info tip="Open the Expiry Tracker: remaining stock batches expiring within 30 days or already expired, with days left." /></a>
+            <button type="submit" class="emsp-btn" data-emsp-tip="Refresh the list using the chosen shop and the low-stock filter.">Apply</button>
+            <a href="{{ route('exports.stock', array_filter(['shop' => $locked ? null : $selectedShop, 'only_low' => $onlyLow ? 1 : null])) }}" class="emsp-btn emsp-btn-light" data-emsp-tip="Download the stock rows currently shown (shop + low-stock filter applied) as a CSV file that opens in Excel.">Export CSV</a>
+            <a href="{{ \App\Filament\Pages\ExpiryTrackerPage::getUrl() }}" class="emsp-btn emsp-btn-light" data-emsp-tip="Open the Expiry Tracker: remaining stock batches expiring within 30 days or already expired, with days left.">Expiry tracker</a>
             @if (! $locked)
-                <a href="{{ \App\Filament\Pages\AnimalStockPage::getUrl() }}" class="emsp-btn emsp-btn-light">Animal stock<x-emsp-info tip="Open the plant's live animal stock: animals on hand, animals cut, deadstock, meat produced and yield for every animal lot." /></a>
+                <a href="{{ \App\Filament\Pages\AnimalStockPage::getUrl() }}" class="emsp-btn emsp-btn-light" data-emsp-tip="Open the plant's live animal stock: animals on hand, animals cut, deadstock, meat produced and yield for every animal lot.">Animal stock</a>
             @endif
         </form>
     </div>
 
     <div class="emsp-kpi-grid">
         <div class="emsp-kpi">
-            <span class="emsp-dot" style="background:#7a1e2b"></span>
+            <x-emsp-kpi-icon icon="heroicon-o-building-storefront" tone="info" />
             <div>
                 <div class="emsp-kpi-label">Viewing<x-emsp-info tip="The shop or Plant/Warehouse whose stock is shown on this page." /></div>
                 <div class="emsp-kpi-value" style="font-size:1rem">{{ $scopeLabel }}</div>
             </div>
         </div>
         <div class="emsp-kpi">
-            <span class="emsp-dot" style="background:#2f7d5b"></span>
+            <x-emsp-kpi-icon icon="heroicon-o-check-circle" tone="success" />
             <div>
                 <div class="emsp-kpi-label">Healthy<x-emsp-info tip="Products whose stock is at or above their effective reorder level." /></div>
                 <div class="emsp-kpi-value">{{ $summary['ok'] }}</div>
             </div>
         </div>
         <div class="emsp-kpi">
-            <span class="emsp-dot" style="background:#c9963c"></span>
+            <x-emsp-kpi-icon icon="heroicon-o-arrow-trending-down" tone="warning" />
             <div>
                 <div class="emsp-kpi-label">Low stock<x-emsp-info tip="Products with stock below the reorder level — they need restocking. The reorder level can be the product default or a shop-specific override." /></div>
                 <div class="emsp-kpi-value">{{ $summary['low'] }}</div>
             </div>
         </div>
         <div class="emsp-kpi">
-            <span class="emsp-dot" style="background:#c0392b"></span>
+            <x-emsp-kpi-icon icon="heroicon-o-x-circle" tone="danger" />
             <div>
                 <div class="emsp-kpi-label">Out of stock<x-emsp-info tip="Products with zero (or negative) stock at this shop." /></div>
                 <div class="emsp-kpi-value">{{ $summary['out'] }}</div>
             </div>
         </div>
         <div class="emsp-kpi">
-            <span class="emsp-dot" style="background:#7a1e2b"></span>
+            <x-emsp-kpi-icon icon="heroicon-o-banknotes" tone="info" />
             <div>
                 <div class="emsp-kpi-label">Stock value<x-emsp-info tip="Current stock quantity × each product's list price. This is the value of stock shown on this page, not a purchase cost." /></div>
                 <div class="emsp-kpi-value">₹{{ number_format($stockValue, 2) }}</div>
@@ -69,7 +66,7 @@
             </div>
         </div>
         <div class="emsp-kpi">
-            <span class="emsp-dot" style="background:#c9963c"></span>
+            <x-emsp-kpi-icon icon="heroicon-o-shopping-cart" tone="warning" />
             <div>
                 <div class="emsp-kpi-label">Restock value needed<x-emsp-info tip="Cost at list price to bring every low/out product up to its reorder level (quantity to restock × list price)." /></div>
                 <div class="emsp-kpi-value">₹{{ number_format($restockValue, 2) }}</div>
@@ -77,7 +74,7 @@
             </div>
         </div>
         <div class="emsp-kpi">
-            <span class="emsp-dot" style="background:#c9963c"></span>
+            <x-emsp-kpi-icon icon="heroicon-o-clock" tone="warning" />
             <div>
                 <div class="emsp-kpi-label">Expiring ≤ 7 days<x-emsp-info tip="Number of products whose oldest remaining stock batch expires within 7 days (already expired batches count too). Open the Expiry tracker for details." /></div>
                 <div class="emsp-kpi-value">{{ $expiringCount }}</div>
@@ -147,7 +144,7 @@
                                 {{ $row['restock_qty'] > 0 ? number_format($row['restock_qty'], 3).' '.$row['unit'] : '—' }}
                                 @if ($locked && $row['restock_qty'] > 0)
                                     <div style="margin-top:.4rem">
-                                        <a href="{{ \App\Filament\Resources\RestockRequestResource::getUrl('create', ['product_id' => $row['product_id'], 'quantity' => $row['restock_qty']]) }}" class="emsp-btn" style="height:1.9rem;padding:0 .65rem;font-size:.75rem">Request restock<x-emsp-info tip="Open a restock request for this product with the suggested quantity pre-filled. The plant/admin team is notified; stock is added only after they create and deliver a distribution." /></a>
+                                        <a href="{{ \App\Filament\Resources\RestockRequestResource::getUrl('create', ['product_id' => $row['product_id'], 'quantity' => $row['restock_qty']]) }}" class="emsp-btn" style="height:1.9rem;padding:0 .65rem;font-size:.75rem" data-emsp-tip="Open a restock request for this product with the suggested quantity pre-filled. The plant/admin team is notified; stock is added only after they create and deliver a distribution.">Request restock</a>
                                     </div>
                                 @endif
                             </td>

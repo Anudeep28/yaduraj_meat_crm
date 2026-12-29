@@ -36,6 +36,21 @@ class Order extends Model
         ];
     }
 
+    /**
+     * Filament colour token for the lifecycle status badge.
+     */
+    public function statusColor(): string
+    {
+        return match ($this->status) {
+            'draft' => 'gray',
+            'confirmed' => 'info',
+            'invoiced' => 'warning',
+            'paid', 'delivered' => 'success',
+            'cancelled' => 'danger',
+            default => 'gray',
+        };
+    }
+
     public function store(): BelongsTo
     {
         return $this->belongsTo(Store::class);

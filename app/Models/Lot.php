@@ -137,6 +137,21 @@ class Lot extends Model
     }
 
     /**
+     * Total animals still to cut across all "For cutting" lots. Uses summed
+     * cut / deadstock columns so sidebar and dashboard counts stay live
+     * without loading each lot's full history.
+     */
+    public static function stillToCutCount(): int
+    {
+        return (int) static::query()
+            ->where('purpose', 'cutting')
+            ->withSum('cutBatches as animals_cut_sum', 'animals_cut')
+            ->withSum('deadstocks as dead_animals_sum', 'animal_count')
+            ->get(['id', 'purpose', 'animal_count'])
+            ->sum(fn (self $lot): int => $lot->toCut());
+    }
+
+    /**
      * Read-only display state derived from actual records:
      * recalled (a recall was raised), deadstock (no live animals, no cuts),
      * live (no cuts yet), partly_cut (some cut, some live), fully_cut (none live).
@@ -165,6 +180,20 @@ class Lot extends Model
             'partly_cut' => 'Partly Cut',
             'fully_cut' => 'Fully Cut',
             default => 'Live at Plant',
+        };
+    }
+
+    /**
+     * Filament colour token for the derived state shown in badges.
+     */
+    public function stateColor(): string
+    {
+        return match ($this->stateKey()) {
+            'live' => 'success',
+            'partly_cut' => 'warning',
+            'fully_cut' => 'primary',
+            'deadstock', 'recalled' => 'danger',
+            default => 'gray',
         };
     }
 

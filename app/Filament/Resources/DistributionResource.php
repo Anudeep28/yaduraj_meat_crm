@@ -144,14 +144,7 @@ class DistributionResource extends Resource
                 Tables\Columns\TextColumn::make('status')
                     ->formatStateUsing(fn (?string $state): string => Distribution::STATUSES[$state] ?? ucfirst((string) $state))
                     ->badge()
-                    ->color(fn (string $state): string => match ($state) {
-                        'drafted' => 'gray',
-                        'dispatched' => 'gray',
-                        'in_transit' => 'gray',
-                        'delivered' => 'success',
-                        'cancelled' => 'gray',
-                        default => 'gray',
-                    }),
+                    ->color(fn (Distribution $record): string => $record->statusColor()),
             ])
             ->actions([
                 Tables\Actions\Action::make('deliver')

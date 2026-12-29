@@ -1,9 +1,7 @@
 <x-filament-panels::page>
-    @include('filament.partials.ui-styles')
-
     <div class="emsp-card" style="margin-bottom:1.25rem;display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between">
         <div style="max-width:46rem">
-            <div style="font-weight:700;color:#2a1a1b">Plant live animal stock</div>
+            <div class="emsp-card-title" style="color:#2a1a1b">Plant live animal stock</div>
             <div class="emsp-muted" style="font-size:.8rem;margin-top:.2rem;line-height:1.5">
                 Live animals on hand = animals received − animals cut − deadstock. This updates automatically when you create
                 an <strong>Animal Lot</strong>, record a <strong>Cut Batch</strong>, or record <strong>Deadstock</strong>.
@@ -17,7 +15,7 @@
 
     <div class="emsp-kpi-grid">
         <div class="emsp-kpi">
-            <span class="emsp-dot" style="background:#2f7d5b"></span>
+            <x-emsp-kpi-icon icon="heroicon-o-heart" tone="success" />
             <div>
                 <div class="emsp-kpi-label">Live animals<x-emsp-info tip="Animals still at the plant: animals received − animals cut − deadstock, across all animal lots." /></div>
                 <div class="emsp-kpi-value">{{ number_format($totals['live']) }}</div>
@@ -25,7 +23,7 @@
             </div>
         </div>
         <div class="emsp-kpi">
-            <span class="emsp-dot" style="background:#7a1e2b"></span>
+            <x-emsp-kpi-icon icon="heroicon-o-scissors" tone="warning" />
             <div>
                 <div class="emsp-kpi-label">Still to cut<x-emsp-info tip="Live animals in animal lots whose purpose is 'For cutting'. Breeding / rearing lots are not counted." /></div>
                 <div class="emsp-kpi-value">{{ number_format($totals['left_to_cut']) }}</div>
@@ -33,7 +31,7 @@
             </div>
         </div>
         <div class="emsp-kpi">
-            <span class="emsp-dot" style="background:#7a1e2b"></span>
+            <x-emsp-kpi-icon icon="heroicon-o-check-circle" tone="info" />
             <div>
                 <div class="emsp-kpi-label">Animals cut<x-emsp-info tip="Total animals cut so far — the sum of 'Animals cut' on all Cut Batches." /></div>
                 <div class="emsp-kpi-value">{{ number_format($totals['cut']) }}</div>
@@ -41,7 +39,7 @@
             </div>
         </div>
         <div class="emsp-kpi">
-            <span class="emsp-dot" style="background:#7a1e2b"></span>
+            <x-emsp-kpi-icon icon="heroicon-o-exclamation-triangle" tone="danger" />
             <div>
                 <div class="emsp-kpi-label">Deadstock<x-emsp-info tip="Animals that died at the plant before cutting, recorded under Livestock → Deadstock. These are removed from live animal stock." /></div>
                 <div class="emsp-kpi-value">{{ number_format($totals['dead']) }}</div>
@@ -49,7 +47,7 @@
             </div>
         </div>
         <div class="emsp-kpi">
-            <span class="emsp-dot" style="background:#5e1620"></span>
+            <x-emsp-kpi-icon icon="heroicon-o-cube" tone="info" />
             <div>
                 <div class="emsp-kpi-label">Meat produced<x-emsp-info tip="Total kilograms produced from the cut animals — the sum of 'Quantity produced (kg)' on all Cut Batches." /></div>
                 <div class="emsp-kpi-value">{{ number_format($totals['produced'], 3) }} kg</div>
@@ -57,7 +55,7 @@
             </div>
         </div>
         <div class="emsp-kpi">
-            <span class="emsp-dot" style="background:#7a1e2b"></span>
+            <x-emsp-kpi-icon icon="heroicon-o-presentation-chart-line" tone="info" />
             <div>
                 <div class="emsp-kpi-label">Overall yield<x-emsp-info tip="Meat produced ÷ live weight × 100, using only animal lots that have produced meat (and have a live weight recorded)." /></div>
                 <div class="emsp-kpi-value">{{ $totals['yield'] !== null ? number_format($totals['yield'], 1).'%' : '—' }}</div>
@@ -145,14 +143,7 @@
                             <td class="num" data-label="Produced (kg)">{{ number_format($row['produced'], 3) }}</td>
                             <td class="num" data-label="Yield %">{{ $row['yield'] !== null ? number_format($row['yield'], 1).'%' : '—' }}</td>
                             <td data-label="Status">
-                                <span class="emsp-badge {{ match ($row['status_key']) {
-                                    'live' => 'emsp-badge-success',
-                                    'partly_cut' => 'emsp-badge-neutral',
-                                    'fully_cut' => 'emsp-badge-success',
-                                    'deadstock' => 'emsp-badge-neutral',
-                                    'recalled' => 'emsp-badge-danger',
-                                    default => 'emsp-badge-neutral',
-                                } }}">{{ $row['status'] }}</span>
+                                <x-emsp-status-badge :color="$row['status_color']">{{ $row['status'] }}</x-emsp-status-badge>
                             </td>
                         </tr>
                     @empty

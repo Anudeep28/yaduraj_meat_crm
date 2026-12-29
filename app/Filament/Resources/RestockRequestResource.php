@@ -41,6 +41,25 @@ class RestockRequestResource extends Resource
         return StoreScope::apply(parent::getEloquentQuery());
     }
 
+    public static function getNavigationBadge(): ?string
+    {
+        $count = StoreScope::apply(RestockRequest::query())
+            ->whereIn('status', ['requested', 'in_progress'])
+            ->count();
+
+        return $count > 0 ? (string) $count : null;
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'warning';
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return 'Pending restock requests (requested or awaiting delivery).';
+    }
+
     public static function form(Form $form): Form
     {
         return $form->schema([
@@ -83,7 +102,7 @@ class RestockRequestResource extends Resource
             ->formatStateUsing(fn ($state) => RestockRequest::STATUSES[$state] ?? $state)
                     ->color(fn (string $state): string => match ($state) {
                         'requested' => 'warning',
-                        'in_progress' => 'gray',
+                        'in_progress' => 'info',
                         'received' => 'success',
                         'cancelled' => 'gray',
                         default => 'gray',

@@ -90,6 +90,7 @@ class AnimalStockPage extends Page
                 'yield' => $yield,
                 'status' => $lot->stateLabel(),
                 'status_key' => $lot->stateKey(),
+                'status_color' => $lot->stateColor(),
             ];
 
             $species[$speciesKey] ??= [

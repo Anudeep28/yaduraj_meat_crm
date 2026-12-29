@@ -1,0 +1,1620 @@
+/**
+ * English Meat Shop — Filament admin theme.
+ *
+ * This is the single source of truth for admin styling. Filament's own theme is
+ * imported first so Tailwind can generate the utilities used by Filament and
+ * these custom layers can cascade after them.
+ *
+ * Build with: npm run build:theme
+ * Output:     public/css/filament/admin/theme.css
+ */
+
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+@config 'tailwind.config.js';
+
+/* ==========================================================================
+   1. Fonts and design tokens
+   ========================================================================== */
+
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('/fonts/inter-latin.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Inter';
+    font-style: italic;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('/fonts/inter-italic-latin.woff2') format('woff2');
+}
+
+:root {
+    --emsp-wine-900: #3c0d16;
+    --emsp-wine-800: #52111d;
+    --emsp-wine-700: #6d1726;
+    --emsp-wine-600: #882335;
+    --emsp-brass-600: #b08642;
+    --emsp-brass-500: #c99b52;
+    --emsp-brass-300: #e7ca92;
+    --emsp-paper: #fffdf8;
+    --emsp-line: rgba(166, 134, 94, .30);
+    --emsp-ink: #2c1b1d;
+    --emsp-ink-soft: #8b7566;
+    --emsp-font-display: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --emsp-font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ==========================================================================
+   2. Base document, navigation and page chrome
+   ========================================================================== */
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+}
+
+body.fi-body {
+    font-family: var(--emsp-font-sans);
+    color: var(--emsp-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    letter-spacing: -.002em;
+    font-variant-numeric: tabular-nums lining-nums;
+    background-color: #f8f1e5;
+    background-image:
+        radial-gradient(1200px 640px at 108% -12%, rgba(199, 154, 82, .24), transparent 62%),
+        radial-gradient(900px 560px at -12% 108%, rgba(108, 23, 38, .13), transparent 62%),
+        repeating-linear-gradient(115deg, rgba(90, 60, 40, .016) 0 1px, transparent 1px 9px);
+    background-attachment: fixed;
+}
+
+body.fi-body button,
+body.fi-body input,
+body.fi-body select,
+body.fi-body textarea {
+    font-family: inherit;
+}
+
+.fi-layout,
+.fi-main,
+.fi-main-ctn {
+    background: transparent;
+}
+
+.fi-sidebar,
+.fi-main-sidebar {
+    background: linear-gradient(180deg, #fcf8f1 0%, #f7efe3 100%);
+    border-right: 1px solid rgba(136, 102, 66, .18);
+    box-shadow: 12px 0 36px -34px rgba(61, 13, 22, .55);
+}
+
+.fi-sidebar-header {
+    height: 4.75rem;
+    background: transparent;
+    border-bottom: 1px solid rgba(136, 102, 66, .15);
+}
+
+.fi-sidebar-header > div:first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.fi-sidebar-header a {
+    display: block;
+    min-width: 0;
+}
+
+.fi-sidebar-header .fi-logo {
+    width: 100%;
+    min-width: 0;
+    align-items: center;
+}
+
+.emsp-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: .72rem;
+    height: 100%;
+    min-width: 0;
+    color: var(--emsp-ink);
+    line-height: 1;
+}
+
+.emsp-brand-emblem {
+    display: block;
+    flex: 0 0 auto;
+    width: auto;
+    height: 100%;
+    filter: drop-shadow(0 5px 6px rgba(61, 13, 22, .2));
+    transition: transform .2s ease, filter .2s ease;
+}
+
+.fi-sidebar-header a:hover .emsp-brand-emblem {
+    filter: drop-shadow(0 7px 8px rgba(61, 13, 22, .22));
+    transform: translateY(-1px) scale(1.02);
+}
+
+.emsp-brand-copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    padding-left: .72rem;
+    border-left: 1px solid rgba(136, 102, 66, .28);
+}
+
+.emsp-brand-name {
+    color: var(--emsp-wine-800);
+    font-family: var(--emsp-font-display);
+    font-size: 1.16rem;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -.025em;
+    white-space: nowrap;
+    transition: color .18s ease;
+}
+
+.fi-sidebar-header a:hover .emsp-brand-name {
+    color: var(--emsp-wine-700);
+}
+
+.emsp-brand-sub {
+    margin-top: .3rem;
+    color: #7c603a;
+    font-size: .63rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.fi-simple-header .fi-logo {
+    justify-content: center;
+    max-width: 100%;
+}
+
+.fi-simple-header .emsp-brand {
+    justify-content: center;
+}
+
+.fi-sidebar-group-label {
+    color: #7a614b;
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .01em;
+    text-transform: none;
+    opacity: 1;
+}
+
+.fi-sidebar-item-button {
+    border-radius: .72rem;
+    transition: background-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+
+.fi-sidebar-item-button:hover {
+    background: rgba(108, 23, 38, .06);
+    transform: translateX(2px);
+}
+
+.fi-sidebar-item-label {
+    color: #4c382e;
+    font-weight: 500;
+}
+
+.fi-sidebar-item-button svg {
+    color: #9c7a63;
+    transition: color .18s ease;
+}
+
+.fi-sidebar-item-button:hover svg {
+    color: var(--emsp-wine-700);
+}
+
+.fi-sidebar-item-active .fi-sidebar-item-button {
+    background: linear-gradient(90deg, rgba(108, 23, 38, .15), rgba(199, 154, 82, .07));
+    box-shadow: inset 3px 0 0 var(--emsp-brass-500), 0 6px 16px -14px rgba(61, 13, 22, .6);
+}
+
+.fi-sidebar-item-active .fi-sidebar-item-label {
+    color: var(--emsp-wine-700);
+    font-weight: 600;
+}
+
+.fi-sidebar-item-active .fi-sidebar-item-button svg {
+    color: var(--emsp-wine-700);
+}
+
+.fi-sidebar-item .fi-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 1.35rem;
+    min-width: 1.45rem;
+    padding: 0 .44rem;
+    border: 1px solid transparent;
+    border-radius: 9999px;
+    font-family: var(--emsp-font-sans);
+    font-size: .7rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 2px 6px -4px rgba(61, 13, 22, .45);
+    transition: transform .16s ease, background-color .16s ease;
+}
+
+.fi-sidebar-item-button:hover .fi-badge {
+    transform: scale(1.04);
+}
+
+.fi-sidebar-item .fi-badge.fi-color-primary {
+    border-color: rgba(109, 23, 38, .16);
+    background-color: #f1e0e4;
+    color: #6d1726;
+}
+
+.fi-sidebar-item .fi-badge.fi-color-danger {
+    border-color: rgba(143, 36, 29, .16);
+    background-color: #fbe0dd;
+    color: #8f241d;
+}
+
+.fi-sidebar-item .fi-badge.fi-color-warning {
+    border-color: rgba(122, 84, 16, .2);
+    background-color: #f7e8c8;
+    color: #7a5410;
+}
+
+.fi-topbar nav {
+    background: rgba(254, 250, 243, .84);
+    -webkit-backdrop-filter: blur(18px) saturate(1.25);
+    backdrop-filter: blur(18px) saturate(1.25);
+    border-bottom: 1px solid rgba(136, 102, 66, .16);
+    box-shadow: 0 10px 30px -28px rgba(61, 13, 22, .5);
+}
+
+.fi-global-search-field .fi-input-wrp {
+    border-radius: 9999px;
+    background: rgba(255, 253, 248, .8);
+    box-shadow: inset 0 0 0 1px rgba(136, 102, 66, .17);
+}
+
+.fi-global-search-field .fi-input-wrp:focus-within {
+    box-shadow: inset 0 0 0 1px var(--emsp-brass-500), 0 0 0 3px rgba(199, 154, 82, .2);
+}
+
+.fi-icon-btn {
+    border-radius: .65rem;
+    transition: background-color .16s ease, color .16s ease;
+}
+
+.fi-icon-btn:hover {
+    background: rgba(108, 23, 38, .07);
+}
+
+.fi-user-avatar {
+    box-shadow: 0 0 0 2px #fffdf8, 0 0 0 3.5px var(--emsp-brass-500);
+}
+
+/* Page headers and breadcrumbs */
+.fi-header-heading {
+    font-family: var(--emsp-font-display);
+    font-weight: 600;
+    font-size: clamp(1.75rem, 2vw, 2.05rem);
+    letter-spacing: -.02em;
+    line-height: 1.15;
+    color: var(--emsp-ink);
+}
+
+.fi-header-heading::after {
+    content: '';
+    display: block;
+    width: 2.75rem;
+    height: 2px;
+    margin-top: .55rem;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, var(--emsp-brass-500), rgba(199, 154, 82, 0));
+}
+
+.fi-breadcrumbs {
+    font-size: .8125rem;
+    font-weight: 500;
+    letter-spacing: .01em;
+    text-transform: none;
+}
+
+.fi-breadcrumbs-item-label {
+    font-size: .8125rem;
+    font-weight: 500;
+    color: #6f5a49;
+}
+
+.fi-breadcrumbs-item-label:hover {
+    color: var(--emsp-wine-700);
+}
+
+/* Cards, widgets and table containers */
+.fi-section,
+.fi-wi-chart,
+.fi-wi-table,
+.fi-wi-stats-overview-stat,
+.fi-ta-ctn {
+    border: 1px solid var(--emsp-line);
+    border-radius: 1rem;
+    background-color: rgba(255, 253, 248, .93);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 20px 48px -36px rgba(61, 13, 22, .5);
+}
+
+.fi-section .fi-ta-ctn {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.fi-section-header-heading,
+.fi-modal-heading {
+    font-family: var(--emsp-font-sans);
+    font-weight: 600;
+    letter-spacing: -.01em;
+    font-size: 1.05rem;
+    color: var(--emsp-ink);
+}
+
+.fi-wi-stats-overview-header-heading {
+    color: #3a1a1f;
+}
+
+.fi-section-header-description {
+    color: #8d7a6b;
+    font-size: .8rem;
+}
+
+.fi-modal-window {
+    border-radius: 1.25rem;
+    border: 1px solid var(--emsp-line);
+    box-shadow: 0 40px 70px -36px rgba(61, 13, 22, .55);
+}
+
+.fi-dropdown-panel {
+    border-radius: .85rem;
+    border: 1px solid var(--emsp-line);
+    background: #fffdf8;
+    box-shadow: 0 24px 48px -28px rgba(61, 13, 22, .45);
+}
+
+/* Overview stat cards */
+.fi-wi-stats-overview-stat {
+    position: relative;
+    overflow: hidden;
+    padding: 1.15rem 1.25rem;
+    background: linear-gradient(180deg, #fffdf8 0%, #fbf6ec 100%);
+    transition: transform .22s ease, box-shadow .22s ease;
+}
+
+.fi-wi-stats-overview-stat::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--emsp-wine-700), var(--emsp-brass-500));
+    opacity: .95;
+}
+
+.fi-wi-stats-overview-stat:hover {
+    transform: translateY(-3px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 26px 42px -26px rgba(61, 13, 22, .42);
+}
+
+.fi-wi-stats-overview-stat-label {
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: .8125rem;
+    font-weight: 500;
+    color: #6f5a49;
+}
+
+.fi-wi-stats-overview-stat-value {
+    font-family: var(--emsp-font-sans);
+    font-size: 1.9rem;
+    font-weight: 600;
+    letter-spacing: -.02em;
+    line-height: 1.12;
+    color: var(--emsp-ink);
+    font-variant-numeric: tabular-nums;
+}
+
+.fi-wi-stats-overview-stat-description {
+    color: #8b7666;
+    font-size: .75rem;
+}
+
+/* ==========================================================================
+   3. Filament controls
+   ========================================================================== */
+
+.fi-btn {
+    border-radius: .7rem;
+    font-weight: 600;
+    letter-spacing: .01em;
+    transition: transform .15s ease, box-shadow .18s ease, filter .15s ease, background-color .15s ease;
+}
+
+.fi-btn:hover {
+    transform: translateY(-1px);
+}
+
+.fi-btn-color-primary {
+    background: linear-gradient(180deg, #8c2435 0%, #711a29 55%, #591320 100%);
+    color: #fff8ee;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 12px 22px -16px rgba(61, 13, 22, .7);
+}
+
+.fi-btn-color-primary:hover {
+    filter: brightness(1.08);
+}
+
+.fi-btn-color-gray {
+    background: #fffaf3;
+    color: #5d4034;
+    box-shadow: inset 0 0 0 1px rgba(136, 102, 66, .24);
+}
+
+.fi-btn-color-gray:hover {
+    background: #fffdf9;
+}
+
+.fi-input-wrp {
+    border-radius: .7rem;
+    background: #fffdf8;
+    box-shadow: inset 0 0 0 1px rgba(136, 102, 66, .19), 0 1px 2px rgba(61, 13, 22, .05);
+    transition: box-shadow .18s ease, background-color .18s ease;
+}
+
+.fi-input-wrp:focus-within {
+    background: #fff;
+    box-shadow: inset 0 0 0 1px var(--emsp-brass-500), 0 0 0 3px rgba(199, 154, 82, .22);
+}
+
+.fi-input-wrp .fi-input {
+    background: transparent;
+}
+
+.fi-fo-field-wrp-label {
+    font-weight: 550;
+    color: #5b4437;
+    letter-spacing: .005em;
+}
+
+.fi-fo-field-wrp-hint {
+    color: #958072;
+}
+
+.fi-ta-header-cell {
+    background: #fbf5e9;
+    color: #6b5441;
+    font-size: .8125rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    padding-top: .78rem;
+    padding-bottom: .78rem;
+    border-bottom: 1px solid rgba(166, 134, 94, .25);
+}
+
+.fi-ta-cell {
+    padding-top: .8rem;
+    padding-bottom: .8rem;
+}
+
+.fi-ta-row {
+    transition: background-color .16s ease;
+}
+
+.fi-ta-row:hover {
+    background-color: #fdf8f0;
+}
+
+.fi-badge {
+    border-radius: 9999px;
+    font-weight: 550;
+    font-size: .75rem;
+    letter-spacing: .01em;
+}
+
+.fi-ta-content {
+    scrollbar-width: thin;
+    scrollbar-color: #cbb69b transparent;
+}
+
+/* ==========================================================================
+   4. Global chrome: scrollbars, page motion, inline help
+   ========================================================================== */
+
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f4ede4;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #c9b49a;
+    border-radius: 9999px;
+    border: 2px solid #f4ede4;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #7a1e2b;
+}
+
+@keyframes emspPageIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.fi-page {
+    animation: emspPageIn .34s cubic-bezier(.22, .68, .3, 1) both;
+}
+
+.fi-simple-layout {
+    background: transparent;
+}
+
+/* Inline help: "i" icon + hover / focus tooltip */
+.emsp-i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1rem;
+    height: 1rem;
+    margin-left: .3rem;
+    border-radius: 9999px;
+    background: #eadfd2;
+    color: #7a5a3f;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: .66rem;
+    font-style: normal;
+    font-weight: 800;
+    line-height: 1;
+    cursor: help;
+    vertical-align: text-top;
+    flex: 0 0 auto;
+    user-select: none;
+    transition: background-color .15s ease, color .15s ease, transform .15s ease;
+}
+
+.emsp-i:hover,
+.emsp-i:focus-visible {
+    background: #7a1e2b;
+    color: #ffffff;
+    outline: none;
+    transform: scale(1.12);
+}
+
+.emsp-btn .emsp-i {
+    margin-left: 0;
+    width: .95rem;
+    height: .95rem;
+    font-size: .62rem;
+    background: rgba(255, 255, 255, .28);
+    color: #fff;
+}
+
+.emsp-btn:hover .emsp-i {
+    background: rgba(255, 255, 255, .42);
+}
+
+.emsp-btn-light .emsp-i {
+    background: #eadfd2;
+    color: #7a5a3f;
+}
+
+.emsp-btn-light:hover .emsp-i {
+    background: #7a1e2b;
+    color: #fff;
+}
+
+.emsp-table th .emsp-i {
+    width: .9rem;
+    height: .9rem;
+    margin-left: .22rem;
+    font-size: .6rem;
+    vertical-align: middle;
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+.emsp-tip-pop {
+    position: fixed;
+    z-index: 10000;
+    max-width: 320px;
+    padding: .55rem .72rem;
+    border-radius: .5rem;
+    background: #2a1a1b;
+    color: #fff8f0;
+    font-size: .76rem;
+    line-height: 1.45;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+    text-align: left;
+    white-space: pre-line;
+    box-shadow: 0 12px 30px -10px rgba(0, 0, 0, .55);
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(3px);
+    transition: opacity .12s ease, transform .12s ease;
+}
+
+.emsp-tip-pop.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.emsp-tip-pop::after {
+    content: '';
+    position: absolute;
+    left: var(--tip-arrow, 50%);
+    margin-left: -5px;
+    border: 5px solid transparent;
+}
+
+.emsp-tip-pop[data-placement="top"]::after {
+    top: 100%;
+    border-top-color: #2a1a1b;
+}
+
+.emsp-tip-pop[data-placement="bottom"]::after {
+    bottom: 100%;
+    border-bottom-color: #2a1a1b;
+}
+
+/* ==========================================================================
+   5. Custom page components (shared by pages, widgets and forms)
+   ========================================================================== */
+
+.emsp-card {
+    border-radius: 1rem;
+    padding: 1.1rem 1.25rem;
+    border: 1px solid rgba(166, 134, 94, .28);
+    background: rgba(255, 253, 248, .93);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 20px 48px -36px rgba(61, 13, 22, .5);
+}
+
+.emsp-card-title {
+    font-family: var(--emsp-font-sans);
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: -.01em;
+}
+
+.emsp-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    align-items: flex-end;
+}
+
+.emsp-field label {
+    display: block;
+    margin-bottom: .3rem;
+    font-size: .8125rem;
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: 0;
+    text-transform: none;
+    color: #6b5645;
+}
+
+.emsp-input {
+    height: 2.4rem;
+    padding: 0 .75rem;
+    border: 1px solid #ddc9b2;
+    border-radius: .7rem;
+    background-color: #fffdf8;
+    color: #2a1a1b;
+    font-size: .875rem;
+}
+
+.emsp-input:focus {
+    outline: none;
+    border-color: #c9963c;
+    box-shadow: 0 0 0 2px rgba(201, 150, 60, .28);
+}
+
+/* Filament adds a chevron background-image to non-Choices selects. The input
+   background-color above must not reset its repeat/position and tile it. */
+select.emsp-input {
+    -webkit-appearance: none;
+    appearance: none;
+    background-color: #fff;
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right .65rem center;
+    background-size: 1.15rem 1.15rem;
+    padding-right: 2.2rem;
+}
+
+.emsp-check {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    height: 2.4rem;
+    font-size: .85rem;
+    color: #4a3f36;
+}
+
+/* Custom buttons */
+.emsp-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    height: 2.4rem;
+    padding: 0 1rem;
+    border: 0;
+    border-radius: .7rem;
+    background: linear-gradient(180deg, #8c2435, #6d1726);
+    color: #fff;
+    font-size: .85rem;
+    font-weight: 600;
+    letter-spacing: .01em;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 12px 22px -16px rgba(61, 13, 22, .7);
+    transition: background-color .16s ease, transform .16s ease, box-shadow .18s ease, filter .16s ease;
+}
+
+.emsp-btn:hover {
+    background: #9b2c3a;
+    color: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px -12px rgba(94, 22, 32, .7);
+    filter: brightness(1.08);
+}
+
+.emsp-btn-light {
+    background: #fffaf3;
+    color: var(--emsp-wine-700);
+    border: 1px solid rgba(136, 102, 66, .28);
+    box-shadow: inset 0 0 0 1px rgba(136, 102, 66, .06);
+}
+
+.emsp-btn-light:hover {
+    background: #fffdf9;
+    color: var(--emsp-wine-800);
+}
+
+/* Page hero (shop dashboard, reports) */
+.emsp-hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid rgba(230, 196, 132, .18);
+    border-radius: 1.15rem;
+    background:
+        radial-gradient(700px 420px at 100% 0%, rgba(201, 150, 60, .26), transparent 60%),
+        linear-gradient(120deg, #3d0e18 0%, #6c1726 52%, #2b0910 100%);
+    color: #fff;
+    box-shadow: 0 26px 46px -28px rgba(61, 13, 22, .65);
+}
+
+.emsp-hero-eyebrow {
+    font-size: .8125rem;
+    font-weight: 600;
+    letter-spacing: .01em;
+    text-transform: none;
+    color: #e2bd7d;
+}
+
+.emsp-hero-title {
+    margin-top: .15rem;
+    font-family: var(--emsp-font-display);
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -.02em;
+}
+
+.emsp-hero-sub {
+    margin-top: .2rem;
+    font-size: .8rem;
+    color: #e7d6c4;
+}
+
+.emsp-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.emsp-hero .emsp-btn {
+    background: #d4a24c;
+    color: #2a0f14;
+}
+
+.emsp-hero .emsp-btn:hover {
+    background: #e9c27a;
+    color: #2a0f14;
+}
+
+.emsp-hero .emsp-btn-light {
+    background: rgba(255, 255, 255, .12);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, .38);
+}
+
+.emsp-hero .emsp-btn-light:hover {
+    background: rgba(255, 255, 255, .22);
+    color: #fff;
+}
+
+/* KPI cards */
+.emsp-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.emsp-kpi {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    padding: 1rem 1.1rem 1rem 1.2rem;
+    border: 1px solid rgba(166, 134, 94, .26);
+    border-radius: 1rem;
+    background: linear-gradient(180deg, #fffdf8 0%, #fbf6ec 100%);
+    box-shadow: inset 0 1px 0 #fff, 0 20px 38px -32px rgba(61, 13, 22, .5);
+    container-type: inline-size;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.emsp-kpi:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 28px -18px rgba(94, 22, 32, .38);
+}
+
+.emsp-kpi::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: linear-gradient(180deg, var(--emsp-wine-700), var(--emsp-brass-500));
+    opacity: .85;
+}
+
+.emsp-kpi-label {
+    font-size: .8125rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    color: #6b5645;
+}
+
+.emsp-kpi-value {
+    margin-top: .1rem;
+    min-width: 0;
+    font-family: var(--emsp-font-display);
+    font-size: 1.55rem;
+    font-size: clamp(1.05rem, 15cqi, 1.55rem);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -.02em;
+    color: var(--emsp-ink);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.emsp-kpi-sub {
+    margin-top: .1rem;
+    font-size: .75rem;
+    color: #746253;
+}
+
+/* KPI icon wells: success=emerald, warning=amber, danger=crimson, info=slate-blue. */
+.emsp-kpi-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin-bottom: .6rem;
+    border: 1px solid transparent;
+    border-radius: .8rem;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .72);
+}
+
+.emsp-kpi-icon-glyph {
+    width: 1.25rem;
+    height: 1.25rem;
+    stroke-width: 1.8;
+}
+
+.emsp-kpi-icon-success {
+    color: #1f6044;
+    background: #e3f1e8;
+    border-color: rgba(47, 125, 91, .18);
+}
+
+.emsp-kpi-icon-warning {
+    color: #80550f;
+    background: #fbf0d8;
+    border-color: rgba(201, 150, 60, .24);
+}
+
+.emsp-kpi-icon-danger {
+    color: #94281e;
+    background: #fae5e1;
+    border-color: rgba(192, 57, 43, .18);
+}
+
+.emsp-kpi-icon-info {
+    color: #365f84;
+    background: #e8f0f7;
+    border-color: rgba(56, 102, 148, .18);
+}
+
+.emsp-dot {
+    display: inline-block;
+    flex: 0 0 auto;
+    width: .65rem;
+    height: .65rem;
+    border-radius: 9999px;
+    box-shadow: 0 0 0 3px rgba(166, 134, 94, .12);
+}
+
+/* Badges, progress bars and custom tables */
+.emsp-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .2rem .6rem;
+    border-radius: 9999px;
+    font-size: .75rem;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.emsp-badge-success { background: #d9efe4; color: #1f5c42; }
+.emsp-badge-warning { background: #f7e8c8; color: #7a5410; }
+.emsp-badge-danger { background: #fbe0dd; color: #8f241d; }
+.emsp-badge-info { background: #e6eef7; color: #2f5a85; }
+.emsp-badge-neutral { background: #f3ede6; color: #4a3f36; }
+.emsp-badge-brand,
+.emsp-badge-primary { background: #f4e4e7; color: #6d1726; }
+
+.emsp-bar {
+    height: .45rem;
+    margin-top: .35rem;
+    border-radius: 9999px;
+    background: #efe6da;
+    overflow: hidden;
+}
+
+.emsp-bar-fill {
+    height: 100%;
+    border-radius: 9999px;
+    transition: width .5s cubic-bezier(.22, .68, .3, 1);
+}
+
+.emsp-bar-success { background: #2f7d5b; }
+.emsp-bar-warning { background: #c9963c; }
+.emsp-bar-danger { background: #c0392b; }
+.emsp-bar-primary { background: #7a1e2b; }
+
+.emsp-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .875rem;
+}
+
+.emsp-table th {
+    padding: .6rem .75rem;
+    text-align: left;
+    background: #fbf5e9;
+    border-bottom: 1px solid #eadfd2;
+    color: #6b5441;
+    font-size: .8125rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    white-space: nowrap;
+}
+
+.emsp-table td {
+    padding: .8rem .75rem;
+    border-bottom: 1px solid #f3ece4;
+    vertical-align: middle;
+    color: #2a1a1b;
+}
+
+.emsp-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.emsp-table tbody tr {
+    transition: background-color .15s ease;
+}
+
+.emsp-table tbody tr:hover {
+    background-color: #fdf8f0;
+}
+
+.emsp-table .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.emsp-muted { color: #746253; }
+
+.emsp-empty {
+    padding: 2rem 1rem;
+    text-align: center;
+    color: #8a7a6a;
+}
+
+.emsp-section-title {
+    margin: 0 0 .35rem;
+    font-family: var(--emsp-font-sans);
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -.01em;
+    color: #2a1a1b;
+}
+
+.emsp-section-sub {
+    margin: 0 0 .75rem;
+    font-size: .8rem;
+    color: #8a7a6a;
+}
+
+/* Daily register (print-friendly) */
+.emsp-register {
+    padding: 1.25rem;
+    border: 1px solid #eadfd2;
+    border-radius: .75rem;
+    background: #fff;
+    box-shadow: 0 12px 26px -24px rgba(94, 22, 32, .45);
+}
+
+.emsp-register-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+    padding-bottom: .75rem;
+    border-bottom: 2px solid #7a1e2b;
+}
+
+.emsp-register-brand {
+    font-size: .8125rem;
+    font-weight: 600;
+    letter-spacing: .01em;
+    text-transform: none;
+    color: #8a6a4f;
+}
+
+.emsp-register-title {
+    margin-top: .1rem;
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: #3a1a1f;
+}
+
+.emsp-sign {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 2rem;
+    margin-top: 2.25rem;
+}
+
+.emsp-sign > div {
+    flex: 1;
+    min-width: 160px;
+    font-size: .75rem;
+    color: #6b5a4a;
+}
+
+.emsp-sign-line {
+    height: 2rem;
+    margin-top: .25rem;
+    border-bottom: 1px solid #9a8a7a;
+}
+
+.emsp-print-only {
+    display: none;
+}
+
+/* ==========================================================================
+   6. Sign-in: split-screen brand panel (desktop)
+   ========================================================================== */
+
+.emsp-auth-showcase {
+    display: none;
+}
+
+.emsp-auth-intro {
+    margin: -.5rem 0 1.5rem;
+    text-align: center;
+    font-size: .86rem;
+    line-height: 1.65;
+    color: #8e7663;
+}
+
+@media (min-width: 1024px) {
+    body:has(.emsp-auth-showcase) {
+        background: #f8f1e5;
+    }
+
+    body:has(.emsp-auth-showcase) .fi-simple-layout {
+        padding-left: 44vw;
+        min-height: 100vh;
+        justify-content: center;
+    }
+
+    body:has(.emsp-auth-showcase) .fi-simple-main-ctn {
+        width: 100%;
+        padding: 2.5rem;
+    }
+
+    body:has(.emsp-auth-showcase) .fi-simple-main {
+        max-width: 29rem;
+        margin: 0;
+        padding: 2.6rem 2.75rem;
+        border: 1px solid var(--emsp-line);
+        border-radius: 1.5rem;
+        background: rgba(255, 252, 246, .96);
+        box-shadow: 0 40px 70px -44px rgba(61, 13, 22, .5), inset 0 1px 0 #fff;
+        -webkit-backdrop-filter: blur(14px);
+        backdrop-filter: blur(14px);
+    }
+
+    body:has(.emsp-auth-showcase) .fi-simple-header .fi-logo {
+        display: none;
+    }
+
+    body:has(.emsp-auth-showcase) .fi-simple-header-heading {
+        font-family: var(--emsp-font-display);
+        font-size: 2rem;
+        font-weight: 600;
+        letter-spacing: -.03em;
+        color: var(--emsp-ink);
+    }
+
+    .emsp-auth-showcase {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: 44vw;
+        z-index: 30;
+        padding: 2.6rem 3.2rem;
+        overflow: hidden;
+        color: #fff7ea;
+        background:
+            radial-gradient(820px 520px at 100% 0%, rgba(201, 150, 60, .30), transparent 60%),
+            radial-gradient(700px 500px at 0% 100%, rgba(201, 150, 60, .15), transparent 55%),
+            linear-gradient(145deg, #3d0e18 0%, #5c1321 42%, #2e0a12 100%);
+        box-shadow: inset -1px 0 0 rgba(255, 255, 255, .08);
+    }
+
+    .emsp-auth-showcase::before {
+        content: '';
+        position: absolute;
+        width: 38rem;
+        height: 38rem;
+        right: -17rem;
+        top: -14rem;
+        border-radius: 9999px;
+        border: 1px solid rgba(230, 196, 132, .25);
+        box-shadow: 0 0 0 2.5rem rgba(230, 196, 132, .03), 0 0 0 6rem rgba(230, 196, 132, .025);
+        pointer-events: none;
+    }
+
+    .emsp-auth-showcase::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: .35rem;
+        background: linear-gradient(90deg, var(--emsp-brass-500), rgba(199, 154, 82, 0));
+    }
+
+    .emsp-auth-showcase__top {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        gap: 1.05rem;
+    }
+
+    .emsp-auth-logo {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: .42rem .46rem;
+        border-radius: 1.05rem;
+        background: linear-gradient(180deg, #fffaf0, #f6ead5);
+        box-shadow: inset 0 0 0 1px rgba(231, 202, 146, .45), 0 18px 32px -22px rgba(0, 0, 0, .75);
+    }
+
+    .emsp-auth-logo img {
+        display: block;
+        height: 4.75rem;
+        width: auto;
+        filter: drop-shadow(0 4px 5px rgba(31, 8, 12, .25));
+    }
+
+    .emsp-auth-word {
+        font-family: var(--emsp-font-display);
+        font-size: 1.42rem;
+        font-weight: 600;
+        line-height: 1.08;
+        letter-spacing: -.02em;
+        color: #fff7ea;
+    }
+
+    .emsp-auth-smallcaps {
+        margin-top: .28rem;
+        font-size: .68rem;
+        font-weight: 600;
+        letter-spacing: .15em;
+        text-transform: uppercase;
+        color: #d7ac64;
+    }
+
+    .emsp-auth-showcase__body {
+        position: relative;
+        z-index: 1;
+        max-width: 31rem;
+    }
+
+    .emsp-auth-kicker {
+        margin-bottom: 1rem;
+        font-size: .8125rem;
+        font-weight: 600;
+        letter-spacing: .01em;
+        text-transform: none;
+        color: #d7ac64;
+    }
+
+    .emsp-auth-title {
+        margin: 0;
+        font-family: var(--emsp-font-display);
+        font-size: clamp(2.4rem, 3vw, 3rem);
+        font-weight: 500;
+        line-height: 1.08;
+        letter-spacing: -.035em;
+        color: #fff6e8;
+    }
+
+    .emsp-auth-title em {
+        font-style: italic;
+        color: #e8c98c;
+    }
+
+    .emsp-auth-lede {
+        margin-top: 1.25rem;
+        max-width: 29rem;
+        font-size: .93rem;
+        line-height: 1.8;
+        color: rgba(255, 243, 226, .76);
+    }
+
+    .emsp-auth-points {
+        display: grid;
+        gap: .7rem;
+        margin: 1.8rem 0 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .emsp-auth-points li {
+        display: flex;
+        align-items: center;
+        gap: .7rem;
+        font-size: .875rem;
+        letter-spacing: .01em;
+        color: #f4e4cf;
+    }
+
+    .emsp-auth-points li::before {
+        content: '';
+        flex: 0 0 auto;
+        width: .42rem;
+        height: .42rem;
+        border-radius: 9999px;
+        background: #d9af6b;
+        box-shadow: 0 0 0 3px rgba(217, 175, 107, .14);
+    }
+
+    .emsp-auth-foot {
+        position: relative;
+        z-index: 1;
+        font-size: .75rem;
+        font-weight: 500;
+        letter-spacing: .04em;
+        text-transform: none;
+        color: rgba(255, 244, 226, .7);
+    }
+}
+
+/* ==========================================================================
+   7. Responsive behavior
+   ========================================================================== */
+
+/* Comfortable touch targets and a reachable primary form action. */
+@media (max-width: 1199px) {
+    .fi-btn { min-height: 44px; padding-inline: 1rem; font-size: .9375rem; }
+    .fi-icon-btn { min-width: 44px; min-height: 44px; }
+    .fi-input-wrp { min-height: 44px; }
+    .fi-input, .fi-select-input { font-size: 1rem; }
+    .fi-fo-field-wrp-label { font-size: .875rem; }
+    .fi-sidebar-item-button { min-height: 44px; }
+    .fi-dropdown-list-item { min-height: 44px; }
+    .fi-ta-pagination button, .fi-ta-pagination a { min-height: 44px; min-width: 44px; }
+    .fi-checkbox-input { width: 1.15rem; height: 1.15rem; }
+    .fi-link { display: inline-flex; align-items: center; min-height: 44px; padding-block: .35rem; }
+    .fi-topbar .fi-dropdown-trigger > button { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+
+    .emsp-btn { min-height: 44px; height: auto; padding-top: .5rem; padding-bottom: .5rem; }
+    .emsp-input { min-height: 44px; height: 44px; font-size: 1rem; }
+
+    .fi-form-actions {
+        position: sticky;
+        bottom: .6rem;
+        z-index: 20;
+        padding: .55rem;
+        margin-top: 1rem;
+        border: 1px solid var(--emsp-line);
+        border-radius: 1rem;
+        background: rgba(255, 252, 246, .95);
+        box-shadow: 0 18px 36px -24px rgba(61, 13, 22, .5);
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
+    }
+    .fi-form-actions .fi-ac { gap: .5rem; }
+    .fi-form-actions .fi-btn { min-height: 46px; }
+}
+
+/* Laptop widths (901–1199px): keep data tables readable instead of squeezing
+   all columns into the narrow space beside the sidebar. They scroll sideways
+   inside their existing overflow wrapper. */
+@media (min-width: 901px) and (max-width: 1199px) {
+    .emsp-table-responsive {
+        width: max-content;
+        min-width: 100%;
+    }
+}
+
+/* Tablet/mobile: table rows become labelled cards. This intentionally starts
+   below 900px so 1024–1199px laptops keep normal tables. */
+@media (max-width: 900px) {
+    /* Filament tables (labels injected by emsp-ui.js as [data-label]). */
+    .fi-ta-ctn { overflow: visible; }
+    .fi-ta-content { overflow-x: visible; padding-bottom: 0; }
+    .fi-ta-content table.fi-ta-table { display: block; width: 100%; }
+    .fi-ta-table thead { display: none; }
+    .fi-ta-table tbody { display: flex; flex-direction: column; gap: .75rem; padding: .75rem; }
+    .fi-ta-table tbody tr.fi-ta-row {
+        display: block;
+        border: 1px solid var(--emsp-line);
+        border-radius: .95rem;
+        background: #fffdf8;
+        box-shadow: 0 12px 26px -24px rgba(61, 13, 22, .55);
+        padding: .75rem .9rem .7rem;
+    }
+    .fi-ta-table tbody tr.fi-ta-row:hover { background: #fffdf8; }
+    .fi-ta-table tbody tr.fi-ta-row > td { display: block; width: auto; max-width: none; padding: 0; border: 0; }
+    .fi-ta-table tbody tr.fi-ta-row > td.fi-ta-selection-cell { display: none; }
+    .fi-ta-table tbody tr.fi-ta-row > td[data-label] {
+        display: grid;
+        grid-template-columns: minmax(5.5rem, 8rem) minmax(0, 1fr);
+        align-items: center;
+        gap: .75rem;
+        padding: .36rem 0;
+        border-bottom: 1px solid rgba(166, 134, 94, .14);
+        text-align: left;
+    }
+    .fi-ta-table tbody tr.fi-ta-row > td[data-label]::before {
+        content: attr(data-label);
+        color: #806a59;
+        font-size: .8125rem;
+        font-weight: 500;
+        line-height: 1.45;
+    }
+    .fi-ta-table tbody tr.fi-ta-row > td[data-label] > * { width: 100%; min-width: 0; }
+    .fi-ta-table tbody tr.fi-ta-row > td[data-label] .fi-ta-text { padding: 0; }
+    .fi-ta-table tbody tr.fi-ta-row > td[data-label] .fi-ta-col-wrp { width: 100%; }
+
+    /* Keep the key product + expiry fields easy to spot in each card. */
+    .fi-ta-table tbody tr.fi-ta-row > td[data-label="Product"],
+    .fi-ta-table tbody tr.fi-ta-row > td[data-label="Product name"] { font-weight: 600; }
+    .fi-ta-table tbody tr.fi-ta-row > td[data-label="Expiry date"],
+    .fi-ta-table tbody tr.fi-ta-row > td[data-label="Expiry"] { color: var(--emsp-wine-700); font-weight: 600; }
+    .fi-ta-table tbody tr.fi-ta-row > td[data-label="Expiry date"]::before,
+    .fi-ta-table tbody tr.fi-ta-row > td[data-label="Expiry"]::before { color: var(--emsp-wine-700); font-weight: 600; }
+
+    .fi-ta-table tbody tr.fi-ta-row > td.fi-ta-actions-cell { padding: .65rem 0 0; margin-top: .45rem; border-top: 1px solid var(--emsp-line); }
+    .fi-ta-actions-cell > div { padding: 0; white-space: normal; }
+    .fi-ta-actions-cell .fi-ta-actions { flex-wrap: wrap; gap: .5rem; justify-content: flex-start; }
+    .fi-ta-actions-cell .fi-ta-actions .fi-btn { flex: 1 1 auto; justify-content: center; }
+    .fi-ta-actions-cell .fi-ta-actions > .fi-link { flex: 1 1 auto; justify-content: center; border: 1px solid var(--emsp-line); border-radius: .7rem; background: #fffaf3; }
+    .fi-ta-actions-cell .fi-ta-actions > .fi-dropdown { flex: 1 1 auto; display: flex; }
+    .fi-ta-actions-cell .fi-ta-actions > .fi-dropdown > .fi-dropdown-trigger { width: 100%; }
+    .fi-ta-actions-cell .fi-ta-actions > .fi-dropdown button.fi-btn { width: 100%; }
+    .fi-ta-actions-cell .fi-ta-actions > .fi-dropdown .fi-dropdown-list-item { min-height: 44px; }
+
+    /* Hand-built responsive tables use the same breakpoint. */
+    .emsp-table-responsive thead { display: none; }
+    .emsp-table-responsive,
+    .emsp-table-responsive tbody,
+    .emsp-table-responsive tr,
+    .emsp-table-responsive td { display: block; width: 100%; }
+    .emsp-table-responsive tr {
+        margin-bottom: .7rem;
+        padding: .35rem .7rem;
+        border: 1px solid #eadfd2;
+        border-radius: .65rem;
+        background: #fff;
+        box-shadow: 0 8px 18px -18px rgba(94, 22, 32, .45);
+    }
+    .emsp-table-responsive td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        padding: .8rem 0;
+        border-bottom: 1px solid #f3ece4;
+        text-align: right;
+    }
+    .emsp-table-responsive tr td:last-child { border-bottom: 0; }
+    .emsp-table-responsive td::before {
+        content: attr(data-label);
+        flex: 0 0 auto;
+        font-size: .8125rem;
+        font-weight: 600;
+        letter-spacing: .01em;
+        text-transform: none;
+        color: #8a6a4f;
+        text-align: left;
+    }
+    .emsp-table-responsive td > div { flex: 1; min-width: 0; }
+    .emsp-table-responsive td.emsp-empty { display: block; text-align: center; }
+    .emsp-table-responsive td.emsp-empty::before { display: none; }
+}
+
+@media (max-width: 767px) {
+    .fi-header .fi-ac { width: 100%; flex-wrap: wrap; gap: .5rem; }
+    .fi-header .fi-ac .fi-btn { flex: 1 1 auto; justify-content: center; }
+    .fi-header-heading { font-size: 1.7rem; }
+}
+
+/* A little more room for content on desktop. */
+@media (min-width: 1024px) {
+    .fi-layout {
+        --sidebar-width: 18rem;
+    }
+}
+
+/* On roomy screens the action column stays reachable while a wide table
+   scrolls sideways. At 901–1199px it stays in the table flow instead, so it
+   does not cover the narrower data columns. */
+@media (min-width: 1200px) {
+    .fi-ta-actions-cell,
+    .fi-ta-actions-header-cell {
+        position: sticky;
+        right: 0;
+        z-index: 2;
+        background-color: #fffdf8;
+        box-shadow: -14px 0 18px -18px rgba(61, 13, 22, .4);
+    }
+
+    .fi-ta-actions-header-cell {
+        background-color: #fbf5e9;
+    }
+
+    .fi-ta-row:hover .fi-ta-actions-cell {
+        background-color: #fdf8f0;
+    }
+}
+
+/* ==========================================================================
+   8. Printing and reduced motion
+   ========================================================================== */
+
+@media print {
+    .fi-sidebar,
+    .fi-main-sidebar,
+    .fi-topbar,
+    .fi-header {
+        display: none !important;
+    }
+
+    .fi-page {
+        animation: none !important;
+    }
+
+    .fi-main {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    body.fi-body {
+        background: #fff !important;
+    }
+
+    .emsp-i,
+    .emsp-tip-pop,
+    .emsp-no-print {
+        display: none !important;
+    }
+
+    .emsp-register {
+        border: 0 !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        border-radius: 0 !important;
+    }
+
+    .emsp-table th {
+        background: #fff !important;
+        color: #000 !important;
+    }
+
+    .emsp-table td {
+        color: #000 !important;
+    }
+
+    .emsp-table td,
+    .emsp-table th {
+        padding: .35rem .5rem !important;
+    }
+
+    .emsp-sign {
+        margin-top: 3rem;
+    }
+
+    .emsp-count-input {
+        border: 1px solid #555 !important;
+        height: 1.7rem !important;
+        width: 8rem !important;
+    }
+
+    .emsp-print-only {
+        display: flex !important;
+        margin-top: 2.5rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .001ms !important;
+    }
+}

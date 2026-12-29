@@ -1,6 +1,8 @@
 <div class="emsp-auth-showcase">
     <div class="emsp-auth-showcase__top">
-        <span class="emsp-auth-logo"><img src="{{ asset('images/logo.png') }}" alt="English Meat Shop"></span>
+        <span class="emsp-auth-logo">
+            <img src="{{ asset('images/logo.png') }}" alt="" width="390" height="384" decoding="async">
+        </span>
         <div>
             <div class="emsp-auth-word">English Meat Shop</div>
             <div class="emsp-auth-smallcaps">Operations ledger</div>

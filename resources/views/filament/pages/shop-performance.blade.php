@@ -1,20 +1,18 @@
 <x-filament-panels::page>
-    @include('filament.partials.ui-styles')
-
     <div class="emsp-card" style="margin-bottom:1.25rem">
         <form method="GET" action="{{ url()->current() }}" class="emsp-filter-bar">
             <div class="emsp-field">
-                <label>From<x-emsp-info tip="Start date of the report period (inclusive). Defaults to the first day of this month." /></label>
-                <input type="date" name="from" value="{{ $periodFrom }}" class="emsp-input" />
+                <label>From</label>
+                <input type="date" name="from" value="{{ $periodFrom }}" class="emsp-input" data-emsp-tip="Start date of the report period (inclusive). Defaults to the first day of this month." />
             </div>
             <div class="emsp-field">
-                <label>To<x-emsp-info tip="End date of the report period (inclusive). Defaults to today. The month of this date decides which Monthly sales target is shown." /></label>
-                <input type="date" name="to" value="{{ $periodTo }}" class="emsp-input" />
+                <label>To</label>
+                <input type="date" name="to" value="{{ $periodTo }}" class="emsp-input" data-emsp-tip="End date of the report period (inclusive). Defaults to today. The month of this date decides which Monthly sales target is shown." />
             </div>
             @if (! $locked)
                 <div class="emsp-field">
-                    <label>Shop<x-emsp-info tip="Choose one shop or all shops. Managers only see their own shop." /></label>
-                    <select name="store_id" class="emsp-input">
+                    <label>Shop</label>
+                    <select name="store_id" class="emsp-input" data-emsp-tip="Choose one shop or all shops. Managers only see their own shop.">
                         <option value="">All shops</option>
                         @foreach ($storeOptions as $id => $name)
                             <option value="{{ $id }}" @selected($selectedStoreId == $id)>{{ $name }}</option>
@@ -22,9 +20,9 @@
                     </select>
                 </div>
             @endif
-            <button type="submit" class="emsp-btn">Apply<x-emsp-info tip="Recalculate the report for the selected period and shop." /></button>
-            <a href="{{ route('exports.sales', array_filter(['from' => $periodFrom, 'to' => $periodTo, 'store_id' => $locked ? null : $selectedStoreId])) }}" class="emsp-btn emsp-btn-light">Export CSV<x-emsp-info tip="Download the daily sales rows for this period and shop as a CSV file (includes Batch (FEFO) and Expiry)." /></a>
-            <a href="{{ route('exports.workbook', array_filter(['from' => $periodFrom, 'to' => $periodTo, 'store_id' => $locked ? null : $selectedStoreId])) }}" class="emsp-btn emsp-btn-light">Excel report<x-emsp-info tip="Download one Excel workbook with 8 sheets: Summary, Daily Sales, Shop Performance, Stock Levels, Wastage, Customers, Sales Targets, Expiring Stock." /></a>
+            <button type="submit" class="emsp-btn" data-emsp-tip="Recalculate the report for the selected period and shop.">Apply</button>
+            <a href="{{ route('exports.sales', array_filter(['from' => $periodFrom, 'to' => $periodTo, 'store_id' => $locked ? null : $selectedStoreId])) }}" class="emsp-btn emsp-btn-light" data-emsp-tip="Download the daily sales rows for this period and shop as a CSV file (includes Batch (FEFO) and Expiry).">Export CSV</a>
+            <a href="{{ route('exports.workbook', array_filter(['from' => $periodFrom, 'to' => $periodTo, 'store_id' => $locked ? null : $selectedStoreId])) }}" class="emsp-btn emsp-btn-light" data-emsp-tip="Download one Excel workbook with 8 sheets: Summary, Daily Sales, Shop Performance, Stock Levels, Wastage, Customers, Sales Targets, Expiring Stock.">Excel report</a>
         </form>
     </div>
 
@@ -38,7 +36,7 @@
 
     <div class="emsp-kpi-grid">
         <div class="emsp-kpi">
-            <span class="emsp-dot" style="background:#7a1e2b"></span>
+            <x-emsp-kpi-icon icon="heroicon-o-scale" tone="info" />
             <div>
                 <div class="emsp-kpi-label">Total sold<x-emsp-info tip="Total kilograms sold in the selected period and shop(s), from Daily Sales." /></div>
                 <div class="emsp-kpi-value">{{ number_format($totals['kg'], 3) }} kg</div>
@@ -46,7 +44,7 @@
             </div>
         </div>
         <div class="emsp-kpi">
-            <span class="emsp-dot" style="background:#7a1e2b"></span>
+            <x-emsp-kpi-icon icon="heroicon-o-banknotes" tone="success" />
             <div>
                 <div class="emsp-kpi-label">Total sales<x-emsp-info tip="Total sales value (₹) in the selected period and shop(s). Each sale amount = quantity × rate." /></div>
                 <div class="emsp-kpi-value">₹{{ number_format($totals['amount'], 2) }}</div>
@@ -54,7 +52,7 @@
             </div>
         </div>
         <div class="emsp-kpi">
-            <span class="emsp-dot" style="background:#7a1e2b"></span>
+            <x-emsp-kpi-icon icon="heroicon-o-calculator" tone="info" />
             <div>
                 <div class="emsp-kpi-label">Average rate<x-emsp-info tip="Weighted average price: total sales ÷ total kg sold. Not a simple average of rates." /></div>
                 <div class="emsp-kpi-value">₹{{ number_format($totals['avg_rate'], 2) }}/kg</div>
@@ -62,7 +60,7 @@
             </div>
         </div>
         <div class="emsp-kpi">
-            <span class="emsp-dot" style="background:#5e1620"></span>
+            <x-emsp-kpi-icon icon="heroicon-o-trophy" tone="success" />
             <div>
                 <div class="emsp-kpi-label">Top shop<x-emsp-info tip="The shop with the highest sales value in this period. Managers always see their own shop here." /></div>
                 <div class="emsp-kpi-value" style="font-size:.95rem">{{ $topShop }}</div>
@@ -70,7 +68,7 @@
             </div>
         </div>
         <div class="emsp-kpi">
-            <span class="emsp-dot" style="background:#c0392b"></span>
+            <x-emsp-kpi-icon icon="heroicon-o-trash" tone="danger" />
             <div>
                 <div class="emsp-kpi-label">Wastage (kg)<x-emsp-info tip="Kilograms lost through wastage, spoilage, damage and count-decrease stock adjustments in this period (from Stock Adjustments)." /></div>
                 <div class="emsp-kpi-value">{{ number_format($wastage['kg'], 3) }} kg</div>
@@ -78,7 +76,7 @@
             </div>
         </div>
         <div class="emsp-kpi">
-            <span class="emsp-dot" style="background:#8f241d"></span>
+            <x-emsp-kpi-icon icon="heroicon-o-banknotes" tone="danger" />
             <div>
                 <div class="emsp-kpi-label">Wastage value<x-emsp-info tip="Wastage kg × each product's list price — the value of lost stock at selling price." /></div>
                 <div class="emsp-kpi-value">₹{{ number_format($wastage['value'], 2) }}</div>
@@ -86,7 +84,7 @@
             </div>
         </div>
         <div class="emsp-kpi">
-            <span class="emsp-dot" style="background:#7a1e2b"></span>
+            <x-emsp-kpi-icon icon="heroicon-o-wallet" tone="success" />
             <div>
                 <div class="emsp-kpi-label">Net after wastage<x-emsp-info tip="Sales value minus wastage value for the period (sales − wastage at list price). Never shown below zero." /></div>
                 <div class="emsp-kpi-value">₹{{ number_format($netAfterWastage, 2) }}</div>
@@ -94,7 +92,7 @@
             </div>
         </div>
         <div class="emsp-kpi">
-            <span class="emsp-dot" style="background:#7a1e2b"></span>
+            <x-emsp-kpi-icon icon="heroicon-o-percent-badge" tone="danger" />
             <div>
                 <div class="emsp-kpi-label">Wastage % of sales<x-emsp-info tip="Wastage value ÷ total sales value × 100 — the shrinkage ratio for this period." /></div>
                 <div class="emsp-kpi-value">{{ number_format($wastagePct, 2) }}%</div>
@@ -163,9 +161,9 @@
                             @foreach ($targetRows as $row)
                                 @php
                                     $ach = $row['achievement'];
-                                    $badge = $ach >= 100 ? 'emsp-badge-success' : 'emsp-badge-neutral';
+                                    $badge = $ach >= 100 ? 'emsp-badge-success' : ($ach >= 80 ? 'emsp-badge-warning' : 'emsp-badge-danger');
                                     $label = $ach >= 100 ? 'Achieved' : ($ach >= 80 ? 'Near target' : 'Below target');
-                                    $fill = $ach >= 100 ? 'emsp-bar-success' : 'emsp-bar-primary';
+                                    $fill = $ach >= 100 ? 'emsp-bar-success' : ($ach >= 80 ? 'emsp-bar-warning' : 'emsp-bar-danger');
                                 @endphp
                                 <tr>
                                     <td data-label="Shop" style="font-weight:600">{{ $row['shop'] }}</td>

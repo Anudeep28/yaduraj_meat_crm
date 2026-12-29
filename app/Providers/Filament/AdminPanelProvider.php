@@ -27,10 +27,11 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
+            ->theme(asset('css/filament/admin/theme.css'))
             ->login()
             ->brandName(config('app.name', 'English Meat Shop'))
-            ->brandLogo(asset('images/logo.png'))
-            ->brandLogoHeight('3.5rem')
+            ->brandLogo(fn () => view('filament.partials.brand-logo'))
+            ->brandLogoHeight('4rem')
             ->favicon(asset('images/favicon.png'))
             ->darkMode(false)
             ->colors([

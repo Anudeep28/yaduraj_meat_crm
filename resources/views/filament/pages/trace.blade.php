@@ -1,10 +1,8 @@
 <x-filament-panels::page>
-    @include('filament.partials.ui-styles')
-
     <div class="emsp-card" style="margin-bottom:1.25rem">
         <form wire:submit="search" class="emsp-filter-bar">
             <div style="flex:1;min-width:260px">{{ $this->form }}</div>
-            <button type="submit" class="emsp-btn">Search<x-emsp-info tip="Search the full chain for this code: own animal lot → cut → manufacturing → distribution → orders/sales. Try LOT-DEMO-01, CUT-DEMO-01, MFG-DEMO-01, ORD-DEMO-01 or PORK-MINCE." /></button>
+            <button type="submit" class="emsp-btn" data-emsp-tip="Search the full chain for this code: own animal lot → cut → manufacturing → distribution → orders/sales. Try LOT-DEMO-01, CUT-DEMO-01, MFG-DEMO-01, ORD-DEMO-01 or PORK-MINCE.">Search</button>
         </form>
         <div class="emsp-muted" style="font-size:.78rem;margin-top:.5rem">
             Enter an animal lot, cut batch, manufacturing batch, order number or SKU — e.g. <code>LOT-DEMO-01</code> or <code>ORD-DEMO-01</code>.
@@ -18,7 +16,7 @@
     @if ($trace)
         <div class="emsp-kpi-grid">
             <div class="emsp-kpi">
-                <span class="emsp-dot" style="background:#7a1e2b"></span>
+                <x-emsp-kpi-icon icon="heroicon-o-document-magnifying-glass" tone="info" />
                 <div>
                     <div class="emsp-kpi-label">Trace result</div>
                     <div class="emsp-kpi-value" style="font-size:1.05rem">{{ $trace['type'] }}</div>
@@ -26,7 +24,7 @@
                 </div>
             </div>
             <div class="emsp-kpi">
-                <span class="emsp-dot" style="background:#2f7d5b"></span>
+                <x-emsp-kpi-icon icon="heroicon-o-arrow-up-circle" tone="success" />
                 <div>
                     <div class="emsp-kpi-label">Upstream</div>
                     <div class="emsp-kpi-value">{{ count($trace['upstream']) }}</div>
@@ -34,7 +32,7 @@
                 </div>
             </div>
             <div class="emsp-kpi">
-                <span class="emsp-dot" style="background:#c9963c"></span>
+                <x-emsp-kpi-icon icon="heroicon-o-scissors" tone="warning" />
                 <div>
                     <div class="emsp-kpi-label">Processing</div>
                     <div class="emsp-kpi-value">{{ $trace['processing']['cut_batches']->count() + $trace['processing']['manufacturing_batches']->count() }}</div>
@@ -42,7 +40,7 @@
                 </div>
             </div>
             <div class="emsp-kpi">
-                <span class="emsp-dot" style="background:#5e1620"></span>
+                <x-emsp-kpi-icon icon="heroicon-o-arrow-down-circle" tone="info" />
                 <div>
                     <div class="emsp-kpi-label">Downstream</div>
                     <div class="emsp-kpi-value">{{ $trace['downstream']['distributions']->count() + $trace['downstream']['orders']->count() }}</div>
@@ -130,7 +128,7 @@
                                 <tr>
                                     <td style="font-family:ui-monospace,monospace;font-size:.78rem">{{ $d->code }}</td>
                                     <td>{{ $d->toStore?->name ?? '—' }}</td>
-                                    <td><span class="emsp-badge emsp-badge-neutral">{{ $d->status }}</span></td>
+                                    <td><x-emsp-status-badge :color="$d->statusColor()">{{ $d->status }}</x-emsp-status-badge></td>
                                     <td>{{ $d->dispatched_at?->format('Y-m-d H:i') }}</td>
                                 </tr>
                             @endforeach
@@ -149,7 +147,7 @@
                                     <td style="font-family:ui-monospace,monospace;font-size:.78rem">{{ $o->order_number }}</td>
                                     <td>{{ $o->store?->name ?? '—' }}</td>
                                     <td>{{ $o->customer?->name ?? 'Walk-in' }}</td>
-                                    <td><span class="emsp-badge emsp-badge-neutral">{{ $o->status }}</span></td>
+                                    <td><x-emsp-status-badge :color="$o->statusColor()">{{ $o->status }}</x-emsp-status-badge></td>
                                     <td class="num">₹{{ number_format((float) $o->total, 2) }}</td>
                                 </tr>
                             @endforeach

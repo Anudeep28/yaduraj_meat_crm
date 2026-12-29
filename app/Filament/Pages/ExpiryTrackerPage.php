@@ -8,7 +8,6 @@ use App\Filament\Resources\ManufacturingBatchResource;
 use App\Models\CutBatch;
 use App\Models\Lot;
 use App\Models\ManufacturingBatch;
-use App\Models\Product;
 use App\Models\Store;
 use App\Services\InventoryService;
 use App\Support\StoreScope;
@@ -47,64 +46,127 @@ class ExpiryTrackerPage extends Page
         return auth()->user()?->hasAnyRole(['admin', 'plant-manager', 'shop-manager']) ?? false;
     }
 
+    /**
+     * Cached per request so the badge, colour, and tooltip share one count.
+     *
+     * @var array{total: int, expired: int, today: int, soon: int}|null
+     */
+    protected static ?array $expiryAlertSummary = null;
+
+    public static function getNavigationBadge(): ?string
+    {
+        $count = static::expiryAlertSummary()['total'];
+
+        return $count > 0 ? (string) $count : null;
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        $summary = static::expiryAlertSummary();
+
+        return ($summary['expired'] > 0 || $summary['today'] > 0) ? 'danger' : 'warning';
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        $summary = static::expiryAlertSummary();
+
+        if ($summary['total'] === 0) {
+            return null;
+        }
+
+        $parts = [];
+
+        if ($summary['expired'] > 0) {
+            $parts[] = $summary['expired'].' expired';
+        }
+
+        if ($summary['today'] > 0) {
+            $parts[] = $summary['today'].' expiring today';
+        }
+
+        if ($summary['soon'] > 0) {
+            $parts[] = $summary['soon'].' expiring in the next 3 days';
+        }
+
+        return 'Urgent expiry alerts: '.implode(', ', $parts).'.';
+    }
+
+    /**
+     * @return array{total: int, expired: int, today: int, soon: int}
+     */
+    protected static function expiryAlertSummary(): array
+    {
+        if (static::$expiryAlertSummary !== null) {
+            return static::$expiryAlertSummary;
+        }
+
+        $summary = ['total' => 0, 'expired' => 0, 'today' => 0, 'soon' => 0];
+
+        foreach (InventoryService::expiringLayers(3, static::stockScopes()) as $row) {
+            $summary['total']++;
+
+            if ($row['days'] < 0) {
+                $summary['expired']++;
+            } elseif ($row['days'] === 0) {
+                $summary['today']++;
+            } else {
+                $summary['soon']++;
+            }
+        }
+
+        return static::$expiryAlertSummary = $summary;
+    }
+
+    /**
+     * Stock scopes visible to the signed-in user (managers see only their shop).
+     *
+     * @return array<int, array{id: int|null, name: string}>
+     */
+    protected static function stockScopes(): array
+    {
+        if (! StoreScope::isLocked()) {
+            return InventoryService::allStockScopes();
+        }
+
+        $shop = Store::find(StoreScope::lockedStoreId());
+
+        return $shop ? [['id' => $shop->id, 'name' => $shop->name]] : [];
+    }
+
     public function mount(): void
     {
         $this->locked = StoreScope::isLocked();
 
-        $scopes = [];
-
-        if ($this->locked) {
-            $shop = Store::find(StoreScope::lockedStoreId());
-
-            if ($shop) {
-                $scopes[] = ['id' => $shop->id, 'name' => $shop->name];
-            }
-
-            $this->scopeLabel = $shop?->name ?? 'My shop';
-        } else {
-            foreach (Store::shops()->orderBy('name')->get() as $shop) {
-                $scopes[] = ['id' => $shop->id, 'name' => $shop->name];
-            }
-
-            $scopes[] = ['id' => null, 'name' => 'Plant / Warehouse'];
-            $this->scopeLabel = 'All shops & plant';
-        }
+        $scopes = static::stockScopes();
+        $this->scopeLabel = $this->locked
+            ? ($scopes[0]['name'] ?? 'My shop')
+            : 'All shops & plant';
 
         $today = now()->startOfDay();
-        $windowEnd = $today->copy()->addDays(30)->toDateString();
-        $products = Product::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'unit']);
-
         $rows = [];
         $summary = ['expired' => 0, 'd3' => 0, 'd7' => 0];
 
-        foreach ($scopes as $scope) {
-            foreach ($products as $product) {
-                foreach (InventoryService::stockLayers($scope['id'], $product->id) as $layer) {
-                    if ($layer['remaining'] <= 0.0005 || ! $layer['expiry_date'] || $layer['expiry_date'] > $windowEnd) {
-                        continue;
-                    }
+        foreach (InventoryService::expiringLayers(30, $scopes) as $layer) {
+            $days = $layer['days'];
 
-                    $days = (int) $today->diffInDays(Carbon::parse($layer['expiry_date']), false);
+            $rows[] = [
+                'location' => $layer['location'],
+                'product' => $layer['product'],
+                'batch' => $layer['batch'],
+                'remaining' => $layer['remaining'],
+                'unit' => $layer['unit'],
+                'expiry' => $layer['expiry'],
+                'days' => $days,
+                'status' => $days < 0 ? 'expired' : ($days <= 7 ? 'soon' : 'ok'),
+            ];
 
-                    $rows[] = [
-                        'location' => $scope['name'],
-                        'product' => $product->name,
-                        'batch' => $layer['code'] ?? '—',
-                        'remaining' => $layer['remaining'],
-                        'unit' => $product->unit,
-                        'expiry' => $layer['expiry_date'],
-                        'days' => $days,
-                        'status' => $days < 0 ? 'expired' : ($days <= 7 ? 'soon' : 'ok'),
-                    ];
-
-                    if ($days < 0) {
-                        $summary['expired']++;
-                    } elseif ($days <= 3) {
-                        $summary['d3']++;
-                    } elseif ($days <= 7) {
-                        $summary['d7']++;
-                    }
-                }
+            if ($days < 0) {
+                $summary['expired']++;
+            } elseif ($days <= 3) {
+                $summary['d3']++;
+            } elseif ($days <= 7) {
+                $summary['d7']++;
             }
         }
 

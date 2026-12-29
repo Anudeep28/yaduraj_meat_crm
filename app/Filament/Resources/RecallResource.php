@@ -27,6 +27,25 @@ class RecallResource extends Resource
 
     protected static ?int $navigationSort = 2;
 
+    public static function getNavigationBadge(): ?string
+    {
+        $count = Recall::query()
+            ->whereIn('status', ['open', 'investigating'])
+            ->count();
+
+        return $count > 0 ? (string) $count : null;
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'danger';
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return 'Open recalls needing action (Open or Investigating).';
+    }
+
     public static function form(Form $form): Form
     {
         return $form->schema([
@@ -69,7 +88,7 @@ class RecallResource extends Resource
                 Tables\Columns\TextColumn::make('reason')->limit(50)->toggleable(),
                     Tables\Columns\TextColumn::make('status')->badge()->color(fn (string $state): string => match ($state) {
                         'open' => 'danger',
-                        'investigating' => 'danger',
+                        'investigating' => 'warning',
                         'completed' => 'success',
                         'cancelled' => 'gray',
                         default => 'gray',

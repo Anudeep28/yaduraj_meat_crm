@@ -42,6 +42,23 @@ class LotResource extends Resource
 
     protected static ?int $navigationSort = 2;
 
+    public static function getNavigationBadge(): ?string
+    {
+        $count = Lot::stillToCutCount();
+
+        return $count > 0 ? (string) $count : null;
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'primary';
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return 'Animals still to cut — live animals in lots marked For cutting.';
+    }
+
     public static function form(Form $form): Form
     {
         return $form->schema([
@@ -154,12 +171,7 @@ class LotResource extends Resource
                     ->label('State')
                     ->getStateUsing(fn (Lot $record): string => $record->stateLabel())
                     ->badge()
-                    ->color(fn (string $state): string => match ($state) {
-                        'Live at Plant' => 'success',
-                        'Fully Cut' => 'success',
-                        'Recalled' => 'danger',
-                        default => 'gray',
-                    }),
+                    ->color(fn (Lot $record): string => $record->stateColor()),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('purpose')

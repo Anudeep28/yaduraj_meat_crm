@@ -33,6 +33,21 @@ class Distribution extends Model
         ];
     }
 
+    /**
+     * Filament colour token for the lifecycle status badge.
+     */
+    public function statusColor(): string
+    {
+        return match ($this->status) {
+            'drafted' => 'gray',
+            'dispatched' => 'info',
+            'in_transit' => 'warning',
+            'delivered' => 'success',
+            'cancelled' => 'danger',
+            default => 'gray',
+        };
+    }
+
     protected static function booted(): void
     {
         // Distributions always ship from the company's own plant / warehouse.

@@ -84,7 +84,12 @@ class StockAdjustmentResource extends Resource
         $columns[] = Tables\Columns\TextColumn::make('type')
             ->badge()
             ->formatStateUsing(fn ($state) => StockAdjustment::TYPES[$state] ?? $state)
-                ->color(fn ($state): string => StockAdjustment::isIncrease((string) $state) ? 'success' : 'gray');
+            ->color(fn (string $state): string => match ($state) {
+                'wastage', 'spoilage', 'damage' => 'danger',
+                'count_decrease' => 'warning',
+                'count_increase', 'return' => 'success',
+                default => 'gray',
+            });
         $columns[] = Tables\Columns\TextColumn::make('quantity_kg')->label('Qty (kg)')->numeric(3)->alignEnd();
         $columns[] = Tables\Columns\TextColumn::make('creator.name')->label('By')->toggleable();
         $columns[] = Tables\Columns\TextColumn::make('notes')->limit(40)->toggleable();
