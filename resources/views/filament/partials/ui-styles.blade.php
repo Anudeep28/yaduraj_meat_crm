@@ -82,7 +82,7 @@
         .emsp-table-responsive td > div { flex: 1; min-width: 0; }
         .emsp-table-responsive td.emsp-empty { display: block; text-align: center; }
         .emsp-table-responsive td.emsp-empty::before { display: none; }
-        .emsp-kpi-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+    .emsp-kpi-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
     }
 
     @media print {
@@ -132,6 +132,7 @@
         box-shadow: inset 0 1px 0 #fff, 0 20px 38px -32px rgba(61, 13, 22, .5);
         position: relative;
         overflow: hidden;
+        container-type: inline-size;
     }
     .emsp-kpi::before {
         content: '';
@@ -144,7 +145,7 @@
         opacity: .85;
     }
     .emsp-kpi-label { font-size: .8125rem; letter-spacing: 0; font-weight: 500; color: #806a59; text-transform: none; }
-    .emsp-kpi-value { font-family: var(--emsp-font-display); font-size: 1.55rem; font-weight: 600; letter-spacing: -.02em; color: var(--emsp-ink); font-variant-numeric: tabular-nums; }
+    .emsp-kpi-value { font-family: var(--emsp-font-display); font-size: 1.55rem; font-size: clamp(1.05rem, 15cqi, 1.55rem); font-weight: 600; letter-spacing: -.02em; color: var(--emsp-ink); font-variant-numeric: tabular-nums; min-width: 0; overflow-wrap: anywhere; }
     .emsp-kpi-sub { color: #8b7666; }
     .emsp-dot { box-shadow: 0 0 0 3px rgba(166, 134, 94, .12); }
     .emsp-section-title { font-family: var(--emsp-font-sans); font-size: 1rem; font-weight: 600; letter-spacing: -.01em; }
