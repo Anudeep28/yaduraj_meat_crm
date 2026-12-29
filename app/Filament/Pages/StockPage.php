@@ -20,6 +20,11 @@ class StockPage extends Page
 
     protected static string $view = 'filament.pages.stock';
 
+    public function getTitle(): string
+    {
+        return 'Stock Levels';
+    }
+
     public array $rows = [];
 
     public array $summary = ['ok' => 0, 'low' => 0, 'out' => 0];

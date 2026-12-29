@@ -20,6 +20,11 @@ class DailyRegisterPage extends Page
 
     protected static string $view = 'filament.pages.daily-register';
 
+    public function getTitle(): string
+    {
+        return 'Daily Register';
+    }
+
     public array $rows = [];
 
     public array $totals = ['kg' => 0.0, 'amount' => 0.0];

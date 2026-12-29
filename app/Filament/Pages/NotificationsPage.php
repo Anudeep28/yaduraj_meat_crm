@@ -16,6 +16,11 @@ class NotificationsPage extends Page
 
     protected static string $view = 'filament.pages.notifications';
 
+    public function getTitle(): string
+    {
+        return 'Notifications';
+    }
+
     public array $notifications = [];
 
     public static function canAccess(): bool

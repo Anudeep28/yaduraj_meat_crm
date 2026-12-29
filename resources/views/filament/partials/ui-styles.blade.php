@@ -69,7 +69,7 @@
     .emsp-sign-line{border-bottom:1px solid #9a8a7a;height:2rem;margin-top:.25rem}
 
     /* Responsive tables -> cards on phones */
-    @media (max-width: 767px) {
+    @media (max-width: 1199px) {
         .emsp-table-responsive thead { display: none; }
         .emsp-table-responsive,
         .emsp-table-responsive tbody,

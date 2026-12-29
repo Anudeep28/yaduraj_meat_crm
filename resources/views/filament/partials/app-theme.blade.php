@@ -917,6 +917,107 @@
             color: rgba(255, 244, 226, .5);
         }
     }
+
+    /* ============================================================
+       Shop-floor / touch-first responsive layer
+       Phones + tablets (≤1199px): 44px touch targets, card-style
+       Filament table rows (labels injected by the script below), and
+       an always-visible primary form action.
+       ============================================================ */
+    @media (max-width: 1199px) {
+        .fi-btn { min-height: 44px !important; padding-inline: 1rem; font-size: .9375rem; }
+        .fi-icon-btn { min-width: 44px !important; min-height: 44px !important; }
+        .fi-input-wrp { min-height: 44px; }
+        .fi-input, .fi-select-input { font-size: 1rem !important; }
+        .fi-fo-field-wrp-label { font-size: .875rem; }
+        .fi-sidebar-item-button { min-height: 44px !important; }
+        .fi-dropdown-list-item { min-height: 44px !important; }
+        .fi-ta-pagination button, .fi-ta-pagination a { min-height: 44px !important; min-width: 44px; }
+        .fi-checkbox-input { width: 1.15rem !important; height: 1.15rem !important; }
+        .fi-link { display: inline-flex; align-items: center; min-height: 44px; padding-block: .35rem; }
+        .fi-topbar .fi-dropdown-trigger > button { min-width: 44px !important; min-height: 44px !important; display: inline-flex; align-items: center; justify-content: center; }
+
+        .emsp-btn { min-height: 44px; height: auto; padding-top: .5rem; padding-bottom: .5rem; }
+        .emsp-input { min-height: 44px; height: 44px; font-size: 1rem; }
+
+        /* Card-style Filament tables (all columns stay visible; labels via [data-label]) */
+        .fi-ta-ctn { overflow: visible !important; }
+        .fi-ta-content { overflow-x: visible !important; padding-bottom: 0 !important; }
+        .fi-ta-content table.fi-ta-table { display: block; width: 100% !important; }
+        .fi-ta-table thead { display: none; }
+        .fi-ta-table tbody { display: flex; flex-direction: column; gap: .75rem; padding: .75rem; }
+        .fi-ta-table tbody tr.fi-ta-row {
+            display: block !important;
+            border: 1px solid var(--emsp-line) !important;
+            border-radius: .95rem !important;
+            background: #fffdf8 !important;
+            box-shadow: 0 12px 26px -24px rgba(61, 13, 22, .55);
+            padding: .75rem .9rem .7rem;
+        }
+        .fi-ta-table tbody tr.fi-ta-row:hover { background: #fffdf8 !important; }
+        .fi-ta-table tbody tr.fi-ta-row > td { display: block; width: auto !important; max-width: none !important; padding: 0 !important; border: 0 !important; }
+        .fi-ta-table tbody tr.fi-ta-row > td.fi-ta-selection-cell { display: none !important; }
+        .fi-ta-table tbody tr.fi-ta-row > td[data-label] {
+            display: grid;
+            grid-template-columns: minmax(5.5rem, 8rem) minmax(0, 1fr);
+            align-items: center;
+            gap: .75rem;
+            padding: .36rem 0 !important;
+            border-bottom: 1px solid rgba(166, 134, 94, .14) !important;
+            text-align: left !important;
+        }
+        .fi-ta-table tbody tr.fi-ta-row > td[data-label]::before {
+            content: attr(data-label);
+            color: #806a59;
+            font-size: .8125rem;
+            font-weight: 500;
+            line-height: 1.45;
+        }
+        .fi-ta-table tbody tr.fi-ta-row > td[data-label] > * { width: 100% !important; min-width: 0; }
+        .fi-ta-table tbody tr.fi-ta-row > td[data-label] .fi-ta-text { padding: 0 !important; }
+        .fi-ta-table tbody tr.fi-ta-row > td[data-label] .fi-ta-col-wrp { width: 100% !important; }
+
+        /* Keep the key product + expiry fields easy to spot in each card. */
+        .fi-ta-table tbody tr.fi-ta-row > td[data-label="Product"],
+        .fi-ta-table tbody tr.fi-ta-row > td[data-label="Product name"] { font-weight: 600; }
+        .fi-ta-table tbody tr.fi-ta-row > td[data-label="Expiry date"],
+        .fi-ta-table tbody tr.fi-ta-row > td[data-label="Expiry"] { color: var(--emsp-wine-700); font-weight: 600; }
+        .fi-ta-table tbody tr.fi-ta-row > td[data-label="Expiry date"]::before,
+        .fi-ta-table tbody tr.fi-ta-row > td[data-label="Expiry"]::before { color: var(--emsp-wine-700); font-weight: 600; }
+
+        .fi-ta-table tbody tr.fi-ta-row > td.fi-ta-actions-cell { padding: .65rem 0 0 !important; margin-top: .45rem; border-top: 1px solid var(--emsp-line) !important; }
+        .fi-ta-actions-cell > div { padding: 0 !important; white-space: normal !important; }
+        .fi-ta-actions-cell .fi-ta-actions { flex-wrap: wrap !important; gap: .5rem !important; justify-content: flex-start !important; }
+        .fi-ta-actions-cell .fi-ta-actions .fi-btn { flex: 1 1 auto; justify-content: center; }
+        .fi-ta-actions-cell .fi-ta-actions > .fi-link { flex: 1 1 auto; justify-content: center; border: 1px solid var(--emsp-line); border-radius: .7rem; background: #fffaf3; }
+        .fi-ta-actions-cell .fi-ta-actions > .fi-dropdown { flex: 1 1 auto; display: flex; }
+        .fi-ta-actions-cell .fi-ta-actions > .fi-dropdown > .fi-dropdown-trigger { width: 100%; }
+        .fi-ta-actions-cell .fi-ta-actions > .fi-dropdown button.fi-btn { width: 100% !important; }
+        .fi-ta-actions-cell .fi-ta-actions > .fi-dropdown .fi-dropdown-list-item { min-height: 44px; }
+
+        /* Keep the primary form action (Create / Save) visible on long forms. */
+        .fi-form-actions {
+            position: sticky;
+            bottom: .6rem;
+            z-index: 20;
+            padding: .55rem;
+            margin-top: 1rem;
+            border: 1px solid var(--emsp-line);
+            border-radius: 1rem;
+            background: rgba(255, 252, 246, .95);
+            box-shadow: 0 18px 36px -24px rgba(61, 13, 22, .5);
+            -webkit-backdrop-filter: blur(12px);
+            backdrop-filter: blur(12px);
+        }
+        .fi-form-actions .fi-ac { gap: .5rem; }
+        .fi-form-actions .fi-btn { min-height: 46px; }
+    }
+
+    @media (max-width: 767px) {
+        .fi-header .fi-ac { width: 100%; flex-wrap: wrap; gap: .5rem; }
+        .fi-header .fi-ac .fi-btn { flex: 1 1 auto; justify-content: center; }
+        .fi-header-heading { font-size: 1.7rem !important; }
+    }
 </style>
 <script>
 (function () {
@@ -1062,5 +1163,57 @@
         scope.addEventListener('livewire:navigate', hide);
         scope.addEventListener('livewire:navigated', resetPopup);
     });
+})();
+</script>
+<script>
+(function () {
+    if (window.__emspMobileCards) {
+        return;
+    }
+    window.__emspMobileCards = true;
+
+    // Give every Filament table body cell the label of its header column.
+    // CSS uses [data-label] to render readable label/value cards on phones
+    // and tablets (the header row itself is hidden at those widths).
+    function labelTables() {
+        document.querySelectorAll('.fi-ta-content table.fi-ta-table').forEach(function (table) {
+            var headRow = table.querySelector('thead tr');
+            if (!headRow) {
+                return;
+            }
+
+            var headers = Array.prototype.map.call(headRow.children, function (th) {
+                return (th.innerText || '').trim().replace(/\s+/g, ' ');
+            });
+
+            table.querySelectorAll('tbody > tr.fi-ta-row').forEach(function (tr) {
+                Array.prototype.forEach.call(tr.children, function (td, index) {
+                    var label = headers[index] || '';
+
+                    if (label && !td.classList.contains('fi-ta-actions-cell') && !td.classList.contains('fi-ta-selection-cell') && td.getAttribute('data-label') !== label) {
+                        td.setAttribute('data-label', label);
+                    }
+                });
+            });
+        });
+    }
+
+    var queued = false;
+
+    function schedule() {
+        if (queued) {
+            return;
+        }
+        queued = true;
+        window.requestAnimationFrame(function () {
+            queued = false;
+            labelTables();
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', schedule);
+    document.addEventListener('livewire:navigated', schedule);
+    new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
+    schedule();
 })();
 </script>

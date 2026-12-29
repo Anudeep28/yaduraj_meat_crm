@@ -23,6 +23,11 @@ class TracePage extends Page implements HasForms
 
     protected static string $view = 'filament.pages.trace';
 
+    public function getTitle(): string
+    {
+        return 'Trace';
+    }
+
     public static function canAccess(): bool
     {
         return auth()->user()?->hasAnyRole(['admin', 'plant-manager', 'shop-manager']) ?? false;

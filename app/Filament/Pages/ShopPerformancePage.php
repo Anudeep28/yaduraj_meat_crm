@@ -24,6 +24,11 @@ class ShopPerformancePage extends Page
 
     protected static string $view = 'filament.pages.shop-performance';
 
+    public function getTitle(): string
+    {
+        return 'Shop Performance';
+    }
+
     public array $shopRows = [];
 
     public array $productRows = [];

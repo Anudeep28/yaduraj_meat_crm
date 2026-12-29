@@ -27,6 +27,11 @@ class ExpiryTrackerPage extends Page
 
     protected static string $view = 'filament.pages.expiry-tracker';
 
+    public function getTitle(): string
+    {
+        return 'Expiry Tracker';
+    }
+
     public array $stockRows = [];
 
     public array $batchRows = [];

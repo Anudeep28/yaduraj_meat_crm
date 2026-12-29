@@ -21,6 +21,11 @@ class StockCountPage extends Page
 
     protected static string $view = 'filament.pages.stock-count';
 
+    public function getTitle(): string
+    {
+        return 'Stock Count';
+    }
+
     public array $rows = [];
 
     public array $counts = [];
