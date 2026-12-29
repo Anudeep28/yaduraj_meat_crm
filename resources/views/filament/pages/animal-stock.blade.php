@@ -25,7 +25,7 @@
             </div>
         </div>
         <div class="emsp-kpi">
-            <span class="emsp-dot" style="background:#c9963c"></span>
+            <span class="emsp-dot" style="background:#7a1e2b"></span>
             <div>
                 <div class="emsp-kpi-label">Still to cut<x-emsp-info tip="Live animals in animal lots whose purpose is 'For cutting'. Breeding / rearing lots are not counted." /></div>
                 <div class="emsp-kpi-value">{{ number_format($totals['left_to_cut']) }}</div>
@@ -41,7 +41,7 @@
             </div>
         </div>
         <div class="emsp-kpi">
-            <span class="emsp-dot" style="background:#c0392b"></span>
+            <span class="emsp-dot" style="background:#7a1e2b"></span>
             <div>
                 <div class="emsp-kpi-label">Deadstock<x-emsp-info tip="Animals that died at the plant before cutting, recorded under Livestock → Deadstock. These are removed from live animal stock." /></div>
                 <div class="emsp-kpi-value">{{ number_format($totals['dead']) }}</div>
@@ -57,7 +57,7 @@
             </div>
         </div>
         <div class="emsp-kpi">
-            <span class="emsp-dot" style="background:#386694"></span>
+            <span class="emsp-dot" style="background:#7a1e2b"></span>
             <div>
                 <div class="emsp-kpi-label">Overall yield<x-emsp-info tip="Meat produced ÷ live weight × 100, using only animal lots that have produced meat (and have a live weight recorded)." /></div>
                 <div class="emsp-kpi-value">{{ $totals['yield'] !== null ? number_format($totals['yield'], 1).'%' : '—' }}</div>
@@ -147,9 +147,9 @@
                             <td data-label="Status">
                                 <span class="emsp-badge {{ match ($row['status_key']) {
                                     'live' => 'emsp-badge-success',
-                                    'partly_cut' => 'emsp-badge-info',
-                                    'fully_cut' => 'emsp-badge-neutral',
-                                    'deadstock' => 'emsp-badge-danger',
+                                    'partly_cut' => 'emsp-badge-neutral',
+                                    'fully_cut' => 'emsp-badge-success',
+                                    'deadstock' => 'emsp-badge-neutral',
                                     'recalled' => 'emsp-badge-danger',
                                     default => 'emsp-badge-neutral',
                                 } }}">{{ $row['status'] }}</span>

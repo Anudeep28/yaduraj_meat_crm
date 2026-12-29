@@ -81,13 +81,13 @@ class RestockRequestResource extends Resource
         $columns[] = Tables\Columns\TextColumn::make('status')
             ->badge()
             ->formatStateUsing(fn ($state) => RestockRequest::STATUSES[$state] ?? $state)
-            ->color(fn (string $state): string => match ($state) {
-                'requested' => 'warning',
-                'in_progress' => 'info',
-                'received' => 'success',
-                'cancelled' => 'danger',
-                default => 'gray',
-            });
+                    ->color(fn (string $state): string => match ($state) {
+                        'requested' => 'warning',
+                        'in_progress' => 'gray',
+                        'received' => 'success',
+                        'cancelled' => 'gray',
+                        default => 'gray',
+                    });
         $columns[] = Tables\Columns\TextColumn::make('distribution.code')->label('Distribution')->placeholder('—');
         $columns[] = Tables\Columns\TextColumn::make('requester.name')->label('Requested by')->toggleable();
 

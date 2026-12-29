@@ -98,7 +98,7 @@
                                 <td data-label="Posted">{{ $row['date'] }}</td>
                                 <td data-label="Product" style="font-weight:600">{{ $row['product'] }}</td>
                                 <td data-label="Adjustment">
-                                    <span class="emsp-badge {{ $row['type'] === 'count_increase' ? 'emsp-badge-success' : 'emsp-badge-danger' }}">
+                                    <span class="emsp-badge {{ $row['type'] === 'count_increase' ? 'emsp-badge-success' : 'emsp-badge-neutral' }}">
                                         {{ $row['type'] === 'count_increase' ? '+' : '−' }}{{ number_format($row['quantity'], 3) }} kg
                                     </span>
                                 </td>

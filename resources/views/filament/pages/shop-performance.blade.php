@@ -46,7 +46,7 @@
             </div>
         </div>
         <div class="emsp-kpi">
-            <span class="emsp-dot" style="background:#c9963c"></span>
+            <span class="emsp-dot" style="background:#7a1e2b"></span>
             <div>
                 <div class="emsp-kpi-label">Total sales<x-emsp-info tip="Total sales value (₹) in the selected period and shop(s). Each sale amount = quantity × rate." /></div>
                 <div class="emsp-kpi-value">₹{{ number_format($totals['amount'], 2) }}</div>
@@ -54,7 +54,7 @@
             </div>
         </div>
         <div class="emsp-kpi">
-            <span class="emsp-dot" style="background:#2f7d5b"></span>
+            <span class="emsp-dot" style="background:#7a1e2b"></span>
             <div>
                 <div class="emsp-kpi-label">Average rate<x-emsp-info tip="Weighted average price: total sales ÷ total kg sold. Not a simple average of rates." /></div>
                 <div class="emsp-kpi-value">₹{{ number_format($totals['avg_rate'], 2) }}/kg</div>
@@ -86,7 +86,7 @@
             </div>
         </div>
         <div class="emsp-kpi">
-            <span class="emsp-dot" style="background:#2f7d5b"></span>
+            <span class="emsp-dot" style="background:#7a1e2b"></span>
             <div>
                 <div class="emsp-kpi-label">Net after wastage<x-emsp-info tip="Sales value minus wastage value for the period (sales − wastage at list price). Never shown below zero." /></div>
                 <div class="emsp-kpi-value">₹{{ number_format($netAfterWastage, 2) }}</div>
@@ -94,7 +94,7 @@
             </div>
         </div>
         <div class="emsp-kpi">
-            <span class="emsp-dot" style="background:#c9963c"></span>
+            <span class="emsp-dot" style="background:#7a1e2b"></span>
             <div>
                 <div class="emsp-kpi-label">Wastage % of sales<x-emsp-info tip="Wastage value ÷ total sales value × 100 — the shrinkage ratio for this period." /></div>
                 <div class="emsp-kpi-value">{{ number_format($wastagePct, 2) }}%</div>
@@ -163,9 +163,9 @@
                             @foreach ($targetRows as $row)
                                 @php
                                     $ach = $row['achievement'];
-                                    $badge = $ach >= 100 ? 'emsp-badge-success' : ($ach >= 80 ? 'emsp-badge-warning' : 'emsp-badge-danger');
+                                    $badge = $ach >= 100 ? 'emsp-badge-success' : 'emsp-badge-neutral';
                                     $label = $ach >= 100 ? 'Achieved' : ($ach >= 80 ? 'Near target' : 'Below target');
-                                    $fill = $ach >= 100 ? 'emsp-bar-success' : ($ach >= 80 ? 'emsp-bar-warning' : 'emsp-bar-danger');
+                                    $fill = $ach >= 100 ? 'emsp-bar-success' : 'emsp-bar-primary';
                                 @endphp
                                 <tr>
                                     <td data-label="Shop" style="font-weight:600">{{ $row['shop'] }}</td>
@@ -214,7 +214,7 @@
                                 <td data-label="Shop" style="font-weight:600">
                                     {{ $row['shop'] }}
                                     @if ($index === 0 && $row['total_amount'] > 0)
-                                        <span class="emsp-badge emsp-badge-info" style="margin-left:.35rem">Top</span>
+                                        <span class="emsp-badge emsp-badge-brand" style="margin-left:.35rem">Top</span>
                                     @endif
                                 </td>
                                 <td class="num" data-label="Kg sold">{{ number_format($row['total_kg'], 3) }}</td>

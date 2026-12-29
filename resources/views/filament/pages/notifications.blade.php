@@ -19,7 +19,7 @@
                         'warning' => '#c9963c',
                         'success' => '#2f7d5b',
                         'danger' => '#c0392b',
-                        'info' => '#386694',
+                        'info' => '#8a7a6a',
                         default => '#7a1e2b',
                     };
                 @endphp

@@ -134,15 +134,15 @@ class OrderResource extends Resource
                 Tables\Columns\TextColumn::make('type')->badge()->toggleable(),
                 Tables\Columns\TextColumn::make('items_count')->counts('items')->label('Items')->alignEnd(),
                 Tables\Columns\TextColumn::make('total')->money(config('app.currency', 'INR'))->sortable()->alignEnd(),
-                Tables\Columns\TextColumn::make('status')->badge()->color(fn (string $state): string => match ($state) {
-                    'draft' => 'gray',
-                    'confirmed' => 'info',
-                    'invoiced' => 'warning',
-                    'paid' => 'success',
-                    'delivered' => 'success',
-                    'cancelled' => 'danger',
-                    default => 'gray',
-                }),
+                    Tables\Columns\TextColumn::make('status')->badge()->color(fn (string $state): string => match ($state) {
+                        'draft' => 'gray',
+                        'confirmed' => 'gray',
+                        'invoiced' => 'gray',
+                        'paid' => 'success',
+                        'delivered' => 'success',
+                        'cancelled' => 'gray',
+                        default => 'gray',
+                    }),
             ])
             ->actions([
                 Tables\Actions\Action::make('confirm')

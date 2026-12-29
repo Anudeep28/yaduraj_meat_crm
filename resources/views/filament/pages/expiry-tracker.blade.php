@@ -11,7 +11,7 @@
             </div>
         </div>
         <div class="emsp-kpi">
-            <span class="emsp-dot" style="background:#c0392b"></span>
+            <span class="emsp-dot" style="background:#c9963c"></span>
             <div>
                 <div class="emsp-kpi-label">Expiring ≤ 3 days<x-emsp-info tip="Stock layers expiring within 3 days. Use these first; the Daily Sale form suggests 20–30% expiry discounts at these tiers." /></div>
                 <div class="emsp-kpi-value">{{ $summary['d3'] }}</div>
@@ -58,7 +58,7 @@
                                 <td class="num" data-label="Remaining">{{ number_format($row['remaining'], 3) }} {{ $row['unit'] }}</td>
                                 <td data-label="Expiry">{{ \Carbon\Carbon::parse($row['expiry'])->format('d M Y') }}</td>
                                 <td data-label="Days left">
-                                    <span class="emsp-badge {{ $row['status'] === 'expired' ? 'emsp-badge-danger' : ($row['days'] <= 3 ? 'emsp-badge-danger' : ($row['status'] === 'soon' ? 'emsp-badge-warning' : 'emsp-badge-success')) }}">
+                                    <span class="emsp-badge {{ $row['status'] === 'expired' ? 'emsp-badge-danger' : ($row['status'] === 'soon' ? 'emsp-badge-warning' : 'emsp-badge-success') }}">
                                         @if ($row['days'] < 0) Expired @elseif ($row['days'] === 0) Today @else {{ $row['days'] }}d @endif
                                     </span>
                                 </td>
@@ -96,7 +96,7 @@
                                     <td data-label="Details">{{ $row['detail'] }}</td>
                                     <td data-label="Expiry">{{ \Carbon\Carbon::parse($row['expiry'])->format('d M Y') }}</td>
                                     <td data-label="Days left">
-                                        <span class="emsp-badge {{ $row['days'] < 0 ? 'emsp-badge-danger' : ($row['days'] <= 3 ? 'emsp-badge-danger' : 'emsp-badge-warning') }}">
+                                        <span class="emsp-badge {{ $row['days'] < 0 ? 'emsp-badge-danger' : 'emsp-badge-warning' }}">
                                             @if ($row['days'] < 0) Expired @elseif ($row['days'] === 0) Today @else {{ $row['days'] }}d @endif
                                         </span>
                                     </td>

@@ -67,12 +67,12 @@ class RecallResource extends Resource
                 Tables\Columns\TextColumn::make('lot.code')->searchable()->placeholder('—')->label('Animal lot'),
                 Tables\Columns\TextColumn::make('product.name')->searchable()->placeholder('—')->label('Product'),
                 Tables\Columns\TextColumn::make('reason')->limit(50)->toggleable(),
-                Tables\Columns\TextColumn::make('status')->badge()->color(fn (string $state): string => match ($state) {
-                    'open' => 'danger',
-                    'investigating' => 'warning',
-                    'completed' => 'success',
-                    'cancelled' => 'gray',
-                    default => 'gray',
+                    Tables\Columns\TextColumn::make('status')->badge()->color(fn (string $state): string => match ($state) {
+                        'open' => 'danger',
+                        'investigating' => 'danger',
+                        'completed' => 'success',
+                        'cancelled' => 'gray',
+                        default => 'gray',
                 }),
                 Tables\Columns\TextColumn::make('initiated_at')->dateTime()->sortable(),
             ])

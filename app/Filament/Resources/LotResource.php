@@ -109,12 +109,7 @@ class LotResource extends Resource
                 Tables\Columns\TextColumn::make('purpose')
                     ->formatStateUsing(fn (?string $state): string => Lot::PURPOSES[$state] ?? ucfirst((string) $state))
                     ->badge()
-                    ->color(fn (?string $state): string => match ($state) {
-                        'cutting' => 'warning',
-                        'breeding' => 'success',
-                        'rearing' => 'info',
-                        default => 'gray',
-                    })
+                    ->color('gray')
                     ->toggleable(),
                 Tables\Columns\TextColumn::make('animal_count')->label('Animals')->sortable()->alignEnd(),
                 Tables\Columns\TextColumn::make('to_cut')
@@ -161,10 +156,9 @@ class LotResource extends Resource
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'Live at Plant' => 'success',
-                        'Partly Cut' => 'info',
-                        'Fully Cut' => 'gray',
+                        'Fully Cut' => 'success',
                         'Recalled' => 'danger',
-                        default => 'warning',
+                        default => 'gray',
                     }),
             ])
             ->filters([
@@ -245,4 +239,3 @@ class LotResource extends Resource
         ];
     }
 }
-

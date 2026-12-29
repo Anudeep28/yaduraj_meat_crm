@@ -730,6 +730,7 @@ Check the scheduler is running: `docker compose ps` → `scheduler` should be **
 
 ## 17. Quick reference: statuses and rules
 
+- **Colour semantics**: burgundy = primary action / brand accent; gold = emphasis only; green = healthy stock or completed work; amber = low stock or approaching expiry; red = expired, out of stock, recall or urgent safety issue; blue = temperature / cold-chain information. Badges always include a text label (never colour alone).
 - **Order statuses**: Draft → Confirmed → Invoiced → Paid (also Delivered, Cancelled).
 - **Restock request statuses**: Requested → Distribution created → Received; or Cancelled.
 - **Stock movement types**: `in`, `out`, `adjust`.

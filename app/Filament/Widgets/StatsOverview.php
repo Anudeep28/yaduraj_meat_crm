@@ -43,11 +43,12 @@ class StatsOverview extends BaseWidget
         $liveAnimals = (int) $animalLots->sum(fn (Lot $lot) => $lot->remainingAnimals());
         $animalsToCut = (int) $animalLots->sum(fn (Lot $lot) => $lot->toCut());
         $activeAnimalLots = $animalLots->filter(fn (Lot $lot) => $lot->remainingAnimals() > 0)->count();
+        $openRecalls = Recall::whereIn('status', ['open', 'investigating'])->count();
 
         return [
             Stat::make('Month target', $monthTarget > 0 ? '₹'.number_format($monthSales, 0).' / ₹'.number_format($monthTarget, 0) : 'No target set')
                 ->description($monthTarget > 0 ? number_format($targetAchievement, 1).'% achieved' : 'Set targets in Sales → Sales Targets')
-                ->color($monthTarget > 0 ? ($targetAchievement >= 100 ? 'success' : ($targetAchievement >= 80 ? 'warning' : 'danger')) : 'gray')
+                ->color($monthTarget > 0 && $targetAchievement >= 100 ? 'success' : 'gray')
                 ->icon('heroicon-m-flag'),
             Stat::make('Live animals', number_format($liveAnimals))
                 ->description($activeAnimalLots.' active animal lot(s) · '.$animalsToCut.' to cut')
@@ -58,9 +59,9 @@ class StatsOverview extends BaseWidget
                 ->icon('heroicon-m-tag'),
             Stat::make('Stores', Store::where('is_active', true)->count())
                 ->icon('heroicon-m-building-storefront'),
-            Stat::make('Open recalls', Recall::whereIn('status', ['open', 'investigating'])->count())
-                ->description('Requires attention')
-                ->color('danger')
+            Stat::make('Open recalls', $openRecalls)
+                ->description($openRecalls > 0 ? 'Requires attention' : 'None open')
+                ->color($openRecalls > 0 ? 'danger' : 'gray')
                 ->icon('heroicon-m-exclamation-triangle'),
             Stat::make('Restock alerts', (string) $restockAlerts)
                 ->description($restockAlerts > 0 ? 'Low / out at shops' : 'All shops stocked')

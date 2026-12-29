@@ -146,10 +146,10 @@ class DistributionResource extends Resource
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'drafted' => 'gray',
-                        'dispatched' => 'info',
-                        'in_transit' => 'warning',
+                        'dispatched' => 'gray',
+                        'in_transit' => 'gray',
                         'delivered' => 'success',
-                        'cancelled' => 'danger',
+                        'cancelled' => 'gray',
                         default => 'gray',
                     }),
             ])

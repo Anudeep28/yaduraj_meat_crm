@@ -49,7 +49,7 @@ class ShopStatsOverview extends BaseWidget
             Stat::make("Today's sales", '₹'.number_format($todayAmount, 2))
                 ->description(number_format($todayKg, 3).' kg sold')
                 ->icon('heroicon-m-banknotes')
-                ->color('success')
+                ->color('primary')
                 ->url(DailySaleResource::getUrl('index')),
 
             Stat::make('This month', '₹'.number_format($monthAmount, 2))
@@ -65,13 +65,13 @@ class ShopStatsOverview extends BaseWidget
             Stat::make('Record a sale', 'New entry')
                 ->description($shop?->name ?? 'My shop')
                 ->icon('heroicon-m-plus-circle')
-                ->color('warning')
+                ->color('primary')
                 ->url(DailySaleResource::getUrl('create')),
 
             Stat::make('Restock needed', (string) $restockCount)
                 ->description($restockCount > 0 ? 'Items low / out at your shop' : 'Stock levels healthy')
                 ->icon('heroicon-m-exclamation-triangle')
-                ->color($restockCount > 0 ? 'danger' : 'success')
+                ->color($restockCount > 0 ? 'warning' : 'success')
                 ->url(StockPage::getUrl(['only_low' => 1])),
         ];
     }

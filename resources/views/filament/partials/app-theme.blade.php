@@ -377,7 +377,7 @@
     }
 
     .fi-sidebar-group-label {
-        color: #9c7f60 !important;
+        color: #7a614b !important;
         font-size: .75rem !important;
         font-weight: 600 !important;
         letter-spacing: .01em !important;
@@ -485,7 +485,7 @@
     .fi-breadcrumbs-item-label {
         font-size: .8125rem !important;
         font-weight: 500 !important;
-        color: #9b816d !important;
+        color: #6f5a49 !important;
     }
 
     .fi-breadcrumbs-item-label:hover {
@@ -568,7 +568,7 @@
         letter-spacing: 0;
         font-size: .8125rem !important;
         font-weight: 500 !important;
-        color: #806a59 !important;
+        color: #6f5a49 !important;
     }
 
     .fi-wi-stats-overview-stat-value {
@@ -645,7 +645,7 @@
     /* Tables */
     .fi-ta-header-cell {
         background: #fbf5e9 !important;
-        color: #7f654e !important;
+        color: #6b5441 !important;
         font-size: .8125rem !important;
         font-weight: 600 !important;
         letter-spacing: 0;
@@ -914,7 +914,7 @@
             font-weight: 500;
             letter-spacing: .04em;
             text-transform: none;
-            color: rgba(255, 244, 226, .5);
+            color: rgba(255, 244, 226, .7);
         }
     }
 

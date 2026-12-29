@@ -44,8 +44,8 @@ class StockMovementResource extends Resource
                 Tables\Columns\TextColumn::make('product.name')->searchable(),
                 Tables\Columns\TextColumn::make('type')->badge()->color(fn (string $state): string => match ($state) {
                     'in' => 'success',
-                    'out' => 'danger',
-                    'adjust' => 'warning',
+                    'out' => 'gray',
+                    'adjust' => 'gray',
                     default => 'gray',
                 }),
                 Tables\Columns\TextColumn::make('quantity')->numeric(3)->sortable()->alignEnd(),

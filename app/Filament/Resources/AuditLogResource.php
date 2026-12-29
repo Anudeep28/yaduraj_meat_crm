@@ -39,7 +39,7 @@ class AuditLogResource extends Resource
             ->columns([
                 Tables\Columns\TextColumn::make('created_at')->dateTime()->sortable(),
                 Tables\Columns\TextColumn::make('user.name')->label('User')->searchable(),
-                Tables\Columns\TextColumn::make('action')->badge()->color('info'),
+                Tables\Columns\TextColumn::make('action')->badge()->color('gray'),
                 Tables\Columns\TextColumn::make('model_type')->label('Entity')->toggleable(),
                 Tables\Columns\TextColumn::make('description')->limit(80)->searchable(),
             ])

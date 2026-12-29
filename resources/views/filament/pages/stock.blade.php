@@ -61,7 +61,7 @@
             </div>
         </div>
         <div class="emsp-kpi">
-            <span class="emsp-dot" style="background:#2f7d5b"></span>
+            <span class="emsp-dot" style="background:#7a1e2b"></span>
             <div>
                 <div class="emsp-kpi-label">Stock value<x-emsp-info tip="Current stock quantity × each product's list price. This is the value of stock shown on this page, not a purchase cost." /></div>
                 <div class="emsp-kpi-value">₹{{ number_format($stockValue, 2) }}</div>
@@ -77,7 +77,7 @@
             </div>
         </div>
         <div class="emsp-kpi">
-            <span class="emsp-dot" style="background:#c0392b"></span>
+            <span class="emsp-dot" style="background:#c9963c"></span>
             <div>
                 <div class="emsp-kpi-label">Expiring ≤ 7 days<x-emsp-info tip="Number of products whose oldest remaining stock batch expires within 7 days (already expired batches count too). Open the Expiry tracker for details." /></div>
                 <div class="emsp-kpi-value">{{ $expiringCount }}</div>
@@ -133,7 +133,7 @@
                                 @if ($row['nearest_expiry'])
                                     @php
                                         $expDays = $row['days_to_expiry'];
-                                        $expiryBadge = $expDays < 0 ? 'emsp-badge-danger' : ($expDays <= 3 ? 'emsp-badge-danger' : ($expDays <= 7 ? 'emsp-badge-warning' : 'emsp-badge-success'));
+                                        $expiryBadge = $expDays < 0 ? 'emsp-badge-danger' : ($expDays <= 7 ? 'emsp-badge-warning' : 'emsp-badge-success');
                                     @endphp
                                     <span class="emsp-badge {{ $expiryBadge }}">
                                         {{ \Carbon\Carbon::parse($row['nearest_expiry'])->format('d M Y') }}
